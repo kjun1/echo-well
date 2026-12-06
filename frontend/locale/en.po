@@ -10,7 +10,7 @@ msgid "MENU_PAUSED_TITLE"
 msgstr "At rest"
 
 msgid "MENU_SET_OUT_HINT"
-msgstr "Join 3 matching sigils edge to edge to attack, guard or heal."
+msgstr "Join 3 matching sigils. Clear a corner of Fold to bank a Catch; clear Cut on a later attack lock to parry."
 
 msgid "MENU_PAUSED_HINT"
 msgstr "The battle and falling pair are paused."
@@ -47,3 +47,45 @@ msgstr "The flock is scattered"
 
 msgid "CAMP_CHOICE_HINT"
 msgstr "Choose one change for future draws. Your HP carries into the next front."
+
+msgid "CATCH_READY"
+msgstr "Banked · 1/1"
+
+msgid "CATCH_EMPTY"
+msgstr "Empty · 0/1"
+
+msgid "CATCH_BANK_HINT"
+msgstr "Clear a corner of connected Fold tiles to bank a Catch."
+
+msgid "CATCH_FREE_HINT"
+msgstr "This intent already breaks on Cut. Your Catch stays banked."
+
+msgid "CATCH_DUE_HINT"
+msgstr "Parry now: clear Cut on this lock to spend your Catch."
+
+msgid "CATCH_NEXT_HINT"
+msgstr "Save a Cut clear for the attack lock to spend your Catch."
+
+msgid "FREE_INTERRUPT_NOW"
+msgstr "CUT NOW · FREE INTERRUPT"
+
+msgid "FREE_INTERRUPT_LATER"
+msgstr "CUT ON ATTACK · FREE"
+
+msgid "PARRY_NOW"
+msgstr "CUT NOW · PARRY"
+
+msgid "PARRY_LATER"
+msgstr "CATCH CAN PARRY"
+
+msgid "IMPACT_NOW"
+msgstr "IMPACT ON LOCK"
+
+msgid "CATCH_BANK_CAPTION"
+msgstr "Fold corner · Catch banked"
+
+msgid "CATCH_PARRY_CAPTION"
+msgstr "Parried %d damage"
+
+msgid "CASCADE_CAPTION"
+msgstr "Cascade · Wave %d"

@@ -23,9 +23,23 @@ Link **three or more tiles of the same kind** by their sides. An L shape counts;
 
 - **Cut** strikes the enemy. A Cut clear on the due lock interrupts a forecast marked interruptible, including the Hem Heron’s **Long Lunge** and the Reef Mite’s **Surf Shear**.
 - **Fold** adds guard, up to 8. Neri's **Bias Cut** also strikes for twice the wave number if Fold clears on the pair when the enemy is about to attack.
-- **Bloom** mends Neri, up to 24 HP. Health carries forward, so a heal before a finishing blow can help in the next fight.
+- **Bloom** mends Neri, up to 28 HP. Health carries forward, so a heal before a finishing blow can help in the next fight.
 
-The enemy forecast counts **pairs locked**, not seconds or music beats. Move and flip while looking for a guard or an interrupt. After all waves, each lock also deals one point of contact damage. A defeated enemy cannot counterattack. Unspent guard absorbs incoming damage and resets when a new fight begins.
+The enemy forecast counts **pairs locked**, not seconds or music beats. An empty lock advances that forecast but deals **no** damage. Move and flip while looking for a guard or an interrupt. Your taps do not speed up gravity. Hold a direction to repeat; the next pair gets a fresh start rather than inheriting buffered moves. A defeated enemy cannot counterattack.
+
+### Bank a corner, parry a strike
+
+These two connected groups both clear and grant guard. Only the **corner** banks a Thread Catch:
+
+```text
+Corner      Straight
+F .         F F F
+F F
+```
+
+The corner can face any direction and can belong to a larger group. Once Neri is holding a Catch, keep a Cut setup for a **later** lock when the forecast says the enemy will strike. Clear Cut on that lock and Neri spends the Catch to cancel the entire attack, keeping her guard. Clearing Cut early does ordinary damage and leaves the Catch ready. A naturally interruptible attack such as Long Lunge does not cost the Catch.
+
+Neri can hold one Catch. A Catch first earned on an attack lock cannot parry that same strike; ordinary Fold guard still applies. If Neri came in holding a Catch and spent it, a new corner on that lock can refill it. Both guard and Catch reset between fronts. An extra Fold/Fold entry can make a corner easier, but it also takes space in the bag that could have brought Cut.
 
 ## Tailor your pattern deck
 

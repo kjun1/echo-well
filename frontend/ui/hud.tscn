@@ -336,7 +336,7 @@ text = ""
 [node name="Build" type="PanelContainer" parent="Shell/Body/BattleColumn/BattleShell"]
 unique_name_in_owner = true
 theme_type_variation = &"PaperPanel"
-custom_minimum_size = Vector2(0,70)
+custom_minimum_size = Vector2(0,79)
 
 [node name="Margin" type="MarginContainer" parent="Shell/Body/BattleColumn/BattleShell/Build"]
 theme_override_constants/margin_left = 18
@@ -347,25 +347,64 @@ theme_override_constants/margin_bottom = 6
 [node name="SkillRow" type="HBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin"]
 theme_override_constants/separation = 14
 
-[node name="SkillName" type="VBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin/SkillRow"]
+[node name="Corner" type="GridContainer" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin/SkillRow"]
+unique_name_in_owner = true
+columns = 2
+size_flags_vertical = 4
+theme_override_constants/h_separation = 2
+theme_override_constants/v_separation = 2
+
+[node name="Top" type="Control" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin/SkillRow/Corner"]
+custom_minimum_size = Vector2(14,14)
+mouse_filter = 2
+script = ExtResource("chips")
+
+[node name="Space" type="Control" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin/SkillRow/Corner"]
+custom_minimum_size = Vector2(14,14)
+mouse_filter = 2
+
+[node name="Base" type="Control" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin/SkillRow/Corner"]
+custom_minimum_size = Vector2(14,14)
+mouse_filter = 2
+script = ExtResource("chips")
+
+[node name="Tip" type="Control" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin/SkillRow/Corner"]
+custom_minimum_size = Vector2(14,14)
+mouse_filter = 2
+script = ExtResource("chips")
+
+[node name="Reserve" type="VBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin/SkillRow"]
+custom_minimum_size = Vector2(146,0)
 theme_override_constants/separation = 0
-custom_minimum_size = Vector2(134,0)
+size_flags_vertical = 4
 
-[node name="SkillHeading" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin/SkillRow/SkillName"]
+[node name="CatchTitle" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin/SkillRow/Reserve"]
+unique_name_in_owner = true
 theme_type_variation = &"Kicker"
-text = "TECHNIQUE"
+text = "THREAD CATCH"
 
-[node name="Skill" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin/SkillRow/SkillName"]
+[node name="CatchState" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin/SkillRow/Reserve"]
 unique_name_in_owner = true
 theme_type_variation = &"Subtitle"
-text = "Ability"
+text = "Empty · 0/1"
 
-[node name="AbilityText" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin/SkillRow"]
-unique_name_in_owner = true
-theme_type_variation = &"Note"
-text = ""
-autowrap_mode = 3
+[node name="Technique" type="VBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin/SkillRow"]
 size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="CatchHint" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin/SkillRow/Technique"]
+unique_name_in_owner = true
+theme_type_variation = &"GaugeTitle"
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+text = "Clear a corner of connected Fold tiles to bank a Catch."
+
+[node name="AbilityText" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin/SkillRow/Technique"]
+unique_name_in_owner = true
+theme_type_variation = &"Dim"
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
 
 [node name="RestStop" type="PanelContainer" parent="Shell/Body/BattleColumn/BattleShell"]
 unique_name_in_owner = true

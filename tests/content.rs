@@ -20,7 +20,13 @@ fn catalog_rejects_broken_references_and_unusable_definitions() {
         (0, "power = 2", "poewr = 2", "unknown field"),
         (
             0,
-            "trigger = \"after_lock\"",
+            "fold_corner_catch\"",
+            "fold_corner_catch\"\npower = 9",
+            "power",
+        ),
+        (
+            0,
+            "trigger = \"fold_corner_catch\"",
             "trigger = \"on_music\"",
             "on_music",
         ),
@@ -133,25 +139,32 @@ fn reef_preview_resets_to_the_selected_stage_and_applies_its_authored_edit() {
 
 #[test]
 fn mechanics_and_visible_metadata_change_together_when_authored_values_change() {
-    let rules = RULES.replace("power = 1", "power = 3");
-    let en = EN.replace(
-        "Deal {power} contact damage",
-        "Inflict {power} contact damage",
-    );
+    let rules = RULES.replace("power = 2", "power = 3");
+    let en = EN.replace("counter for {power}", "riposte for {power}");
     let content = Content::parse(&rules, FRONTS, &en, ART).unwrap();
-    let mut session = Session::start(1, Launch::normal(std::sync::Arc::new(content)));
+    let mut session = Session::start(13, Launch::normal(std::sync::Arc::new(content)));
     let start = session.handle(r#"{"op":"snapshot"}"#);
-    let reply = session.handle(r#"{"op":"step","action":"hard_drop"}"#);
+    let mut reply = Value::Null;
+    for _ in 0..4 {
+        reply = session.handle(r#"{"op":"step","action":"hard_drop"}"#);
+    }
     assert_eq!(
         start["snapshot"]["enemy_hp"].as_u64().unwrap() - 3,
         reply["snapshot"]["enemy_hp"]
+    );
+    assert!(
+        reply["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|e| e["source"] == "bias_cut" && e["amount"] == 3)
     );
     assert!(
         reply["snapshot"]["abilities"]
             .as_array()
             .unwrap()
             .iter()
-            .any(|a| a["description"] == "Inflict 3 contact damage with each lock.")
+            .any(|a| a["description"].as_str().unwrap().contains("riposte for 3"))
     );
 }
 

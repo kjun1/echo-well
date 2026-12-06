@@ -84,3 +84,51 @@ fn preview_socket_loads_authored_sources_and_preserves_its_camp_on_restart() {
         assert_eq!(response["snapshot"]["offers"][0]["id"], "sun_patch");
     }
 }
+
+#[test]
+fn the_same_telegraph_can_be_parried_or_taken_by_changing_one_landing() {
+    // Front one of seed six. L = one column left, F = flip. Each route ends in a hard drop.
+    let land = |s: &mut Session, route: &str| {
+        for key in route.chars() {
+            let action = match key {
+                'L' => "left",
+                'F' => "flip",
+                _ => unreachable!(),
+            };
+            let r = s.handle(&json!({"op":"step","action":action}).to_string());
+            assert_eq!(r["ok"], true);
+        }
+        s.handle(r#"{"op":"step","action":"hard_drop"}"#)
+    };
+    let mut take = Session::new(6);
+    let mut parry = Session::new(6);
+    for steering in ["LL", "L", "LL"] {
+        assert_eq!(land(&mut take, steering), land(&mut parry, steering));
+    }
+    let before = take.handle(r#"{"op":"snapshot"}"#)["snapshot"].take();
+    assert_eq!(before["catch_ready"], true);
+    assert_eq!(before["guard"], 3);
+    assert_eq!(before["intent"]["in_pairs"], 1);
+    assert_eq!(before["intent"]["cut_interrupt"], false);
+
+    let blocked = land(&mut parry, "LF");
+    let hit = land(&mut take, "LL");
+    assert!(
+        blocked["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|e| e["kind"] == "parry" && e["amount"] == 4)
+    );
+    assert_eq!(blocked["snapshot"]["catch_ready"], false);
+    assert_eq!(blocked["snapshot"]["hp"], before["hp"]);
+    assert_eq!(blocked["snapshot"]["guard"], before["guard"]);
+    assert_eq!(hit["snapshot"]["enemy_hp"], before["enemy_hp"]);
+    assert_eq!(
+        hit["snapshot"]["hp"].as_u64(),
+        Some(before["hp"].as_u64().unwrap() - 1)
+    );
+    assert_eq!(hit["snapshot"]["catch_ready"], true);
+    assert_eq!(hit["snapshot"]["tick"], 0);
+    assert_eq!(blocked["snapshot"]["tick"], 0);
+}

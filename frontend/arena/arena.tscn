@@ -73,6 +73,54 @@ width = 3.0
 points = PackedVector2Array(-29,18,39,-20)
 default_color = Color(0.9,0.45,0.35,1)
 
+[node name="Knot" type="Node2D" parent="."]
+unique_name_in_owner = true
+visible = false
+
+[node name="Shadow" type="Line2D" parent="Knot"]
+width = 6.0
+points = PackedVector2Array(-37,12,-10,12,-10,-22,17,-22,38,0,15,24,-10,-2,9,-19,29,2,9,21,-6,8)
+default_color = Color(0.085,0.19,0.19,1)
+antialiased = true
+
+[node name="Thread" type="Line2D" parent="Knot"]
+width = 2.5
+points = PackedVector2Array(-37,12,-10,12,-10,-22,17,-22,38,0,15,24,-10,-2,9,-19,29,2,9,21,-6,8)
+default_color = Color(0.8,0.93,0.46,1)
+antialiased = true
+
+[node name="Parry" type="Node2D" parent="."]
+unique_name_in_owner = true
+visible = false
+
+[node name="Shadow" type="Line2D" parent="Parry"]
+width = 6.0
+points = PackedVector2Array(-96,21,-28,5,-7,-28,4,8,72,-13,125,-40)
+default_color = Color(0.085,0.19,0.19,1)
+antialiased = true
+
+[node name="Thread" type="Line2D" parent="Parry"]
+width = 2.5
+points = PackedVector2Array(-96,21,-28,5,-7,-28,4,8,72,-13,125,-40)
+default_color = Color(0.96,0.91,0.70,1)
+antialiased = true
+
+[node name="Ripple" type="Node2D" parent="."]
+unique_name_in_owner = true
+visible = false
+
+[node name="Shadow" type="Line2D" parent="Ripple"]
+width = 6.0
+points = PackedVector2Array(-90,0,-43,-7,-14,10,10,-10,40,8,90,0)
+default_color = Color(0.085,0.19,0.19,1)
+antialiased = true
+
+[node name="Thread" type="Line2D" parent="Ripple"]
+width = 2.5
+points = PackedVector2Array(-90,0,-43,-7,-14,10,10,-10,40,8,90,0)
+default_color = Color(0.78,0.73,0.93,1)
+antialiased = true
+
 [node name="Popup" type="Label" parent="."]
 unique_name_in_owner = true
 theme_type_variation = &"Subtitle"

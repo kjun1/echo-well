@@ -6,9 +6,9 @@ deck = "migration"
 stages = ["shoal", "reach", "reef", "mantle_front"]
 
 [heroes.neri]
-hp = 24
+hp = 28
 guard_cap = 8
-abilities = ["bias_cut", "scout_strike"]
+abilities = ["thread_catch", "bias_cut"]
 
 [tiles.cut]
 code = 1
@@ -23,9 +23,8 @@ effect = "heal"
 [abilities.bias_cut]
 trigger = "fold_on_due_intent"
 power = 2
-[abilities.scout_strike]
-trigger = "after_lock"
-power = 1
+[abilities.thread_catch]
+trigger = "fold_corner_catch"
 
 [decks.migration]
 pairs = [["cut","fold"], ["fold","bloom"], ["bloom","cut"], ["cut","cut"], ["fold","fold"], ["bloom","bloom"]]

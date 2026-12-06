@@ -37,17 +37,19 @@ pub struct Hero {
     pub guard_cap: u32,
     pub abilities: Vec<String>,
 }
-#[derive(Clone, Copy, Deserialize, JsonSchema, PartialEq, Eq, Ord, PartialOrd)]
-#[serde(rename_all = "snake_case")]
-pub enum Trigger {
-    FoldOnDueIntent,
-    AfterLock,
+#[derive(Clone, Copy, Deserialize, JsonSchema)]
+#[serde(tag = "trigger", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Ability {
+    FoldOnDueIntent { power: u32 },
+    FoldCornerCatch {},
 }
-#[derive(Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct Ability {
-    pub trigger: Trigger,
-    pub power: u32,
+impl Ability {
+    pub fn description(self, template: &str) -> String {
+        match self {
+            Self::FoldOnDueIntent { power } => template.replace("{power}", &power.to_string()),
+            Self::FoldCornerCatch {} => template.to_owned(),
+        }
+    }
 }
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -309,14 +311,15 @@ impl Content {
             }
         }
         for (id, ability) in &r.abilities {
-            if ability.power == 0 || ability.power > u32::MAX / 72 {
+            if let Ability::FoldOnDueIntent { power } = *ability
+                && (power == 0 || power > u32::MAX / 72)
+            {
                 return Err(format!("ability.{id}: power out of range"));
             }
             let label = format!("{id}.description");
             translated("ability", &label)?;
-            if self
-                .text("ability", &label)
-                .replace("{power}", "")
+            if ability
+                .description(self.text("ability", &label))
                 .contains(['{', '}'])
             {
                 return Err(format!("ability.{id}: invalid localization placeholder"));
@@ -410,7 +413,9 @@ impl Content {
                 return Err(format!("presentation.rewards.{id}: invalid icon '{icon}'"));
             }
         }
-        let sound_ids = ["cut", "fold", "bloom", "hit", "lock", "reward", "flip"];
+        let sound_ids = [
+            "cut", "fold", "bloom", "hit", "lock", "reward", "flip", "bank", "parry",
+        ];
         for cue in sound_ids.into_iter().chain(["technique", "interrupt"]) {
             reference(&p.cues, "presentation.cues", cue)?;
         }

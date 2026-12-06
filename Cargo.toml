@@ -1,6 +1,6 @@
 [package]
 name = "pleatwake"
-version = "0.1.0-alpha.2"
+version = "0.1.0-alpha.3"
 edition = "2024"
 description = "A falling-puzzle RPG set in a migrating cloth sky"
 license-file = "LICENSE"

@@ -1,6 +1,7 @@
 extends Control
 
 signal command_requested(action: String)
+signal hold_changed(action: String, pressed: bool)
 
 const OFFER = preload("res://ui/offer.tscn")
 const CHIPS = preload("res://ui/chips.gd")
@@ -18,7 +19,12 @@ var buttons := {}
 func _ready() -> void:
 	buttons={"left":%Left,"right":%Right,"flip":%Flip,"soft_drop":%Lower,"hard_drop":%Lock,"pause":%Pause,"new":%New,"mute":%Mute}
 	for action in buttons:
-		buttons[action].pressed.connect(command_requested.emit.bind(action))
+		if action in ["left","right","soft_drop"]:
+			buttons[action].button_down.connect(hold_changed.emit.bind(action,true))
+			buttons[action].button_up.connect(hold_changed.emit.bind(action,false))
+		else:
+			buttons[action].action_mode=BaseButton.ACTION_MODE_BUTTON_PRESS
+			buttons[action].pressed.connect(command_requested.emit.bind(action))
 	%Primary.pressed.connect(command_requested.emit.bind("primary"))
 	%Again.pressed.connect(command_requested.emit.bind("primary"))
 	refresh_menu()
@@ -43,6 +49,10 @@ func _set_catalog(entries:Array) -> void:
 	_remove_children(%Legend)
 	for def in entries:
 		tile_defs[int(def.code)]=def
+		if def.id=="fold":
+			for swatch in %Corner.get_children():
+				if swatch.has_method("bind"):
+					swatch.bind([def.code], tile_defs)
 		var row:=HBoxContainer.new()
 		%Legend.add_child(row)
 		_sigil_strip(row,[def.code],Vector2(18,18))
@@ -92,7 +102,18 @@ func _vitals(s:Dictionary) -> void:
 	var count:=int(s.intent.in_pairs)
 	var timing:=tr("NEXT LOCK") if count==1 else tr("IN %d LOCKS") % count
 	%Timing.text=tr("%d DMG  /  %s") % [s.intent.damage,timing] if s.phase=="playing" else tr("RESOLVED")
-	%Interrupt.text=(tr("CUT TO INTERRUPT") if count==1 else tr("CUT ON ATTACK LOCK")) if s.intent.cut_interrupt and s.phase=="playing" else ""
+	var banked: bool=s.catch_ready
+	%CatchState.text=tr("CATCH_READY") if banked else tr("CATCH_EMPTY")
+	%Build.theme_type_variation=&"LimePanel" if banked else &"PaperPanel"
+	if s.intent.cut_interrupt:
+		%Interrupt.text=tr("FREE_INTERRUPT_NOW") if count==1 else tr("FREE_INTERRUPT_LATER")
+	elif banked:
+		%Interrupt.text=tr("PARRY_NOW") if count==1 else tr("PARRY_LATER")
+	else:
+		%Interrupt.text=tr("IMPACT_NOW") if count==1 else ""
+	%CatchHint.text=tr("CATCH_BANK_HINT")
+	if banked:
+		%CatchHint.text=tr("CATCH_FREE_HINT") if s.intent.cut_interrupt else (tr("CATCH_DUE_HINT") if count==1 else tr("CATCH_NEXT_HINT"))
 
 func _update_offers(s:Dictionary) -> void:
 	_remove_children(%Offers)
@@ -113,8 +134,10 @@ func observe(s: Dictionary, moves: Array, events: Array, reset_view: bool) -> vo
 		_route(s)
 		var descriptions:=PackedStringArray()
 		for ability in s.abilities:
-			descriptions.append(str(ability.description))
-		%Skill.text=s.abilities[0].name if not s.abilities.is_empty() else s.hero_name
+			if ability.id=="thread_catch":
+				%CatchTitle.text=str(ability.name).to_upper()
+			else:
+				descriptions.append("%s: %s" % [ability.name,ability.description])
 		%AbilityText.text="\n".join(descriptions)
 	if first or s.phase!=state.phase or s.offers!=state.offers:
 		_update_offers(s)

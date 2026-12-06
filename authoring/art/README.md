@@ -4,12 +4,12 @@ The four `.ase` documents are the editable artwork for Pleatwake. Open one in [L
 
 | Source | Acting and editable details |
 | --- | --- |
-| [neri.ase](neri.ase) | The sash, jacket, profile and front hand are separate cels. Her Bias Cut coils the awl close, then sweeps the thread diagonally across the frame. |
-| [kite_mite.ase](kite_mite.ase) | The sail hinges independently of the body and pennants. The charged sting compresses the frame before the three-pronged strike. |
+| [neri.ase](neri.ase) | The sash, jacket, profile and front hand are separate cels. Her Thread Catch draws a loose loop into the hands (`bank`), then snaps the awl and thread across the incoming strike (`parry`). The working arms and Catch silk are separate editable cels. |
+| [kite_mite.ase](kite_mite.ase) | The sail hinges independently of the body and pennants. For the due-lock `tell`, the vanes cock and the mandibles open; the charged sting itself is a separate attack. |
 | [hem_heron.ase](hem_heron.ase) | Stilts, rear wing, coverts and neck are separate layers. The high anticipation and low beak follow-through distinguish the signature jab from its basic attack. |
 | [long_mantle.ase](long_mantle.ase) | The crown, needle hand and layers of fabric can move independently. The signature pulls out three loose threads, then lets them coil back. |
 
-All documents use 128 × 128 RGBA cels. Neri faces right; the enemies face left. Keep the ground point at **(64, 115)**. The seven four-frame tags are `idle`, `attack`, `hit`, `guard`, `heal`, `win`, and `lose`; `technique` has six frames with distinct anticipation, impact and recovery durations. The timeline owns the durations; the engine owns when attacks land.
+All documents use 128 × 128 RGBA cels. Neri faces right; the enemies face left. Keep the ground point at **(64, 115)**. The seven four-frame tags are `idle`, `attack`, `hit`, `guard`, `heal`, `win`, and `lose`; `technique` has six frames with distinct anticipation, impact and recovery durations. Neri also has a five-frame `bank` and six-frame `parry`; the Kite Mite has a five-frame `tell`. Scrub them in the native timeline, or run `just preview animation neri parry` or `just preview animation mite tell` to see them at play scale. The timeline owns the durations; the engine owns when attacks land.
 
 ## Export for the game
 

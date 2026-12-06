@@ -22,7 +22,9 @@ cargo run --locked -- validate-content content
 PLEATWAKE_CONTENT_DIR=content cargo run --locked -- preview reef cutting 8765
 ```
 
-Adding or reordering a table is not a shuffle. A deck's pair list sets the initial entry IDs; shuffled bags contain one copy of each owned entry. Removing a pair never deletes the last entry, and a rebind with no eligible entry is not offered. At a new front, HP and deck edits carry forward, the board and guard reset, and the edited inventory supplies a fresh shuffled bag. The tile codes sent to clients are numeric; their authored IDs, labels, sigils and colors travel in the same snapshot.
+Adding or reordering a table is not a shuffle. A deck's pair list sets the initial entry IDs; shuffled bags contain one copy of each owned entry. Removing a pair never deletes the last entry, and a rebind with no eligible entry is not offered. At a new front, HP and deck edits carry forward, the board, guard, and banked Catch reset, and the edited inventory supplies a fresh shuffled bag. The tile codes sent to clients are numeric; their authored IDs, labels, sigils and colors travel in the same snapshot.
+
+The hero's `abilities` list references actual behaviors: `fold_on_due_intent` takes a positive `power` for the Bias Cut counter, while `fold_corner_catch` banks a single parry and takes no power setting. On any foe, clearing Cut while its intent is due can spend a previously banked Catch; a natural interrupt or lethal strike is resolved first. The bank and parry cues are presentation mappings, not simulation triggers.
 
 ## Validation and schemas
 

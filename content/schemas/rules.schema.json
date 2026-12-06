@@ -1,22 +1,40 @@
 {
   "$defs": {
     "Ability": {
-      "additionalProperties": false,
-      "properties": {
-        "power": {
-          "format": "uint32",
-          "minimum": 0,
-          "type": "integer"
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "power": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "trigger": {
+              "const": "fold_on_due_intent",
+              "type": "string"
+            }
+          },
+          "required": [
+            "trigger",
+            "power"
+          ],
+          "type": "object"
         },
-        "trigger": {
-          "$ref": "#/$defs/Trigger"
+        {
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "fold_corner_catch",
+              "type": "string"
+            }
+          },
+          "required": [
+            "trigger"
+          ],
+          "type": "object"
         }
-      },
-      "required": [
-        "trigger",
-        "power"
-      ],
-      "type": "object"
+      ]
     },
     "Deck": {
       "additionalProperties": false,
@@ -185,13 +203,6 @@
         "strike",
         "guard",
         "heal"
-      ],
-      "type": "string"
-    },
-    "Trigger": {
-      "enum": [
-        "fold_on_due_intent",
-        "after_lock"
       ],
       "type": "string"
     }

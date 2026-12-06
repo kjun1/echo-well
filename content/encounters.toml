@@ -17,16 +17,16 @@ gravity = 8
 rewards = []
 
 [enemies.kite_mite]
-hp = 15
+hp = 9
 intents = ["wing_prick","crosswind"]
 [enemies.hem_heron]
-hp = 24
+hp = 15
 intents = ["needle_peck","long_lunge"]
 [enemies.reef_mite]
-hp = 12
+hp = 9
 intents = ["surf_shear","spray_flick"]
 [enemies.long_mantle]
-hp = 28
+hp = 18
 intents = ["trailing_edge","sail_sweep","full_unfurl"]
 
 [intents.wing_prick]
