@@ -2,16 +2,23 @@
 
 ## Designing a build
 
-Start with the [project direction (Discussion #13)](https://github.com/kjun1/echo-well/discussions/13). Connect a decision on the board to a choice made during a run. When proposing an ability, show a position where it changes which move is preferable, given the same board and piece supply. When the proposed reward changes the supply itself, hold the underlying draw stream fixed and measure what actually arrives. When comparing builds, hold the board-playing policy, objective, initial unlocks and raw supply seed constant. Record which rules changed. Build the smallest playable comparison that can distinguish the hypotheses, not a general-purpose engine. Acquisition choices should change a later move, not just the number shown beside it.
+Start with the [puzzle-combat loop](https://github.com/kjun1/echo-well/discussions/28). Use *deck* for the editable supply of pieces or components. Use *build* for that supply together with character abilities, relics and passives. A supply edit changes future draws; an ability can change how a landing resolves or what it does to an actor. Test those changes separately before attributing an effect to their combination. Hold the board policy, opposing encounter, unlocks and raw draw seed constant, and record the pieces actually delivered. Show a move whose value changes, not just a larger score.
 
 - Distinguish board state and turn resolution from effect conditions, effect order, and the rules a build owns. Treat character starting conditions, stage objectives, carryover between encounters, and unlocks between runs separately: who changes each state, and when? These distinctions do not require separate crates or a general-purpose DSL.
-- A 6-column, 12-row board, vertical pairs, flipping, and three-stone echoes belong to the current ruleset. Share only the mechanics that another build actually needs. It is still open whether echoes belong to a character, a mode, or the starting build, and whether cards or hands belong in the game.
+- A 6-column, 12-row board, vertical pairs, flipping, and three-stone echoes belong to the current ruleset. Share only the mechanics that another build actually needs. It is still open whether Echo belongs to a character, a mode, the starting build or the pool of rules that can be acquired. Do not organize play around drawing a hand of action cards.
 - For rules that fire together, define their scope, order, and behavior when they target the same stone. For chains that create or transform stones, explain why resolution ends: for example, a resource decreases every wave or a rule can fire only a limited number of times. Results must not depend on wall-clock time, hash iteration order, or ECS query order.
 - When introducing run and reward choices, have the headless runtime accept and replay those choices just as it does board actions. Check that Godot, the CLI, and bots see the same legal actions and public information. Describe future features in design discussions; document playable features in the [player guide](docs/PLAY.md).
 
 See the [mechanics research](https://github.com/kjun1/echo-well/discussions/14), [conceptual model](https://github.com/kjun1/echo-well/discussions/15), and [migration and evaluation plan](https://github.com/kjun1/echo-well/discussions/16) for context. Record the conditions and results of a new experiment in the relevant discussion and issue.
 
 The [supply and rules design track](https://github.com/kjun1/echo-well/discussions/24) is separate from its implementation issues. Take a play question into a concrete comparison, then return the evidence, limitations and design decision to the discussion.
+
+## Connecting a placement to a performance
+
+- Keep deck composition, draws, combat targeting, applied HP/status changes, enemy actions and rewards in the headless world. Report the resolved cause and outcome: a compacted board and a score delta alone cannot explain who acted or why. Godot interprets those facts; it never computes a hit or grants a reward from a sprite callback.
+- Follow the [independent art and motion direction](https://github.com/kjun1/echo-well/discussions/29), not the alpha HUD as a style guide. Start 16:9 studies near a 3:5 puzzle/character split. Judge original pixel poses, expression and timing in motion at play size, with the preview and enemy intent readable during a cascade. A large moving still is not a substitute for character animation.
+- Use jazzy UK garage, 2-step and garage house for atmosphere. Treat chill-breakcore as a visual reference. Test the same replay muted or with different music timing: input, ticks, clear resolution and combat outcomes must not change.
+- Preserve the released Classic and Expedition journals. Before introducing combat or deck changes that alter replay semantics, identify the new contract and test it separately. Keep the game playable without art, and use identical resolved events to review the Godot scene.
 
 ## Changing the current ruleset
 
