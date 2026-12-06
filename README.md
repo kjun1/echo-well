@@ -27,4 +27,4 @@ Use the [production guide](docs/production.md) to edit layered LibreSprite artwo
 
 [Identity and design decisions](https://github.com/kjun1/pleatwake/discussions/36) · [Issues](https://github.com/kjun1/pleatwake/issues) · [Project board](https://github.com/users/kjun1/projects/2) · [Development and releases](AGENTS.md)
 
-Code and original artwork are distributed under [MIT](LICENSE). Bundled third-party components retain their own notices.
+All rights reserved for new original project material. See the [copyright notice](LICENSE) for the scope, previously MIT-licensed material, and third-party licenses.

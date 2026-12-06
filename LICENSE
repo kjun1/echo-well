@@ -1,3 +1,26 @@
+Pleatwake copyright notice
+Copyright (c) 2026 Pleatwake contributors. All rights reserved.
+
+No license is granted for new, original Pleatwake material first published
+under this notice, including original additions to previously published
+files. This covers source code and binaries, game data, documentation,
+artwork, animation, music, sound effects, and their editable source files.
+Without prior written permission from the relevant copyright holders, you
+may not use, copy, modify, distribute, sublicense, sell, publicly perform
+or display that material, or create derivative works from it.
+
+This notice does not restrict rights provided by applicable law or separate
+licenses, including the permissions for public repositories under the
+GitHub Terms of Service. Third-party components retain their own licenses.
+
+Previously licensed material
+----------------------------
+Pleatwake material already distributed under MIT, including the project
+material in commit 3b29df7c6910bb8667dcbd594a531660de15e001
+(tag v0.1.0-alpha.2), remains available under that license. The following
+notice is retained for those portions only; it does not license new material
+covered by the reservation above.
+
 MIT License
 
 Copyright (c) 2026 Echo Well contributors
