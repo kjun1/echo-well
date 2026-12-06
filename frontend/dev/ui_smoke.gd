@@ -10,6 +10,10 @@ var game = preload("res://main.tscn").instantiate()
 var deadline := 0
 var seen := {}
 var failure := false
+var cue_counts := {"warning":0,"defeat":0,"victory":0}
+var tracking_route := false
+var expected_windows := {}
+var sounded_windows := {}
 
 func _initialize() -> void:
 	root.add_child(game)
@@ -23,6 +27,9 @@ func _process(_delta: float) -> bool:
 	return false
 
 func _record(message: Dictionary) -> void:
+	var s: Dictionary=message.get("snapshot",{})
+	if tracking_route and s.get("phase")=="playing" and s.intent.in_pairs==1:
+		expected_windows["%s:%d:%s" % [s.stage_id,s.placed,s.intent.id]]=true
 	for e in message.get("events",[]):
 		if e.type=="effect":
 			seen[e.kind]=true
@@ -138,12 +145,21 @@ func _delayed_release(reverse: bool) -> bool:
 	return true
 
 func _cue(key: String) -> void:
+	if key in cue_counts:
+		cue_counts[key]+=1
+	if tracking_route and key=="warning":
+		var s:Dictionary=game.panel.state
+		var stamp:="%s:%d:%s" % [s.stage_id,s.placed,s.intent.id]
+		if sounded_windows.has(stamp) or s.phase!="playing" or s.intent.in_pairs!=1:
+			_fail("Warning was late or repeated for "+stamp)
+		sounded_windows[stamp]=true
 	if key in ["bank","parry"]:
 		var actor: AnimatedSprite2D=game.panel.arena.get_node("%Hero")
 		seen["ui_"+key]=actor.animation==StringName(key) and game.audio.get_node("Effects/"+key).stream!=null
 
 func _catch_demo() -> bool:
 	await _seed(6)
+	var previous_warnings: int=cue_counts.warning
 	# This public opening banks on the second lock, telegraphs on the third and parries on the fourth.
 	var stage_inputs:=["LL","L","LL","LF"]
 	for i in stage_inputs.size():
@@ -156,7 +172,19 @@ func _catch_demo() -> bool:
 				_fail("A Fold corner did not reach the bank HUD, authored pose and cue.")
 				return false
 		elif i==2:
-			await create_timer(.65).timeout
+			if cue_counts.warning!=previous_warnings+1:
+				_fail("Expected an immediate warning on the lock before the enemy attack.")
+				return false
+			_key(KEY_P)
+			for query in 2:
+				game.link.request({"op":"snapshot"})
+				await _drain()
+			await create_timer(.25).timeout
+			_key(KEY_P)
+			await create_timer(.4).timeout
+			if cue_counts.warning!=previous_warnings+1:
+				_fail("A neutral snapshot, wait or resume repeated the warning.")
+				return false
 			if game.panel.get_node("%Interrupt").text!=game.tr("PARRY_NOW") or game.panel.arena.get_node("%Enemy").animation!=&"tell":
 				_fail("The due lock did not telegraph the paid parry.")
 				return false
@@ -165,6 +193,42 @@ func _catch_demo() -> bool:
 			if game.panel.state.catch_ready or not seen.get("ui_parry",false):
 				_fail("The due Cut did not spend the bank and play the authored parry.")
 				return false
+	return true
+
+func _finish_test(front:int) -> bool:
+	var arena=game.panel.arena
+	if not arena.ending() or game.panel.get_node("%RestStop").visible or cue_counts.defeat!=front+1:
+		_fail("The winning hit failed to precede the reward/result screen.")
+		return false
+	# A selection or Enter made during the KO cannot cross into the following front.
+	_key(KEY_1)
+	_key(KEY_ENTER)
+	game.link.request({"op":"snapshot"})
+	await _drain()
+	await create_timer(.30).timeout
+	if not arena.ending() or arena.get_node("%Enemy").animation!=&"knockout" or arena.get_node("%Hero").animation!=&"win" or cue_counts.victory!=front+1:
+		_fail("Expected the authored knockout, win pose and one delayed victory cadence.")
+		return false
+	while arena.ending(): await process_frame
+	if not game.panel.get_node("%RestStop").visible or game.panel.state.battle!=front+1 or cue_counts.defeat!=front+1:
+		_fail("Terminal observation replayed the KO or input leaked into a choice.")
+		return false
+	return true
+
+func _cancel_test() -> bool:
+	await _seed(4)
+	for path in ROUTE_INPUTS[0]:
+		for k in path:
+			await _act({"L":KEY_LEFT,"R":KEY_RIGHT,"F":KEY_UP}[k])
+		await _act(KEY_SPACE)
+	if not game.panel.arena.ending(): return false
+	var start_jingles:int=cue_counts.victory
+	_key(KEY_R)
+	await _drain()
+	await create_timer(.36).timeout
+	if game.panel.phase()!="playing" or game.panel.arena.ending() or cue_counts.victory!=start_jingles:
+		_fail("Restart left a previous front's victory cue active.")
+		return false
 	return true
 
 func _seed(value:int) -> void:
@@ -195,9 +259,10 @@ func _play() -> void:
 	await _seed(1)
 	var original_mute: bool = game.panel.muted
 	_key(KEY_M)
-	if game.panel.muted==original_mute or AudioServer.is_bus_mute(AudioServer.get_bus_index("Music"))!=game.panel.muted:
-		_fail("Mute did not reach the score player.")
-		return
+	for bus in ["Music","Puzzle SFX","Combat SFX","Warning UI","Victory Jingle"]:
+		if game.panel.muted==original_mute or AudioServer.is_bus_mute(AudioServer.get_bus_index(bus))!=game.panel.muted:
+			_fail("Mute did not reach "+bus)
+			return
 	_key(KEY_M)
 	_key(KEY_P)
 	var held: int = game.panel.state.tick
@@ -208,7 +273,7 @@ func _play() -> void:
 	_key(KEY_P)
 	for i in 6:
 		await _act(KEY_SPACE)
-	if game.panel.phase()!="lost" or game.panel.end_reason!="entrance_blocked":
+	if game.panel.phase()!="lost" or game.panel.end_reason!="entrance_blocked" or cue_counts.victory or cue_counts.defeat:
 		_fail("Blocked seam did not end the journey.")
 		return
 	_key(KEY_ENTER)
@@ -222,6 +287,10 @@ func _play() -> void:
 		return
 	_key(KEY_P)
 	if not await _catch_demo(): return
+	if not await _cancel_test(): return
+	cue_counts.defeat=0
+	cue_counts.victory=0
+	tracking_route=true
 	await _seed(4)
 	for battle_index in ROUTE_INPUTS.size():
 		var placements: Array=ROUTE_INPUTS[battle_index]
@@ -236,6 +305,7 @@ func _play() -> void:
 				await _drain()
 			else:
 				await _act(KEY_SPACE)
+		if not await _finish_test(battle_index): return
 		if battle_index<3:
 			if game.panel.phase()!="reward" or game.panel.state.offers.is_empty():
 				_fail("No deck edit after victory.")
@@ -284,6 +354,10 @@ func _play() -> void:
 	if not seen.has("prime") or not seen.has("parry") or not seen.has("interrupt") or not seen.has("cascade"):
 		_fail("The journey did not exercise bank, purchased parry, free interrupt and cascade.")
 		return
+	if expected_windows.is_empty() or expected_windows!=sounded_windows:
+		_fail("Warning count did not match actual armed windows on the route.")
+		return
+	print("Presentation: %d distinct due locks, %d enemy KOs, %d victory cadences; no jingle on loss or post-restart replay" % [sounded_windows.size(),cue_counts.defeat,cue_counts.victory])
 	print("Pleatwake UI OK: mute, pause, loss, retry, four encounters, Thread Catch bank/parry, free interrupt, cascade, mouse/key deck edits and victory")
 	await create_timer(1.2).timeout
 	game.audio.stop_all()

@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=36 format=3]
+[gd_resource type="SpriteFrames" load_steps=43 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/hem_heron.png" id="atlas"]
 
@@ -206,6 +206,48 @@ region = Rect2(128, 1024, 128, 128)
 margin = Rect2(0, 0, 0, 0)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="frame_034"]
+atlas = ExtResource("atlas")
+region = Rect2(256, 1024, 128, 128)
+margin = Rect2(0, 0, 0, 0)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_035"]
+atlas = ExtResource("atlas")
+region = Rect2(384, 1024, 128, 128)
+margin = Rect2(0, 0, 0, 0)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_036"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 1152, 128, 128)
+margin = Rect2(0, 0, 0, 0)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_037"]
+atlas = ExtResource("atlas")
+region = Rect2(128, 1152, 128, 128)
+margin = Rect2(0, 0, 0, 0)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_038"]
+atlas = ExtResource("atlas")
+region = Rect2(256, 1152, 128, 128)
+margin = Rect2(0, 0, 0, 0)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_039"]
+atlas = ExtResource("atlas")
+region = Rect2(384, 1152, 128, 128)
+margin = Rect2(0, 0, 0, 0)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_040"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 1280, 128, 128)
+margin = Rect2(0, 0, 0, 0)
+filter_clip = true
+
 [resource]
 animations = [{"frames": [{"duration": 0.24, "texture": SubResource("frame_000")}, {"duration": 0.165, "texture": SubResource("frame_001")}, {"duration": 0.23, "texture": SubResource("frame_002")}, {"duration": 0.19, "texture": SubResource("frame_003")}], "loop": true, "name": &"idle", "speed": 1.0},
 {"frames": [{"duration": 0.1, "texture": SubResource("frame_004")}, {"duration": 0.055, "texture": SubResource("frame_005")}, {"duration": 0.12, "texture": SubResource("frame_006")}, {"duration": 0.095, "texture": SubResource("frame_007")}], "loop": false, "name": &"attack", "speed": 1.0},
@@ -214,4 +256,6 @@ animations = [{"frames": [{"duration": 0.24, "texture": SubResource("frame_000")
 {"frames": [{"duration": 0.085, "texture": SubResource("frame_016")}, {"duration": 0.125, "texture": SubResource("frame_017")}, {"duration": 0.16, "texture": SubResource("frame_018")}, {"duration": 0.115, "texture": SubResource("frame_019")}], "loop": false, "name": &"heal", "speed": 1.0},
 {"frames": [{"duration": 0.115, "texture": SubResource("frame_020")}, {"duration": 0.105, "texture": SubResource("frame_021")}, {"duration": 0.17, "texture": SubResource("frame_022")}, {"duration": 0.225, "texture": SubResource("frame_023")}], "loop": false, "name": &"win", "speed": 1.0},
 {"frames": [{"duration": 0.085, "texture": SubResource("frame_024")}, {"duration": 0.13, "texture": SubResource("frame_025")}, {"duration": 0.15, "texture": SubResource("frame_026")}, {"duration": 0.29, "texture": SubResource("frame_027")}], "loop": false, "name": &"lose", "speed": 1.0},
-{"frames": [{"duration": 0.09, "texture": SubResource("frame_028")}, {"duration": 0.105, "texture": SubResource("frame_029")}, {"duration": 0.06, "texture": SubResource("frame_030")}, {"duration": 0.125, "texture": SubResource("frame_031")}, {"duration": 0.085, "texture": SubResource("frame_032")}, {"duration": 0.11, "texture": SubResource("frame_033")}], "loop": false, "name": &"technique", "speed": 1.0}]
+{"frames": [{"duration": 0.09, "texture": SubResource("frame_028")}, {"duration": 0.105, "texture": SubResource("frame_029")}, {"duration": 0.06, "texture": SubResource("frame_030")}, {"duration": 0.125, "texture": SubResource("frame_031")}, {"duration": 0.085, "texture": SubResource("frame_032")}, {"duration": 0.11, "texture": SubResource("frame_033")}], "loop": false, "name": &"technique", "speed": 1.0},
+{"frames": [{"duration": 0.09, "texture": SubResource("frame_028")}, {"duration": 0.105, "texture": SubResource("frame_029")}, {"duration": 0.06, "texture": SubResource("frame_030")}], "loop": false, "name": &"tell", "speed": 1.0},
+{"frames": [{"duration": 0.085, "texture": SubResource("frame_034")}, {"duration": 0.058, "texture": SubResource("frame_035")}, {"duration": 0.076, "texture": SubResource("frame_036")}, {"duration": 0.102, "texture": SubResource("frame_037")}, {"duration": 0.125, "texture": SubResource("frame_038")}, {"duration": 0.146, "texture": SubResource("frame_039")}, {"duration": 0.148, "texture": SubResource("frame_040")}], "loop": false, "name": &"knockout", "speed": 1.0}]

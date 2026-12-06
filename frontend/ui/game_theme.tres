@@ -107,6 +107,11 @@ border_width_right = 1
 border_width_top = 1
 border_width_bottom = 1
 
+[sub_resource type="StyleBoxFlat" id="Threat"]
+bg_color = Color(0.32,0.16,0.15,1)
+border_color = Color(0.98,0.55,0.35,1)
+border_width_left = 5
+
 [resource]
 default_font_size = 16
 Label/colors/font_color = Color(0.075,0.196,0.196,1)
@@ -171,3 +176,6 @@ ProgressBar/styles/background = SubResource("HPBack")
 ProgressBar/styles/fill = SubResource("Ink")
 EnemyGauge/base_type = &"ProgressBar"
 EnemyGauge/styles/fill = SubResource("Hot")
+
+ThreatPanel/base_type = &"PanelContainer"
+ThreatPanel/styles/panel = SubResource("Threat")

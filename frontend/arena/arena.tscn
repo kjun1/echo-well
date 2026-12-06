@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://arena/arena.gd" id="script"]
+[ext_resource type="Script" path="res://arena/finish.gd" id="finish"]
 [ext_resource type="Script" path="res://arena/sky.gd" id="sky"]
 [ext_resource type="PackedScene" path="res://actors/performer.tscn" id="actor"]
 [ext_resource type="SpriteFrames" path="res://actors/frames/mite.tres" id="foe"]
@@ -61,7 +62,10 @@ points = PackedVector2Array(-180,15,-62,3,66,4)
 width = 2.0
 default_color = Color(0.85,0.87,0.76,1)
 
-[node name="Enemy" parent="EnemyMark" instance=ExtResource("actor")]
+[node name="EnemyMotion" type="Node2D" parent="EnemyMark"]
+unique_name_in_owner = true
+
+[node name="Enemy" parent="EnemyMark/EnemyMotion" instance=ExtResource("actor")]
 unique_name_in_owner = true
 scale = Vector2(2.55,2.55)
 sprite_frames = ExtResource("foe")
@@ -159,3 +163,26 @@ theme_override_font_sizes/font_size = 13
 unique_name_in_owner = true
 one_shot = true
 wait_time = 0.25
+
+[node name="FinishStamp" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -143.0
+offset_right = 143.0
+offset_top = 12.0
+offset_bottom = 42.0
+theme_type_variation = &"InkPanel"
+mouse_filter = 2
+
+[node name="FinishText" type="Label" parent="FinishStamp"]
+unique_name_in_owner = true
+theme_type_variation = &"KickerLight"
+horizontal_alignment = 1
+text = "FRONT CLEAR"
+
+[node name="Finish" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("finish")

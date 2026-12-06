@@ -17,6 +17,7 @@ var buttons := {}
 @onready var arena = %Arena
 
 func _ready() -> void:
+	arena.finish_revealed.connect(refresh_menu)
 	buttons={"left":%Left,"right":%Right,"flip":%Flip,"soft_drop":%Lower,"hard_drop":%Lock,"pause":%Pause,"new":%New,"mute":%Mute}
 	for action in buttons:
 		if action in ["left","right","soft_drop"]:
@@ -100,6 +101,9 @@ func _vitals(s:Dictionary) -> void:
 	%Guard.text=tr("GUARD %d") % s.guard
 	%Intent.text=s.intent.name
 	var count:=int(s.intent.in_pairs)
+	var threat:bool=s.phase=="playing" and count==1
+	%IntentHead.text=tr("STRIKE_DUE") if threat else tr("INTENT")
+	%Forecast.theme_type_variation=&"ThreatPanel" if threat else &"InkPanel"
 	var timing:=tr("NEXT LOCK") if count==1 else tr("IN %d LOCKS") % count
 	%Timing.text=tr("%d DMG  /  %s") % [s.intent.damage,timing] if s.phase=="playing" else tr("RESOLVED")
 	var banked: bool=s.catch_ready
@@ -123,7 +127,7 @@ func _update_offers(s:Dictionary) -> void:
 		button.bind(i,s.offers[i],s.deck,tile_defs)
 		button.pressed.connect(command_requested.emit.bind("pick:%d" % i))
 
-func observe(s: Dictionary, moves: Array, events: Array, reset_view: bool) -> void:
+func observe(s: Dictionary, moves: Array, events: Array, reset_view: bool, reconnecting:=false) -> void:
 	var first:=state.is_empty() or reset_view
 	var new_catalog:bool=first or s.tiles!=state.tiles
 	if new_catalog:
@@ -148,7 +152,7 @@ func observe(s: Dictionary, moves: Array, events: Array, reset_view: bool) -> vo
 	state=s
 	legal=moves
 	%Board.observe(s,tile_defs,events,reset_view)
-	arena.observe(s,events,reset_view)
+	arena.observe(s,events,reset_view,reconnecting)
 	_vitals(s)
 	%Locks.text=tr("LOCKS %02d") % s.placed
 	%DeckStats.text=tr("%d entries · %d undrawn") % [s.deck.size(),s.remaining]
@@ -160,12 +164,12 @@ func observe(s: Dictionary, moves: Array, events: Array, reset_view: bool) -> vo
 	refresh_menu()
 
 func refresh_menu() -> void:
-	var rest:bool=offline.is_empty() and phase() in ["reward","won","lost"]
+	var rest:bool=offline.is_empty() and not arena.ending() and phase() in ["reward","won","lost"]
 	%RestStop.visible=rest
 	%Build.visible=not rest
 	%Forecast.visible=not rest
 	%Arena.custom_minimum_size.y=140 if rest else 265
-	%MenuHolder.visible=not rest and (fresh or paused or state.is_empty() or not offline.is_empty())
+	%MenuHolder.visible=not offline.is_empty() or state.is_empty() or (phase()=="playing" and (fresh or paused))
 	var retry:=not offline.is_empty()
 	%Primary.visible=retry or not state.is_empty()
 	if retry:

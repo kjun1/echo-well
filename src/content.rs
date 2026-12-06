@@ -414,7 +414,8 @@ impl Content {
             }
         }
         let sound_ids = [
-            "cut", "fold", "bloom", "hit", "lock", "reward", "flip", "bank", "parry",
+            "cut", "fold", "bloom", "hit", "lock", "reward", "flip", "bank", "parry", "warning",
+            "defeat", "victory",
         ];
         for cue in sound_ids.into_iter().chain(["technique", "interrupt"]) {
             reference(&p.cues, "presentation.cues", cue)?;

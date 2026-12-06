@@ -313,6 +313,7 @@ theme_override_constants/margin_bottom = 2
 theme_override_constants/separation = 13
 
 [node name="IntentHead" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Forecast/Margin/IntentRow"]
+unique_name_in_owner = true
 theme_type_variation = &"KickerLight"
 text = "INTENT"
 

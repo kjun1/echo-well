@@ -21,7 +21,7 @@ render() {
     fi
     [[ -s "$output" ]]
 }
-render authoring/music/crossgrain-air.mmp "$tmp/music.wav" -l
+render authoring/music/pressure-map.mmp "$tmp/music.wav" -l
 render authoring/sfx/loom-signals.mmp "$tmp/cues.wav"
 mkdir -p frontend/assets/audio
 ffmpeg -nostdin -v error -y -i "$tmp/music.wav" -map_metadata -1 -c:a libvorbis -q:a 5 "$tmp/battle.ogg"
