@@ -51,3 +51,18 @@ fn first_edition_scenario_resolves_vertical_then_horizontal_wave() {
     assert_eq!(report["ok"], true);
     assert_eq!(report["checks"], 8);
 }
+
+#[test]
+fn archived_alpha_one_midfall_journal_predicts_next_lock_and_overlap() {
+    // The expected values in this scenario come from the official alpha.1 Linux binary.
+    let scenario = concat!(env!("CARGO_MANIFEST_DIR"), "/scenarios/overlap-resume.json");
+    let output = Command::new(env!("CARGO_BIN_EXE_echo-well"))
+        .args(["scenario", scenario])
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}

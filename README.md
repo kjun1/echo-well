@@ -1,20 +1,22 @@
 # Echo Well
 
-Echo Well is being developed as a falling-block deckbuilding roguelike. You choose where to place a piece, but you also choose **which placements will pay off in the next encounter**. Over a run, you collect rules and abilities that change how the board works. Two builds facing the same board and the same next piece should give you different reasons to keep a stone or clear it. Here, a “deck” means a combination of rules; cards and hands are still open design questions. See the [project direction and open choices (Discussion #13)](https://github.com/kjun1/echo-well/discussions/13).
+Echo Well is being developed as a falling-block deckbuilding roguelike. You choose where to place a piece, but you also choose **which placements will pay off in the next encounter**. Over a run, you can change the pieces that arrive as well as the rules that act on them. A build is useful if it gives you a different reason to place, flip or save a pair. Two builds facing the same board and the same next piece should give you different reasons to keep a stone or clear it. Here, a “deck” means a combination of rules; cards and hands are still open design questions. See the [project direction and open choices (Discussion #13)](https://github.com/kjun1/echo-well/discussions/13).
 
 ## What you can play now
 
-The playable alpha is a single-board score attack. Guide falling pairs of stones to make an *echo*: two identical shapes with a different shape between them, vertically or horizontally. **○ △ ○ clears; ○ ○ ○ stays.** Take an immediate clear, or leave the middle stone in place to set up a chain with the next pair.
+**Expedition (press E at the start screen)** is a playable three-stage experiment. Reach each score target before your pair budget runs out. After the first two stages, choose a reward: **Twin Spool** changes the supply, **Seams** opens diagonal echoes, and **Triads** also clears straight lines of identical shapes. Your board and score reset in the next well, but your rewards stay with you. A double that was awkward in the first well can become the start of a three-of-a-kind in the next. Read the [experiment and balance findings](https://github.com/kjun1/echo-well/discussions/24) for what the comparison actually showed.
 
-The alpha does not yet include runs or reward choices. Its echo ruleset, `echo-well/1`, is the baseline for comparing new builds. The [first published alpha](https://github.com/kjun1/echo-well/releases/tag/v1.0.0-alpha.1) uses the same rules and has a Japanese interface.
+![Choose a supply or rule reward between Expedition stages](docs/expedition.png)
 
-![Echo Well after 14 pairs, with a score of 150 and a 30-point echo](docs/gameplay.png)
+**Classic (press Enter)** remains the standalone score attack: matching ends with a different middle clear horizontally or vertically. **○ △ ○ clears; ○ ○ ○ stays.** No Expedition rules are active here. The `echo-well/1` baseline, its archived journals and the [previous alpha](https://github.com/kjun1/echo-well/releases/tag/v1.0.0-alpha.2) remain available.
+
+Expedition is an experiment, not a commitment to a particular character, card system, reward economy or permanent upgrade tree. The full game need not use Echo as its starting rule.
 
 ## Play on Linux
 
 **[Download the Linux x86_64 build from Releases](https://github.com/kjun1/echo-well/releases).** Download the archive and its matching `.sha256` file. Verify the checksum before extracting the archive, then run `./play.sh` from the extracted directory. Godot and the headless CLI are included.
 
-Press **Enter** to start. Use **← →** to move, **↑** to swap the stones, **↓** to drop one row, **Space** to drop and lock immediately, and **P** to pause. See the [player guide and system requirements](docs/PLAY.md) for all controls.
+Press **Enter** for Classic or **E** for Expedition. Use **← →** to move, **↑** to swap the stones, **↓** to drop one row, **Space** to drop and lock immediately, and **P** to pause. See the [player guide and system requirements](docs/PLAY.md) for all controls.
 
 ## Run from source
 
@@ -24,6 +26,7 @@ The tested Linux toolchain is Rust/Cargo 1.100.0 and Godot 4.5.1. The headless g
 cargo build --release --locked
 target/release/echo-well scenario scenarios/cascade.json
 target/release/echo-well batch search 10000 32 160 3
+target/release/echo-well experiment > expedition-results.json
 ./play.sh
 ```
 

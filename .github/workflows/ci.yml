@@ -73,7 +73,11 @@ jobs:
           test -s licenses/rust-stdlib/LICENSE-MIT && test -s licenses/rust-stdlib/LICENSE-APACHE
           bin/echo-well scenario scenarios/drop.json
           bin/echo-well scenario scenarios/cascade.json
+          bin/echo-well scenario scenarios/overlap-resume.json
           bin/echo-well replay scenarios/cascade-replay.json
+          bin/echo-well replay scenarios/expedition-replay.json | jq -e '.run.phase == "won" and .run.stage == 3'
+          bin/echo-well experiment > "$GITHUB_WORKSPACE/dist/expedition-experiment.json"
+          jq -e '(.strict_reversals | length) >= 2 and (.splits | length) >= 2' "$GITHUB_WORKSPACE/dist/expedition-experiment.json"
           ./play.sh --headless --script res://smoke.gd
           xvfb-run -a ./play.sh --display-driver x11 --rendering-driver opengl3 --audio-driver Dummy --script res://ui_smoke.gd
       - name: Hand verified assets to the release job
@@ -84,6 +88,7 @@ jobs:
           path: |
             dist/${{ steps.package.outputs.name }}.tar.gz
             dist/${{ steps.package.outputs.name }}.tar.gz.sha256
+            dist/expedition-experiment.json
           compression-level: 0
           if-no-files-found: error
           retention-days: 7
