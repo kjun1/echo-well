@@ -1,8 +1,45 @@
-# 反響井戸の開発手順
+# 反響井戸の開発ガイド
 
-- 盤面規則は [model.rs](src/model.rs)、時計・乱数・確定処理は [runtime.rs](src/runtime.rs) で変更します。Godot は状態を描き、操作を送ります。自動プレイヤーは観測した盤面のコピーで候補を比較し、実局には通常の操作だけを送ります。
-- 新しい操作・観測項目は [通信仕様](docs/protocol.md)、CLI、Godot の利用箇所と合わせて確認します。公開済みの履歴で盤面や得点が変わる変更ではルールの版を分け、既存版をどう再生するかを決めます。
-- `cargo test --locked` と `cargo clippy --locked --all-targets -- -D warnings` の後、`./play.sh --headless --script res://ui_smoke.gd` で実サーバーと本番シーンをつなぎます。表示変更は実際にウィンドウでも読みやすさを確認します。
-- 連鎖は [基準シナリオ](scenarios/cascade.json) と [基準履歴](scenarios/cascade-replay.json) で再現できます。異常を見つけたらシード、記号数、操作列を残し、通常の入口から再現させます。
-- バランス変更時は [評価記録](docs/evaluation.md) を起点に仮説を決め、同じシード・打切り条件で比較します。総得点だけでなく、生存・連鎖・戦略差を見て判断します。既知の留保群で調整した場合は別シードで確かめます。
-- 配布は `./scripts/package-linux.sh`。フォントと同梱バイナリのライセンスは配布物に含めます。ローカル成果物は [dist/](dist/) に出力します。
+## ゲームを変更する場所
+
+- [model.rs](src/model.rs) が盤面の形、石・操作・観測値、着地・消去・列詰めを定義します。ここから ECS、通信、Godot に依存させません。
+- [runtime.rs](src/runtime.rs) が1局の Bevy World を所有します。入力・重力 → 固定・消去・生成の順を維持し、時間は受理した操作の tick、乱数はシード付き生成器から得ます。描画フレームと壁時計で局面を変えません。
+- [protocol.rs](src/protocol.rs) がセッションと受理操作の履歴を管理します。[main.rs](src/main.rs) が CLI と WebSocket を同じ処理につなぎます。ECS の Entity は局外に公開しません。契約を変更したら[通信仕様](docs/protocol.md)と利用側も更新します。
+- [自動プレイヤー](src/bots.rs) は公開盤面のコピーで候補を比較し、本局には人間と同じ操作だけを送ります。[Godot](frontend/) は操作・描画・音・一時的な演出を担当し、衝突や得点を独自に確定しません。
+- 古い履歴の結果を変えるルール変更では、規則の版と旧版の再生方法を先に決めます。[基準履歴](scenarios/cascade-replay.json)や期待値の書き換えだけで互換性テストを通さないでください。
+
+## ローカルで実行・検証する
+
+Rust / Cargo 1.100.0、Godot 4.5.1 を CI と合わせます。Rust の依存は Cargo.lock を使います。
+
+```sh
+cargo build --release --locked
+cargo fmt --all -- --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+target/release/echo-well scenario scenarios/cascade.json
+./play.sh --headless --script res://smoke.gd
+./play.sh --headless --script res://ui_smoke.gd
+./play.sh
+```
+
+Rust は rustfmt と Clippy に合わせ、規則の実装を再利用してください。Python の関数・モジュールには日本語の Google スタイルの docstring を付け、引数・戻り値・例外の意味を必要に応じて説明します。コード内の説明は原則日本語、外部公開済みの識別子は維持します。
+
+不具合は seed、記号数、ルール版、操作列、期待した状態と実際の状態を記録します。修正に対応するシナリオやテストを通常の操作入口から実行してください。画面変更は入力試験だけでなく実際の表示も確認します。
+
+バランスを変える前に仮説を記録し、同じシードと打ち切り条件で方策を比較します。リリースビルド後に `python3 scripts/evaluate.py` で[基準集計](tests/data/evaluation.json)を再現できます。得点だけでなく、生存・連鎖・戦略差を読み、変更の採否と根拠を Discussions に残してください。既知の留保群で調整した場合は別シードで検証します。
+
+## GitHub での作業
+
+1. [Discussions](https://github.com/kjun1/echo-well/discussions) に課題や案、選択肢、採用理由、実験の条件と解釈を残します。形式仕様、テスト用データ、配布物に同梱する遊び方はコードと一緒に管理します。
+2. 具体的な作業になったら [Issue](https://github.com/kjun1/echo-well/issues) に目的・範囲・完了条件を書きます。元の Discussion と相互にリンクし、依存や再現条件があれば記載します。[Project](https://github.com/users/kjun1/projects/2) に加え、作業状態・優先度は Project、到達点は Milestone で管理します。
+3. 変更の目的ごとにブランチを作り、コミットの件名は Conventional Commits で書きます。PR には関連 Issue、判断の理由、実行した検証、未検証の環境を書きます。完了条件を満たす PR は `Closes #番号` で結び、成功した CI を確認して統合します。
+4. 検証結果・配布物へのリンクは該当 Issue に残し、完了時は Project の状態を Done にします。検証から新しい判断が生まれた場合は Discussion に戻します。
+
+## リリース
+
+Cargo.toml のパッケージ版と Cargo.lock を合わせ、プレリリースでは `1.0.0-alpha.1` のように識別子を付けます。Linux x86_64 のローカル配布試験は `./scripts/package-linux.sh` で行えます。Godot は公式 ZIP の SHA-512 と照合し、成果物と SHA-256 を dist に生成します。ビルド済みファイルは Git に登録しません。
+
+1. リリース Issue で対応環境、主な変更、未完成・未検証の点をまとめます。main の CI とリリース対象のコミットを確認します。
+2. パッケージ版に `v` を付けた新規タグをそのコミットに作成し、そのタグだけを push します。[配布ワークフロー](.github/workflows/release.yml) はテスト、評価の再現、展開したゲームの起動を確認したアーカイブとチェックサムを [Releases](https://github.com/kjun1/echo-well/releases) に掲載します。プレリリース版は正式版と分けて表示します。
+3. 公開ノートに版固有の変更と制約を記載し、Releases から実際に再取得してチェックサム、連鎖シナリオ、Godot の接続・入力を確認します。リリース Issue と Milestone に結果を反映します。既存の配布物に修正が必要なら新しい版を切ります。
