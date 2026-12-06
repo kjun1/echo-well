@@ -1,0 +1,66 @@
+name: Publish tagged release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+    with:
+      release_tag: ${{ github.ref_name }}
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Download already verified package
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: verified-linux-package
+      - name: Publish a new GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          archive="echo-well-${RELEASE_TAG#v}-linux-x86_64.tar.gz"
+          sha256sum --check "$archive.sha256"
+          if gh release view "$RELEASE_TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
+            echo "Release $RELEASE_TAG already exists. Existing assets were not changed." >&2
+            exit 1
+          fi
+          flags=()
+          version="${RELEASE_TAG#v}"
+          if [[ "${version%%+*}" == *-* ]]; then
+            flags+=(--prerelease --latest=false)
+          fi
+          cat > "$RUNNER_TEMP/notes.md" <<EOF_NOTES
+          縦か横に「○ △ ○」をそろえる、1人用の落ちものパズルです。
+
+          **Linux x86_64**: \`$archive\` を展開し、中の \`./play.sh\` を実行してください。Godot とゲーム本体は同梱しています。Windows・macOS 用のバイナリはこの配布物に含まれません。[遊び方・操作と動作環境](https://github.com/$GH_REPO/blob/$RELEASE_TAG/docs/PLAY.md) は同梱の README.md でも読めます。
+
+          チェックサムの確認: \`sha256sum -c $archive.sha256\`
+
+          不具合の報告は [Issues](https://github.com/$GH_REPO/issues)、遊んだ感想やルールの提案は [Discussions](https://github.com/$GH_REPO/discussions) へお願いします。
+          EOF_NOTES
+          if [[ "$RELEASE_TAG" == "v1.0.0-alpha.1" ]]; then
+            cat >> "$RUNNER_TEMP/notes.md" <<'EOF_ALPHA'
+
+          **初回アルファ版の範囲:** ローカル1人プレイと CLI でのリプレイ・自動プレイに対応しています。対戦、ゲーム画面からのセーブ・ロードは未搭載です。人間による長時間の難易度評価と、複数の実機での音・描画の確認は今後の課題です。
+          EOF_ALPHA
+          fi
+          gh release create "$RELEASE_TAG" "$archive" "$archive.sha256" \
+            --repo "$GH_REPO" --verify-tag --title "Echo Well $RELEASE_TAG" \
+            --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"

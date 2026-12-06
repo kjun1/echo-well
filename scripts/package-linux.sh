@@ -3,12 +3,26 @@
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 [[ "$(uname -sm)" == 'Linux x86_64' ]] || { echo 'Linux x86_64 required' >&2; exit 1; }
+# panic の位置などを残しつつ、ビルドした人のディレクトリ名を埋め込まない。
+# 後ろの指定ほど優先されるため、より具体的なパスを後ろに置く。
+project="$(pwd -P)"
+cargo_home="$(cd -- "${CARGO_HOME:-$HOME/.cargo}" && pwd -P)"
+remaps=(
+    "--remap-path-prefix=$HOME=/build/home"
+    "--remap-path-prefix=$cargo_home=/build/cargo"
+    "--remap-path-prefix=$project=/build/echo-well"
+    "--remap-path-prefix=$project/target=/build/target"
+)
+printf -v CARGO_ENCODED_RUSTFLAGS '%s\x1f' "${remaps[@]}"
+export CARGO_ENCODED_RUSTFLAGS="${CARGO_ENCODED_RUSTFLAGS%$'\x1f'}"
 cargo build --release --locked --target-dir target
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/echo-well-tools/4.5.1"
 mkdir -p "$cache" dist
 stage="$(mktemp -d)"
 trap 'rm -rf -- "$stage"' EXIT
-name='echo-well-1.0.0-linux-x86_64'
+version=$(cargo metadata --locked --format-version 1 --no-deps |
+    python3 -c 'import json, sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"] == "echo-well"))')
+name="echo-well-$version-linux-x86_64"
 pkg="$stage/$name"
 mkdir -p "$pkg/bin" "$pkg/licenses" "$pkg/frontend" "$pkg/scenarios"
 zip_path="$cache/godot.zip"
@@ -27,10 +41,24 @@ cp docs/PLAY.md "$pkg/README.md"
 cp scenarios/*.json "$pkg/scenarios/"
 (cd frontend && tar --exclude='.godot' -cf - .) | tar -xf - -C "$pkg/frontend"
 python3 scripts/notices.py "$pkg/licenses/rust"
+# std は実行ファイルに静的リンクされるため、Cargo.lock 外の表示も収録する。
+stdlib="$pkg/licenses/rust-stdlib"
+mkdir -p "$stdlib"
+rust_doc="$(rustc --print sysroot)/share/doc/rust"
+cp "$rust_doc/COPYRIGHT-library.html" "$stdlib/"
+cp -R "$rust_doc/licenses" "$stdlib/"
+rust_rev=$(rustc -vV | awk '/^commit-hash:/ {print $2}')
+for notice in LICENSE-MIT LICENSE-APACHE COPYRIGHT; do
+    curl -fsSL --retry 2 "https://raw.githubusercontent.com/rust-lang/rust/$rust_rev/$notice" -o "$stdlib/$notice"
+done
 for notice in LICENSE.txt COPYRIGHT.txt; do
     curl -fsSL --retry 2 "https://raw.githubusercontent.com/godotengine/godot/4.5.1-stable/$notice" -o "$pkg/licenses/Godot-$notice"
 done
-tar -C "$stage" -czf "$stage/$name.tar.gz" "$name"
+if LC_ALL=C grep -aF -e "$HOME/" -e "$cargo_home/" -e "$project/" "$pkg/bin/echo-well" >/dev/null; then
+    echo 'ゲーム実行ファイルにローカルのパスが残っています' >&2
+    exit 1
+fi
+tar --numeric-owner --owner=0 --group=0 -C "$stage" -czf "$stage/$name.tar.gz" "$name"
 mv -f "$stage/$name.tar.gz" "dist/$name.tar.gz"
 (cd dist && sha256sum "$name.tar.gz" >"$name.tar.gz.sha256")
 echo "dist/$name.tar.gz"
