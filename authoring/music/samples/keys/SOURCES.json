@@ -231,33 +231,5 @@
       "end_fade_seconds": 0.05,
       "conversion": "FFmpeg downmix, trim, end fade and encode mono PCM16 at original 44.1 kHz. Sustain loop removed."
     }
-  },
-  {
-    "id": "freepats-bowed-air-c4",
-    "file": "freepats-bowed-air-c4.wav",
-    "sha256": "12c694afd4c969358d0b49353be4e83389b512096d500cbe24ead3a071348212",
-    "credit": "Synth Pad Bowed by Strix SoundFont Team. ZynAddSubFX/Yoshimi instrument adapted by Roberto for FreePats.",
-    "license": "CC0-1.0",
-    "source_page": "https://freepats.zenvoid.org/Synthesizer/synth-pad.html#Bowed",
-    "source_download": "https://github.com/freepats/synth-pad-bowed/releases/download/2019-07-19/SynthPadBowed-SFZ+FLAC-20190719.7z",
-    "source_archive_sha256": "6e746986d3dbdcddd2f4ce711882fde1fa16de5a59902b3aec530302281b328c",
-    "source_license": "https://creativecommons.org/publicdomain/zero/1.0/",
-    "license_declaration": "README.txt and LICENSE.txt in the original bank, and its instrument page.",
-    "role": "Stereo bowed-synth air to sustain an upper common tone without adding a bass layer.",
-    "preparation": {
-      "sources": [
-        {
-          "path": "SynthPadBowed SFZ+FLAC-20190719/samples/C4L.flac",
-          "sha256": "09ab847aa6a09e05d1288c6fe68a86e1e76bffd2eed3eed8ff13a9a3a05b2a8e"
-        },
-        {
-          "path": "SynthPadBowed SFZ+FLAC-20190719/samples/C4R.flac",
-          "sha256": "cd0fb13b1481dc3a8273c60025f582bb0a4c102bb8ce094865e0dd771ee47c37"
-        }
-      ],
-      "center_midi": 60,
-      "lmms_afp_basenote": 48,
-      "conversion": "Decode left and right FLAC notes and join in the original stereo order. Apply a 180 Hz high-pass, retain 4.50 seconds of the onset and sustain and fade the last 160 ms. Write 44.1 kHz 16-bit stereo PCM, unlooped."
-    }
   }
 ]

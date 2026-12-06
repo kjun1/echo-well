@@ -1,5 +1,5 @@
 PRESSURE MAP — sample credits
-Pleatwake · sampled edition
+Pleatwake · battle score
 
 The composition, arrangement and performance programming are original to
 Pleatwake. Its project copyright notice applies to the original material.
@@ -26,15 +26,12 @@ https://creativecommons.org/publicdomain/zero/1.0/
 
   Versilian Community Sample Library — Versilian Studios LLC and contributors.
   https://github.com/sgossner/VCSL/tree/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e
-  Closed and loose hi-hat strikes, a small shaker and a rope-tension snare
-  side stick: selected, trimmed, converted to mono PCM, gain-adjusted and faded.
+  Closed hi-hat strike: selected, trimmed, converted to mono PCM, gain-adjusted and faded.
 
-  Percussive Organ Emulation and Synth Pad Bowed — Strix SoundFont Team;
+  Percussive Organ Emulation — Strix SoundFont Team;
   adapted by Roberto for FreePats.
   https://freepats.zenvoid.org/Organ/electric-organ.html#PercussiveOrganEmulation
-  https://freepats.zenvoid.org/Synthesizer/synth-pad.html#Bowed
-  Organ: setBfree C4 recordings downmixed, trimmed and faded. Bowed pad:
-  ZynAddSubFX/Yoshimi C4 recordings high-passed, trimmed and faded.
+  Organ: setBfree C4 recordings downmixed, trimmed and faded.
 
   Versilian Studios Chamber Orchestra 2: Community Edition — Versilian
   Studios / Sam Gossner.
