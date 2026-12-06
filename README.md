@@ -10,7 +10,7 @@ Neri runs along the leading seam of a migrating flock of sailcloth. Ahead, a Kit
 
 [Download Pleatwake for Linux x86_64](https://github.com/kjun1/pleatwake/releases/tag/v0.1.0-alpha.6), verify the archive against its SHA-256 file, unpack it and run `./play.sh`. The native Linux player and battle runtime are included; no editor, Rust or creative tools are needed. **Enter** starts the journey, **← →** move, **↑** flips a pair, **Space** locks it, and **P** pauses. See the [player guide](docs/PLAY.md) for combat, deck edits and system requirements.
 
-Listen for a short doublet: the **next pair you lock** will trigger the forecast attack unless you defeat or interrupt the foe. On victory, the final hit gives way to the creature's exit and Neri's answering phrase before you tailor the next deck. In *Pressure Map*, a three-note organ call leaves a whole bar open before it answers. The same two-bar bass and drum pattern carries both sides of the exchange. Its two-step pulse never controls a placement. [Sample credits and licenses](authoring/music/samples/CREDITS.txt).
+Listen for a short doublet: the **next pair you lock** will trigger the forecast attack unless you defeat or interrupt the foe. On victory, the final hit gives way to the creature's exit and Neri's answering phrase before you tailor the next deck. In *Pressure Map*, the electric piano plays a syncopated rhythm against a repeating two-bar bass line. Listen for the organ’s three-note call, a whole bar of space, then its answer. Its two-step pulse never controls a placement. [Sample credits and licenses](authoring/music/samples/CREDITS.txt).
 
 ## Develop
 

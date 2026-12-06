@@ -24,7 +24,9 @@ The kick leaves room before the sub enters. The straight claps stay fixed. The b
 
 ## Add harmony, then the hook
 
-The recorded Wurlitzer plays one chord after the beat-2 clap at slot 5. Only bars 1 and 3 have a second, soft upper-shell stab at slot 11. The voicings, in order, are **F3–C4–E4–A4 → F3–B3–E4–A4 → E3–B3–D4–G4 → F3–B3–E4–A4**. The bass stays on its riff; shared notes and small inner-voice movements supply the harmonic change. The first, fuller attack and the quieter reply draw on different velocity layers of Greg Sullivan's Wurlitzer EP200.
+The Wurlitzer plays a two-bar **push / hinge** rhythm over a four-bar chord phrase. In bar A a clipped upper shell anticipates the beat-2 clap at slot **3**, the full chord accents **6**, and a short cut at **11** leaves the beat-4 clap clear. In bar B the same pickup at **3** leads to a longer full answer at **9**. Gates are **1/2/1** and **1/3** sixteenths. None of these attacks doubles the organ hook at 2, 8, or 10.
+
+The full voicings, in order, are **F3–C4–E4–A4 → F3–B3–E4–A4 → E3–B3–D4–G4 → F3–B3–E4–A4**. The clipped shell uses the upper three notes of the same chord. Greg Sullivan's sampled Wurlitzer EP200 changes timbre with velocity. Its **Keys only / pickup, accent, cut** automation lane also sets the piano track fader in the intervening rests: 40% for the pickup, 66% for the full accent, 48% for the bar-A cut. The piano's close-room bus leaves the organ's room unchanged. To change this gesture, edit the notes and the paired pressure clip together, then check the actual rendered attack and decay rather than inferring accents from MIDI velocity.
 
 The organ has just one four-bar phrase. In bar 1 it plays **A4–C5–A4** at slots 2, 8 and 10, then rests through bar 2. In bar 3 it plays **A4–C5–G4** with the same rhythm and gates; bar 4 is silent. There is no second lead or ornament between phrases.
 
