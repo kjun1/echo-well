@@ -2,7 +2,7 @@
 
 ## Designing a build
 
-Start with the [project direction (Discussion #13)](https://github.com/kjun1/echo-well/discussions/13). Connect a decision on the board to a choice made during a run. When proposing an ability, show a position where it changes which move is preferable, given the same board and piece supply. When comparing builds, hold the board-playing policy, supply, objective, and initial unlocks constant. Record which rules changed.
+Start with the [project direction (Discussion #13)](https://github.com/kjun1/echo-well/discussions/13). Connect a decision on the board to a choice made during a run. When proposing an ability, show a position where it changes which move is preferable, given the same board and piece supply. When the proposed reward changes the supply itself, hold the underlying draw stream fixed and measure what actually arrives. When comparing builds, hold the board-playing policy, objective, initial unlocks and raw supply seed constant. Record which rules changed. Build the smallest playable comparison that can distinguish the hypotheses, not a general-purpose engine. Acquisition choices should change a later move, not just the number shown beside it.
 
 - Distinguish board state and turn resolution from effect conditions, effect order, and the rules a build owns. Treat character starting conditions, stage objectives, carryover between encounters, and unlocks between runs separately: who changes each state, and when? These distinctions do not require separate crates or a general-purpose DSL.
 - A 6-column, 12-row board, vertical pairs, flipping, and three-stone echoes belong to the current ruleset. Share only the mechanics that another build actually needs. It is still open whether echoes belong to a character, a mode, or the starting build, and whether cards or hands belong in the game.
@@ -11,10 +11,13 @@ Start with the [project direction (Discussion #13)](https://github.com/kjun1/ech
 
 See the [mechanics research](https://github.com/kjun1/echo-well/discussions/14), [conceptual model](https://github.com/kjun1/echo-well/discussions/15), and [migration and evaluation plan](https://github.com/kjun1/echo-well/discussions/16) for context. Record the conditions and results of a new experiment in the relevant discussion and issue.
 
+The [supply and rules design track](https://github.com/kjun1/echo-well/discussions/24) is separate from its implementation issues. Take a play question into a concrete comparison, then return the evidence, limitations and design decision to the discussion.
+
 ## Changing the current ruleset
 
 - [model.rs](src/model.rs) defines the board, stones, actions, observations, landing, clears, and column compaction. Keep it independent of ECS, transport, and Godot.
 - [runtime.rs](src/runtime.rs) owns one Bevy World per game. Apply input and gravity before locking, resolving clears, and spawning. Advance simulation time in accepted action ticks and draw randomness from the seeded generator. Rendering and wall-clock time never determine a board state.
+- [expedition.rs](src/expedition.rs) owns the experimental run, stage targets, reward eligibility and carryover. Keep stage-local counters separate from acquired effects. Preserve both classic and expedition journal semantics when changing goals, draw order or rewards. The [experiment runner](src/experiment.rs) compares builds through accepted public actions.
 - [protocol.rs](src/protocol.rs) owns the session and its journal of accepted actions. [main.rs](src/main.rs) connects both the CLI and WebSocket transport to the same request handler. Keep ECS entities private. When changing the contract, update the [protocol reference](docs/protocol.md) and its consumers.
 - [Bots](src/bots.rs) evaluate placements on copies of the public board and send the same actions a human can use. [Godot](frontend/) handles input, rendering, audio, and transient effects. It does not decide collisions or award points.
 - Before making a change that alters the result of an existing journal, decide how to version the rules and replay old games. Preserve the [reference journal](scenarios/cascade-replay.json); replacing fixtures or expected values alone does not demonstrate compatibility.

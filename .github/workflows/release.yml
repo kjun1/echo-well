@@ -53,12 +53,14 @@ jobs:
 
           Report bugs in [Issues](https://github.com/$GH_REPO/issues) and share feedback or rule ideas in [Discussions](https://github.com/$GH_REPO/discussions).
           EOF_NOTES
-          if [[ "$RELEASE_TAG" == "v1.0.0-alpha.2" ]]; then
+          if [[ "$RELEASE_TAG" == "v1.0.0-alpha.3" ]]; then
             cat >> "$RUNNER_TEMP/notes.md" <<'EOF_ALPHA'
 
-          **English edition:** The game interface, player guide, developer documentation, scenarios, and command-line messages are in English. The single-game rules and the `echo-well/1` replay format are unchanged; first-alpha journals work in this release. Choose a column, flip the pair, and play for a high score. Run progression and build rewards are planned, not playable features in this alpha.
+          **Expedition playtest:** Press E at the start screen to play three wells. Clear a target, pick a supply or rule reward and take it into the next well. Enter still starts Classic. The CLI can play, save and replay both modes; old classic journals keep their original results. Run `bin/echo-well experiment` to reproduce the attached matched-seed experiment report.
+
+          This is a design trial: the score goals and three rewards are not a final economy, and there are no character classes or permanent unlocks yet. Bot comparisons and automated input tests do not measure human enjoyment. See the [design and evidence](https://github.com/kjun1/echo-well/discussions/24).
           EOF_ALPHA
           fi
-          gh release create "$RELEASE_TAG" "$archive" "$archive.sha256" \
+          gh release create "$RELEASE_TAG" "$archive" "$archive.sha256" expedition-experiment.json \
             --repo "$GH_REPO" --verify-tag --title "Echo Well $RELEASE_TAG" \
             --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"

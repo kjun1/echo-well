@@ -19,7 +19,7 @@ var failure := ""
 var best := 0
 var muted := false
 var prefs := ConfigFile.new()
-var restart_requested := false
+var queued_start := ""
 
 func _ready() -> void:
 	if FileAccess.file_exists(PREFS_PATH):
@@ -50,7 +50,7 @@ func _on_focus_out() -> void:
 func _on_fail(reason: String) -> void:
 	failure = reason
 	paused = true
-	restart_requested = false
+	queued_start = ""
 	ticket = ""
 	queue.clear()
 	_refresh()
@@ -58,18 +58,23 @@ func _on_fail(reason: String) -> void:
 func _on_reply(data: Dictionary) -> void:
 	if not data.ok:
 		queue.clear()
+		if ticket == "choose_reward" and link.request({"op":"snapshot"}):
+			ticket = "snapshot"
+			return
 		if ticket != "step":
 			_on_fail(str(data.get("error", "The server rejected the request.")))
 		ticket = ""
+		_send_queued_start()
 		return
 	if not data.get("snapshot") is Dictionary or not data.get("events") is Array or not data.get("legal") is Array:
 		_on_fail("Unexpected response from the server.")
 		return
 	panel.observe(data.snapshot)
 	panel.legal = data.legal
-	if ticket == "new":
+	panel.run = data.get("run", {})
+	if ticket in ["new", "new_run", "choose_reward"]:
 		panel.reset_effects()
-	if panel.snapshot.score > best:
+	if panel.run.is_empty() and panel.snapshot.score > best:
 		best = int(panel.snapshot.score)
 		prefs.set_value("play", "best", best)
 		prefs.save(PREFS_PATH)
@@ -80,11 +85,11 @@ func _on_reply(data: Dictionary) -> void:
 				sound.chime(42, 0.10)
 		elif event.type == "clear":
 			panel.echo(event)
-	if panel.snapshot.over:
+	if panel.snapshot.over or not panel.accepts_steps():
 		queue.clear()
+		clock = 0.0
 	ticket = ""
-	if restart_requested:
-		_restart()
+	_send_queued_start()
 	_refresh()
 
 func _refresh() -> void:
@@ -99,7 +104,7 @@ func _process(delta: float) -> void:
 	var wave: int = panel.animate(delta)
 	if wave > 0 and not muted:
 		sound.chime(62 + mini(wave, 6) * 3, 0.32)
-	if paused or link.stopped or not failure.is_empty() or panel.snapshot.is_empty() or panel.snapshot.over:
+	if paused or link.stopped or not failure.is_empty() or panel.snapshot.is_empty() or panel.snapshot.over or not panel.accepts_steps():
 		clock = 0.0
 		return
 	clock = minf(clock + delta, PERIOD * 2)
@@ -118,9 +123,9 @@ func _process(delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		panel.set_hover(panel.action_at(get_local_mouse_position()))
+		panel.set_hover(panel.action_at(make_input_local(event).position))
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		_choose(panel.action_at(get_local_mouse_position()))
+		_choose(panel.action_at(make_input_local(event).position))
 	if not event is InputEventKey or not event.pressed:
 		return
 	if event.echo and event.keycode not in [KEY_LEFT, KEY_RIGHT, KEY_DOWN, KEY_A, KEY_D, KEY_S]:
@@ -135,6 +140,11 @@ func _input(event: InputEvent) -> void:
 		KEY_ESCAPE, KEY_P: _choose("pause")
 		KEY_R: _choose("new")
 		KEY_M: _choose("mute")
+		KEY_E: _choose("expedition")
+		KEY_C: _choose("classic")
+		KEY_1, KEY_KP_1: _choose("pick:0")
+		KEY_2, KEY_KP_2: _choose("pick:1")
+		KEY_3, KEY_KP_3: _choose("pick:2")
 
 func _choose(action: String) -> void:
 	if action == "mute":
@@ -150,16 +160,39 @@ func _choose(action: String) -> void:
 			failure = ""
 			fresh = true
 			panel.snapshot = {}
+			panel.run = {}
 			panel.reset_effects()
 			link.start()
 			_refresh()
 		return
 	if panel.snapshot.is_empty():
 		return
-	if action == "new" or (action == "primary" and panel.snapshot.over):
+	var run_ended: bool = panel.run.get("phase", "") in ["won","lost"]
+	if action == "new" or (action == "primary" and ((panel.run.is_empty() and panel.snapshot.over) or run_ended)):
 		queue.clear()
-		restart_requested = true
-		_restart()
+		queued_start = "new" if panel.run.is_empty() else "new_run"
+		_send_queued_start()
+		return
+	if action in ["expedition", "classic"] and panel.can_switch_mode():
+		queue.clear()
+		queued_start = "new_run" if action == "expedition" else "new"
+		_send_queued_start()
+		return
+	if ticket in ["new", "new_run", "choose_reward"] or not queued_start.is_empty():
+		return
+	if panel.run.get("phase") == "reward":
+		if action.begins_with("pick:"):
+			var index := int(action.trim_prefix("pick:"))
+			var offers: Array = panel.run.offers
+			if index >= 0 and index < offers.size():
+				if link.request({"op":"choose_reward", "reward":offers[index].id, "stage":int(panel.run.stage)}):
+					queue.clear()
+					paused = false
+					clock = 0.0
+					ticket = "choose_reward"
+					_refresh()
+		return
+	if not panel.accepts_steps():
 		return
 	if panel.snapshot.over:
 		return
@@ -173,10 +206,10 @@ func _choose(action: String) -> void:
 	if not paused and queue.size() < MAX_QUEUE and action in panel.legal:
 		queue.append(action)
 
-func _restart() -> void:
-	if link.request({"op":"new"}):
-		restart_requested = false
-		ticket = "new"
+func _send_queued_start() -> void:
+	if not queued_start.is_empty() and link.request({"op":queued_start}):
+		ticket = queued_start
+		queued_start = ""
 		fresh = false
 		paused = false
 		clock = 0.0

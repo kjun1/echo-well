@@ -14,6 +14,11 @@ const CELL := 42
 const WIDTH := 6
 const HEIGHT := 12
 const WAVE_TIME := 0.32
+const PRIMARY_BUTTON := Rect2(430,345,186,39)
+const SWITCH_BUTTON := Rect2(430,392,186,36)
+const DIALOG := Rect2(248,142,544,422)
+const DIALOG_SWITCH := Rect2(281,505,200,38)
+const DIALOG_RETRY := Rect2(538,505,220,38)
 const KEYS := [
 	["left","←","Left",82.0], ["right","→","Right",86.0], ["flip","↑","Flip",82.0],
 	["soft_drop","↓","Soft drop",129.0], ["hard_drop","SPACE","Hard drop",145.0],
@@ -21,6 +26,7 @@ const KEYS := [
 ]
 
 var snapshot := {}
+var run := {}
 var legal := []
 var best := 0
 var muted := false
@@ -119,6 +125,17 @@ func _draw() -> void:
 	_well()
 	_right_panel()
 	_footer()
+	if _has_run_dialog():
+		_run_dialog()
+
+func accepts_steps() -> bool:
+	return run.is_empty() or run.phase == "playing"
+
+func can_switch_mode() -> bool:
+	return not snapshot.is_empty() and failure.is_empty() and (fresh or paused or snapshot.over or not accepts_steps())
+
+func _has_run_dialog() -> bool:
+	return failure.is_empty() and not accepts_steps()
 
 func _header() -> void:
 	for i in 3:
@@ -132,6 +149,9 @@ func _header() -> void:
 	_rule(Vector2(42,68), Vector2(94,68), COPPER)
 
 func _left_panel() -> void:
+	if not run.is_empty():
+		_expedition_panel()
+		return
 	_txt(Vector2(46,115), "FALLING-STONE PUZZLE", sans, 15, COPPER)
 	_txt(Vector2(40,196), "Echo", serif, 98, INK)
 	_txt(Vector2(41,267), "Well.", serif, 98, INK)
@@ -150,6 +170,32 @@ func _left_panel() -> void:
 	_txt(Vector2(46,536), "Same ends, different middle.", sans, 18, INK)
 	_txt(Vector2(46,564), "Clear three across or down.", sans, 15, MUTED)
 	_txt(Vector2(46,588), "Each extra wave scores more.", sans, 15, MUTED)
+
+func _expedition_panel() -> void:
+	_txt(Vector2(46,115), "EXPEDITION", mono, 15, COPPER)
+	_txt(Vector2(42,184), "Stage %d" % int(run.stage), serif, 67, INK)
+	var count := int(run.stages)
+	for i in count:
+		var x := 59.0 + i * 115.0
+		if i + 1 < count:
+			_rule(Vector2(x+12,220), Vector2(x+102,220))
+		var shade := COPPER if i+1 == int(run.stage) else (MINT if i+1 < int(run.stage) else MUTED)
+		draw_circle(Vector2(x,220), 12.0, shade)
+		draw_string(mono,Vector2(x-12,225),str(i+1),HORIZONTAL_ALIGNMENT_CENTER,24,14,BG)
+	var hint := "Hit the target to earn a reward." if int(run.stage) < count else "Hit the target to finish the expedition."
+	_txt(Vector2(46,268),hint,sans,15,INK)
+	_txt(Vector2(46,290),"Each stage starts with an empty well.",sans,14,MUTED)
+	_rule(Vector2(46,313),Vector2(320,313))
+	_txt(Vector2(46,348),"Your build",sans,21,INK)
+	_txt(Vector2(46,383),"Echo",sans,17,MINT)
+	_txt(Vector2(46,407),"Match the ends, not the middle,",sans,15,MUTED)
+	_txt(Vector2(46,428),"across or down.",sans,15,MUTED)
+	var y := 466.0
+	for effect in run.get("owned", []):
+		_rule(Vector2(46,y-22),Vector2(320,y-22))
+		_txt(Vector2(46,y),str(effect.name),sans,17,MINT)
+		draw_multiline_string(sans,Vector2(46,y+24),str(effect.description),HORIZONTAL_ALIGNMENT_LEFT,274,15)
+		y += 82
 
 func _contours() -> void:
 	# The dotted depth marker cuts across the rock strata.
@@ -211,7 +257,7 @@ func _well() -> void:
 				var center := _center(int(coord[0]),int(coord[1]))
 				draw_circle(center, 17 * ratio + 1, Color(INK,ratio*0.42))
 				draw_arc(center, 24 - ratio*14, 0, TAU, 32, Color(MINT,ratio), 1.5, true)
-	if not _overlay_title().is_empty():
+	if not _has_run_dialog() and not _overlay_title().is_empty():
 		_overlay()
 
 func _center(x: int, y: int) -> Vector2:
@@ -267,28 +313,76 @@ func _overlay_title() -> String:
 	return ""
 
 func _overlay() -> void:
-	var plate := Rect2(WELL.x+7,273,WIDTH*CELL-14,144)
+	var plate := Rect2(WELL.x+7,258,WIDTH*CELL-14,183 if can_switch_mode() else 137)
 	draw_rect(plate, Color("#233136"))
 	draw_rect(plate, Color("#8a8271"),false)
 	draw_rect(Rect2(plate.position,Vector2(plate.size.x,3)),COPPER)
-	var cx := plate.get_center().x
-	draw_string(mono,Vector2(plate.position.x,301),"E C H O   W E L L",HORIZONTAL_ALIGNMENT_CENTER,plate.size.x,12,COPPER)
-	draw_string(sans,Vector2(plate.position.x,337),_overlay_title(),HORIZONTAL_ALIGNMENT_CENTER,plate.size.x,22,INK)
+	var mode_name := "CLASSIC" if run.is_empty() else "EXPEDITION"
+	draw_string(mono,Vector2(plate.position.x,286),mode_name,HORIZONTAL_ALIGNMENT_CENTER,plate.size.x,12,COPPER)
+	draw_string(sans,Vector2(plate.position.x,322),_overlay_title(),HORIZONTAL_ALIGNMENT_CENTER,plate.size.x,22,INK)
 	if snapshot.is_empty() and failure.is_empty():
 		return
-	var label := "Enter   ·   Play"
+	var label := "Enter   ·   Play Classic"
 	if not failure.is_empty(): label = "Enter · Reconnect"
 	elif snapshot.over: label = "Enter   ·   Try again"
 	elif not fresh: label = "Enter   ·   Resume"
-	var button := Rect2(cx-83,354,166,43)
-	draw_rect(button, INK if hover == "primary" else COPPER)
-	draw_string(sans,Vector2(button.position.x,382),label,HORIZONTAL_ALIGNMENT_CENTER,button.size.x,17,BG)
+	_button(PRIMARY_BUTTON, "primary", label, true)
+	if can_switch_mode():
+		_button(SWITCH_BUTTON, "expedition" if run.is_empty() else "classic", "E   ·   Expedition" if run.is_empty() else "C   ·   New Classic")
+
+func _button(area: Rect2, action: String, label: String, primary := false) -> void:
+	var color := COPPER if primary else FACE
+	if action == hover:
+		color = INK if primary else LINE
+	draw_rect(area,color)
+	draw_rect(area, COPPER if primary else LINE, false)
+	draw_string(sans,area.position+Vector2(0,area.size.y/2+6),label,HORIZONTAL_ALIGNMENT_CENTER,area.size.x,16,BG if primary else INK)
+
+func _offer_area(index: int) -> Rect2:
+	return Rect2(281,249 + index*79,478,70)
+
+func _run_dialog() -> void:
+	draw_rect(Rect2(0,69,1040,550),Color(BG,0.86))
+	draw_rect(DIALOG,FACE)
+	draw_rect(DIALOG,LINE,false)
+	draw_rect(Rect2(DIALOG.position,Vector2(DIALOG.size.x,3)),COPPER)
+	var phase: String = run.phase
+	_txt(Vector2(281,176),"EXPEDITION    /    STAGE %d OF %d" % [run.stage, run.stages],mono,14,COPPER)
+	if phase == "reward":
+		_txt(Vector2(278,220),"Choose a reward",serif,42,INK)
+		_txt(Vector2(281,240),"Keep one of these effects for the rest of the expedition.",sans,14,MUTED)
+		for i in run.offers.size():
+			var offer: Dictionary = run.offers[i]
+			var area := _offer_area(i)
+			draw_rect(area,LINE if hover == "pick:%d" % i else BG)
+			draw_rect(area,LINE,false)
+			draw_rect(Rect2(area.position+Vector2(10,10),Vector2(27,27)),COPPER)
+			_txt(area.position+Vector2(19,30),str(i+1),mono,15,BG)
+			_txt(area.position+Vector2(50,28),str(offer.name),sans,18,INK)
+			draw_multiline_string(sans,area.position+Vector2(50,49),str(offer.description),HORIZONTAL_ALIGNMENT_LEFT,420,14)
+	else:
+		_txt(Vector2(278,223),"Expedition complete" if phase == "won" else "Expedition ended",serif,40,INK)
+		var reason := "You cleared every stage."
+		if phase == "lost":
+			reason = "The entrance was blocked." if snapshot.over else "No pairs left to reach the target."
+		_txt(Vector2(281,260),reason,sans,17,MUTED)
+		var y := 312.0
+		for stage in run.summary:
+			_rule(Vector2(281,y-20),Vector2(759,y-20))
+			_txt(Vector2(282,y),"Stage %d" % int(stage.stage),sans,16,INK)
+			_txt(Vector2(392,y),"%d pts" % int(stage.score),mono,15,MINT)
+			_txt(Vector2(535,y),"%d pairs" % int(stage.placed),sans,15,MUTED)
+			_txt(Vector2(664,y),"Cleared" if stage.success else "Lost",sans,15,MUTED)
+			y += 49
+		_button(DIALOG_RETRY,"primary","Enter   ·   Try again",true)
+	_button(DIALOG_SWITCH,"classic","C   ·   New Classic")
 
 func _right_panel() -> void:
 	var x := 732
-	_txt(Vector2(x,116),"Score",sans,17,MUTED)
+	_txt(Vector2(x,116),"Score" if run.is_empty() else "Stage score",sans,17,MUTED)
 	_txt(Vector2(x,177),"%06d" % int(snapshot.get("score",0)),mono,54,INK)
-	_txt(Vector2(x,206),"BEST   %06d" % best,mono,16,COPPER)
+	var goal := "BEST   %06d" % best if run.is_empty() else "TARGET   %d" % int(run.target)
+	_txt(Vector2(x,206),goal,mono,16,COPPER)
 	_rule(Vector2(x,227),Vector2(996,227))
 	_txt(Vector2(x,263),"Next pair",sans,18,INK)
 	var area := Rect2(x,277,264,106)
@@ -318,7 +412,8 @@ func _right_panel() -> void:
 	_txt(Vector2(x,519),"No echo yet" if last_wave == 0 else "Wave %d   ·   +%d points" % [last_wave,last_points],sans,17,MINT)
 	_rule(Vector2(x,542),Vector2(996,542))
 	_txt(Vector2(x,571),"Pairs placed",sans,16,MUTED)
-	_txt(Vector2(930,571),"%04d" % int(snapshot.get("placed",0)),mono,20,INK)
+	var count := "%04d" % int(snapshot.get("placed",0)) if run.is_empty() else "%d / %d" % [snapshot.placed, run.limit]
+	draw_string(mono,Vector2(830,571),count,HORIZONTAL_ALIGNMENT_RIGHT,146,20,INK)
 	_txt(Vector2(x,601),"Fall interval",sans,16,MUTED)
 	_txt(Vector2(906,601),"%.1f s" % (float(snapshot.get("interval",12)) * 0.1),sans,19,INK)
 
@@ -353,12 +448,25 @@ func _footer() -> void:
 
 func _enabled(action: String) -> bool:
 	if action == "mute": return true
-	if action in ["pause","new"]: return not snapshot.is_empty() and failure.is_empty()
-	return action in legal and not paused and failure.is_empty()
+	if action == "new": return not snapshot.is_empty() and failure.is_empty()
+	if action == "pause": return not snapshot.is_empty() and not snapshot.over and accepts_steps() and failure.is_empty()
+	return accepts_steps() and action in legal and not paused and failure.is_empty()
 
 func action_at(point: Vector2) -> String:
-	if not _overlay_title().is_empty() and Rect2(440,354,166,43).has_point(point):
-		return "primary"
+	if _has_run_dialog():
+		if DIALOG_SWITCH.has_point(point):
+			return "classic"
+		if run.phase == "reward":
+			for i in run.offers.size():
+				if _offer_area(i).has_point(point):
+					return "pick:%d" % i
+		elif DIALOG_RETRY.has_point(point):
+			return "primary"
+	elif not _overlay_title().is_empty():
+		if PRIMARY_BUTTON.has_point(point):
+			return "primary"
+		if can_switch_mode() and SWITCH_BUTTON.has_point(point):
+			return "expedition" if run.is_empty() else "classic"
 	var rects := _key_areas()
 	for i in rects.size():
 		if rects[i].has_point(point) and _enabled(KEYS[i][0]):
