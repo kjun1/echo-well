@@ -1,0 +1,36 @@
+{
+  "name": "Resume an alpha.1 journal one tick into the gravity countdown, then lock an overlapping echo",
+  "steps": [
+    {
+      "request": {"op":"load","journal":{
+        "version":"echo-well/1","seed":71,"colors":3,
+        "actions":["hard_drop","right","hard_drop","right","hard_drop","left","hard_drop","hard_drop","left"]
+      }},
+      "expect": {
+        "/snapshot/tick":9,"/snapshot/placed":5,"/snapshot/score":0,
+        "/snapshot/gravity_in":11,"/snapshot/landing_y":8,
+        "/snapshot/active":{"id":6,"x":1,"y":0,"stones":[2,3]},
+        "/snapshot/next":[1,3],
+        "/snapshot/board/8":[0,0,3,2,0,0],"/snapshot/board/9":[0,0,3,1,0,0],
+        "/snapshot/board/10":[0,2,1,1,0,0],"/snapshot/board/11":[0,1,1,2,0,0],
+        "/legal":["left","right","flip","soft_drop","hard_drop","wait"],"/events":[]
+      }
+    },
+    {
+      "request":{"op":"step","action":"hard_drop"},
+      "expect":{
+        "/events":[
+          {"type":"locked","id":6,"x":1,"y":8,"stones":[2,3]},
+          {"type":"clear","wave":1,"cells":[[1,8],[2,8],[3,8],[1,9],[1,10]],"points":50},
+          {"type":"spawned","id":7}
+        ],
+        "/snapshot/tick":10,"/snapshot/placed":6,"/snapshot/score":50,
+        "/snapshot/gravity_in":12,"/snapshot/landing_y":7,
+        "/snapshot/active":{"id":7,"x":2,"y":0,"stones":[1,3]},
+        "/snapshot/next":[1,2],
+        "/snapshot/board/8":[0,0,0,0,0,0],"/snapshot/board/9":[0,0,3,1,0,0],
+        "/snapshot/board/10":[0,0,1,1,0,0],"/snapshot/board/11":[0,1,1,2,0,0]
+      }
+    }
+  ]
+}
