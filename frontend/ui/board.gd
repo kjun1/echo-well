@@ -1,6 +1,8 @@
 @tool
 extends Control
 
+const SLIDE_TIME := 0.045
+const CLEAR_TIME := 0.27
 const Chips = preload("res://ui/chips.gd")
 var snapshot := {}
 var catalog := {}
@@ -18,15 +20,23 @@ func observe(s: Dictionary, defs: Dictionary, events: Array, reset: bool) -> voi
 	elif s.active != null and old != null and s.active.id==old.id:
 		var delta := Vector2(old.x-s.active.x,old.y-s.active.y)
 		if delta!=Vector2.ZERO:
-			slide=delta
-			slide_left=.07
+			slide=delta+slide*(slide_left/SLIDE_TIME)
+			slide_left=SLIDE_TIME
 	else:
 		slide_left=0
 	snapshot=s
 	catalog=defs
 	for event in events:
-		if event.type=="clear":
-			trails.append(event)
+		if event.type == "locked":
+			# Never paint the previous placement's history over a fresh lock.
+			trails.clear()
+			fade = 0
+		elif event.type == "clear":
+			var marks := {}
+			for i in event.cells.size():
+				var at: Array = event.cells[i]
+				marks[Vector2i(at[0], at[1])] = int(event.tiles[i])
+			trails.append({"marks": marks, "wave": int(event.wave)})
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -35,7 +45,7 @@ func _process(delta: float) -> void:
 		queue_redraw()
 	if not trails.is_empty():
 		fade+=delta
-		if fade>=.23:
+		if fade>=CLEAR_TIME:
 			trails.pop_front()
 			fade=0
 		queue_redraw()
@@ -57,17 +67,36 @@ func _draw() -> void:
 			var code := int(rows[y][x])
 			if code:
 				Chips.swatch(self,origin+Vector2(x,y)*cell+Vector2.ONE*2,cell-4,catalog.get(code,{}))
+	if not trails.is_empty():
+		_draw_seam(trails.front(), origin, cell)
 	var active: Variant = snapshot.get("active")
 	if active!=null:
 		for i in active.tiles.size():
 			var tile: Dictionary = catalog.get(int(active.tiles[i]),{})
 			if snapshot.landing_y!=null:
 				Chips.swatch(self,origin+Vector2(active.x,float(snapshot.landing_y)+i)*cell+Vector2.ONE*4,cell-8,tile,true)
-			Chips.swatch(self,origin+(Vector2(active.x,active.y+i)+slide*(slide_left/.07))*cell+Vector2.ONE*2,cell-4,tile)
-	if not trails.is_empty():
-		var wave: Dictionary=trails.front()
-		for i in wave.cells.size():
-			var c: Array=wave.cells[i]
-			var data: Dictionary=catalog.get(int(wave.tiles[i]),{})
-			var p:=origin+Vector2(c[0]+.5,c[1]+.5)*cell
-			draw_arc(p,cell*(.17+.37*fade/.23),0,TAU,28,Color(Color(str(data.get("color","#f3f0df"))),1-fade/.23),2,true)
+			Chips.swatch(self,origin+(Vector2(active.x,active.y+i)+slide*(slide_left/SLIDE_TIME))*cell+Vector2.ONE*2,cell-4,tile)
+
+# Connect only cells the runtime actually cleared. Showing the shape briefly makes
+# an elbow readable even after the settled tiles have fallen into its place.
+func _draw_seam(trail: Dictionary, origin: Vector2, cell: float) -> void:
+	var marks: Dictionary = trail.marks
+	var progress := clampf(fade / CLEAR_TIME, 0.0, 1.0)
+	var retract := smoothstep(0.38, 1.0, progress)
+	for at: Vector2i in marks:
+		var tile: Dictionary = catalog.get(marks[at], {})
+		var dye := Color(str(tile.get("color", "#f3f0df")))
+		dye.a = 1.0 - progress * progress
+		var center := origin + (Vector2(at) + Vector2.ONE * .5) * cell
+		var radius := cell * lerpf(.10, .035, progress)
+		draw_circle(center, radius, dye, true, -1, true)
+		for direction: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+			if marks.get(at + direction, -1) != marks[at]:
+				continue
+			var reach := Vector2(direction) * cell
+			var half := reach * (.5 - .43 * retract)
+			draw_line(center, center + half, dye, 2.6, true)
+			draw_line(center + reach - half, center + reach, dye, 2.6, true)
+			if int(trail.wave) > 1:
+				var offset := reach.orthogonal() * .09
+				draw_line(center + offset + reach * .26, center + offset + reach * .74, dye, 1.5, true)

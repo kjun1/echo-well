@@ -104,6 +104,64 @@
           <note pos="3" key="69" len="5" vol="85" pan="0" pitch="0" />
         </pattern>
       </track>
+      <track type="0" name="Catch / taut silk" muted="0" solo="0">
+        <instrumenttrack vol="45" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="1" vol0="68" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="0" vol1="28" coarse1="12" finel1="0" finer1="0" pan1="0" wavetype2="1" vol2="4" coarse2="19" finel2="0" finer2="0" pan2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="0" fcut="5200" fres="0.76">
+            <elvol amt="1" pdel="0" att=".0015" hold="0" dec="0.093" sustain="0.14" rel="0.067" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Catch / taut silk" pos="1344" len="192" steps="16" muted="0">
+          <note pos="0" key="48" len="5" vol="90" pan="0" pitch="0" />
+          <note pos="7" key="55" len="7" vol="63" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="Catch / bobbin latch" muted="0" solo="0">
+        <instrumenttrack vol="29" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="0" vol0="79" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="1" vol1="17" coarse1="12" finel1="0" finer1="0" pan1="0" wavetype2="0" vol2="4" coarse2="24" finel2="0" finer2="0" pan2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="0" fcut="6500" fres="0.76">
+            <elvol amt="1" pdel="0" att=".0015" hold="0" dec="0.083" sustain="0.1" rel="0.08" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Catch / bobbin latch" pos="1344" len="192" steps="16" muted="0">
+          <note pos="2" key="67" len="3" vol="67" pan="0" pitch="0" />
+          <note pos="12" key="72" len="5" vol="88" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="Parry / shears" muted="0" solo="0">
+        <instrumenttrack vol="39" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="2" vol0="70" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="1" vol1="24" coarse1="7" finel1="0" finer1="0" pan1="0" wavetype2="0" vol2="6" coarse2="19" finel2="0" finer2="0" pan2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="0" fcut="6600" fres="0.76">
+            <elvol amt="1" pdel="0" att=".0015" hold="0" dec="0.081" sustain="0.09" rel="0.08" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Parry / shears" pos="1536" len="192" steps="16" muted="0">
+          <note pos="0" key="73" len="3" vol="86" pan="0" pitch="0" />
+          <note pos="2" key="79" len="4" vol="86" pan="0" pitch="0" />
+          <note pos="13" key="59" len="5" vol="78" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="Parry / released warp" muted="0" solo="0">
+        <instrumenttrack vol="44" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="1" vol0="59" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="0" vol1="38" coarse1="12" finel1="0" finer1="0" pan1="0" wavetype2="1" vol2="3" coarse2="19" finel2="0" finer2="0" pan2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="0" fcut="7850" fres="0.76">
+            <elvol amt="1" pdel="0" att=".0015" hold="0" dec="0.12" sustain="0.17" rel="0.105" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Parry / released warp" pos="1536" len="192" steps="16" muted="0">
+          <note pos="7" key="50" len="6" vol="78" pan="0" pitch="0" />
+          <note pos="15" key="62" len="9" vol="95" pan="0" pitch="0" />
+          <note pos="20" key="69" len="7" vol="58" pan="0" pitch="0" />
+        </pattern>
+      </track>
     </trackcontainer>
     <fxmixer visible="0">
       <fxchannel num="0" name="Master" volume="0.84" muted="0" soloed="0">

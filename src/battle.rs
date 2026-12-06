@@ -1,6 +1,6 @@
 //! The caravan's route, combat resolution, and finite supply deck.
 
-use crate::content::{Content, Edit, Enemy, TileEffect, Trigger};
+use crate::content::{Ability, Content, Edit, Enemy, TileEffect};
 use crate::model::{Board, Entry, Event, Intent, Offer, Piece};
 
 impl Enemy {
@@ -33,6 +33,7 @@ pub(crate) struct Health {
     pub hp: u32,
     pub max_hp: u32,
     pub guard: u32,
+    pub catch_ready: bool,
     pub enemy_hp: u32,
 }
 
@@ -55,8 +56,8 @@ impl Health {
         effect(events, source, "enemy", "damage", wave, damage);
     }
 
-    /// One lock is one beat: resolve all groups in wave order; deliver a
-    /// contact strike; then (only if still alive and due) let the enemy attack.
+    /// One lock is one beat. Resolve every clear before retaliation. Only a Catch
+    /// held before this lock can pay for a parry; a new corner is banked last.
     pub fn resolve(
         &mut self,
         board: &mut Board,
@@ -85,16 +86,28 @@ impl Health {
         let (fold_id, fold) = tile_source(TileEffect::Guard);
         let (bloom_id, bloom) = tile_source(TileEffect::Heal);
         let hero = content.hero();
+        let catch_id = hero
+            .abilities
+            .iter()
+            .find(|id| matches!(content.rules.abilities[*id], Ability::FoldCornerCatch {}));
+        let mut corner_wave = None;
         let mut cut_wave = None;
         for wave in 1.. {
-            let Some((cells, tiles)) = board.clear_wave() else {
+            let Some(clear) = board.clear_wave(fold.code) else {
                 break;
             };
             let mut totals = [0u32; 4];
-            for &tile in &tiles {
+            if clear.fold_corner && corner_wave.is_none() {
+                corner_wave = Some(wave);
+            }
+            for &tile in &clear.tiles {
                 totals[usize::from(tile)] += wave;
             }
-            events.push(Event::Clear { wave, cells, tiles });
+            events.push(Event::Clear {
+                wave,
+                cells: clear.cells,
+                tiles: clear.tiles,
+            });
             self.strike(events, cut_id, wave, totals[cut.code as usize]);
             if totals[cut.code as usize] > 0 && cut_wave.is_none() {
                 cut_wave = Some(wave);
@@ -108,31 +121,40 @@ impl Health {
             if totals[fold.code as usize] > 0 && intent.in_pairs == 1 {
                 for id in &hero.abilities {
                     let ability = &content.rules.abilities[id];
-                    if ability.trigger == Trigger::FoldOnDueIntent {
-                        self.strike(events, id, wave, ability.power * wave);
+                    if let Ability::FoldOnDueIntent { power } = *ability {
+                        self.strike(events, id, wave, power * wave);
                     }
                 }
             }
         }
-        for id in &hero.abilities {
-            let ability = &content.rules.abilities[id];
-            if ability.trigger == Trigger::AfterLock {
-                self.strike(events, id, 0, ability.power);
+        if self.enemy_hp == 0 {
+            return;
+        }
+        if intent.in_pairs == 1 {
+            match (cut_wave, catch_id) {
+                (Some(wave), _) if intent.cut_interrupt => {
+                    effect(events, cut_id, "enemy", "interrupt", wave, intent.damage);
+                }
+                (Some(wave), Some(id)) if self.catch_ready => {
+                    self.catch_ready = false;
+                    effect(events, id, "enemy", "parry", wave, intent.damage);
+                }
+                _ => {
+                    let block = intent.damage.min(self.guard);
+                    self.guard -= block;
+                    effect(events, "intent", "hero", "block", 0, block);
+                    let damage = (intent.damage - block).min(self.hp);
+                    self.hp -= damage;
+                    effect(events, "intent", "hero", "damage", 0, damage);
+                }
             }
         }
-        if self.enemy_hp > 0 && intent.in_pairs == 1 {
-            if intent.cut_interrupt
-                && let Some(wave) = cut_wave
-            {
-                effect(events, cut_id, "enemy", "interrupt", wave, intent.damage);
-                return;
-            }
-            let block = intent.damage.min(self.guard);
-            self.guard -= block;
-            effect(events, "intent", "hero", "block", 0, block);
-            let damage = (intent.damage - block).min(self.hp);
-            self.hp -= damage;
-            effect(events, "intent", "hero", "damage", 0, damage);
+        if self.hp > 0
+            && !self.catch_ready
+            && let (Some(wave), Some(id)) = (corner_wave, catch_id)
+        {
+            self.catch_ready = true;
+            effect(events, id, "hero", "prime", wave, 1);
         }
     }
 }
@@ -278,6 +300,7 @@ mod tests {
         board.0[11][0] = FOLD;
         board.0[11][1] = FOLD;
         let mut hp = Health {
+            catch_ready: false,
             hp: 1,
             max_hp: 24,
             guard: 7,
@@ -303,7 +326,7 @@ mod tests {
             &BUNDLED,
             &mut events,
         );
-        assert_eq!((hp.hp, hp.guard, hp.enemy_hp), (0, 0, 17));
+        assert_eq!((hp.hp, hp.guard, hp.enemy_hp), (0, 0, 18));
         let effects: Vec<_> = events
             .iter()
             .filter_map(|e| {
@@ -326,7 +349,6 @@ mod tests {
             [
                 ("fold", "guard", 1, 1),
                 ("bias_cut", "damage", 1, 2),
-                ("scout_strike", "damage", 0, 1),
                 ("intent", "block", 0, 8),
                 ("intent", "damage", 0, 1)
             ]
@@ -338,6 +360,7 @@ mod tests {
         let mut board = Board::default();
         board.0[11][..5].copy_from_slice(&[BLOOM, BLOOM, 0, CUT, CUT]);
         let mut hp = Health {
+            catch_ready: false,
             hp: 23,
             max_hp: 24,
             guard: 2,
@@ -367,7 +390,7 @@ mod tests {
             &BUNDLED,
             &mut events,
         );
-        assert_eq!((hp.hp, hp.guard, hp.enemy_hp), (24, 2, 17));
+        assert_eq!((hp.hp, hp.guard, hp.enemy_hp), (24, 2, 18));
         let waves: Vec<_> = events
             .iter()
             .filter_map(|e| {
@@ -392,9 +415,104 @@ mod tests {
     }
 
     #[test]
+    fn a_corner_can_refresh_a_spent_catch_but_cannot_pay_for_its_own_lock() {
+        // Both halves matter: the lower Fold completes an elbow, pulling the
+        // upper Cut down beside the two Cut tiles for a second-wave strike.
+        for (ready, natural, expected_modes, expected_hp, expected_guard) in [
+            (false, false, vec!["prime"], 21, 0),
+            (true, false, vec!["parry", "prime"], 24, 3),
+            (true, true, vec!["interrupt"], 24, 3),
+        ] {
+            let mut board = Board::default();
+            board.0[11][1..5].copy_from_slice(&[FOLD, FOLD, CUT, CUT]);
+            let mut hp = Health {
+                hp: 24,
+                max_hp: 24,
+                guard: 0,
+                catch_ready: ready,
+                enemy_hp: 24,
+            };
+            let mut events = Vec::new();
+            hp.resolve(
+                &mut board,
+                Piece {
+                    id: 4,
+                    entry_id: 1,
+                    x: 2,
+                    y: 9,
+                    tiles: [CUT, FOLD],
+                },
+                &Intent {
+                    id: "test".into(),
+                    name: "test".into(),
+                    damage: 6,
+                    cut_interrupt: natural,
+                    in_pairs: 1,
+                },
+                &BUNDLED,
+                &mut events,
+            );
+            let modes: Vec<_> = events
+                .iter()
+                .filter_map(|e| match e {
+                    Event::Effect {
+                        kind,
+                        source,
+                        target,
+                        amount,
+                        wave,
+                        ..
+                    } if kind == "parry" => {
+                        assert_eq!(
+                            (source.as_str(), target.as_str(), *amount, *wave),
+                            ("thread_catch", "enemy", 6, 2)
+                        );
+                        Some(kind.as_str())
+                    }
+                    Event::Effect {
+                        kind,
+                        source,
+                        target,
+                        amount,
+                        wave,
+                        ..
+                    } if kind == "prime" => {
+                        assert_eq!(
+                            (source.as_str(), target.as_str(), *amount, *wave),
+                            ("thread_catch", "hero", 1, 1)
+                        );
+                        Some(kind.as_str())
+                    }
+                    Event::Effect { kind, .. } if kind == "interrupt" => Some(kind.as_str()),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(modes, expected_modes);
+            assert_eq!(
+                (hp.hp, hp.guard, hp.enemy_hp, hp.catch_ready),
+                (expected_hp, expected_guard, 16, true)
+            );
+        }
+    }
+
+    #[test]
+    fn two_disconnected_fold_lines_do_not_prime_a_catch() {
+        let mut board = Board::default();
+        board.0[11][..3].fill(FOLD);
+        for row in &mut board.0[9..] {
+            row[5] = FOLD;
+        }
+        let clear = board.clear_wave(FOLD).unwrap();
+        assert_eq!(clear.tiles, vec![FOLD; 6]);
+        assert!(!clear.fold_corner);
+    }
+
+    #[test]
     fn lethal_hit_prevents_retaliation() {
         let mut board = Board::default();
+        board.0[11][..2].fill(CUT);
         let mut hp = Health {
+            catch_ready: true,
             hp: 1,
             max_hp: 24,
             guard: 0,
@@ -420,7 +538,7 @@ mod tests {
             &BUNDLED,
             &mut events,
         );
-        assert_eq!((hp.hp, hp.enemy_hp), (1, 0));
+        assert_eq!((hp.hp, hp.enemy_hp, hp.catch_ready), (1, 0, true));
         assert!(
             !events
                 .iter()

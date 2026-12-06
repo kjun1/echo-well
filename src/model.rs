@@ -128,6 +128,7 @@ pub struct Snapshot {
     pub hp: u32,
     pub max_hp: u32,
     pub guard: u32,
+    pub catch_ready: bool,
     pub enemy: String,
     pub enemy_hp: u32,
     pub enemy_max_hp: u32,
@@ -171,6 +172,12 @@ pub enum Event {
 
 #[derive(Default)]
 pub(crate) struct Board(pub [[u8; WIDTH]; HEIGHT]);
+
+pub(crate) struct ClearedWave {
+    pub cells: Vec<[usize; 2]>,
+    pub tiles: Vec<u8>,
+    pub fold_corner: bool,
+}
 
 impl Board {
     pub fn rows(&self) -> Vec<Vec<u8>> {
@@ -274,16 +281,28 @@ impl Board {
 
     /// Consume one wave; resolution terminates because it adds no tiles and
     /// every nonempty wave removes at least three.
-    pub fn clear_wave(&mut self) -> Option<(Vec<[usize; 2]>, Vec<u8>)> {
+    pub fn clear_wave(&mut self, fold: u8) -> Option<ClearedWave> {
         let cells = self.clearable();
         if cells.is_empty() {
             return None;
         }
+        // Inspect the intact board: after compaction these coordinates can refer to other tiles.
+        let fold_corner = cells.iter().any(|&[x, y]| {
+            self.0[y][x] == fold
+                && ((x > 0 && self.0[y][x - 1] == fold)
+                    || (x + 1 < WIDTH && self.0[y][x + 1] == fold))
+                && ((y > 0 && self.0[y - 1][x] == fold)
+                    || (y + 1 < HEIGHT && self.0[y + 1][x] == fold))
+        });
         let tiles = cells
             .iter()
             .map(|&[x, y]| std::mem::take(&mut self.0[y][x]))
             .collect();
         self.compact();
-        Some((cells, tiles))
+        Some(ClearedWave {
+            cells,
+            tiles,
+            fold_corner,
+        })
     }
 }

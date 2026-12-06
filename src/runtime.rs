@@ -52,6 +52,7 @@ impl Campaign {
             draw_id: 0,
             gravity_in: front.gravity,
             health: Health {
+                catch_ready: false,
                 hp,
                 max_hp: hp,
                 guard: 0,
@@ -135,6 +136,7 @@ impl Campaign {
         self.phase = Phase::Playing;
         self.placed = 0;
         self.health.guard = 0;
+        self.health.catch_ready = false;
         self.health.enemy_hp = self.foe().hp;
         self.supply = Supply::new(deck, self.seed, self.battle);
         self.offers.clear();
@@ -242,9 +244,8 @@ impl Game {
                 .map(|id| AbilityView {
                     id: id.clone(),
                     name: cdata.text("ability", id).into(),
-                    description: cdata
-                        .text("ability", &format!("{id}.description"))
-                        .replace("{power}", &cdata.rules.abilities[id].power.to_string()),
+                    description: cdata.rules.abilities[id]
+                        .description(cdata.text("ability", &format!("{id}.description"))),
                 })
                 .collect(),
             cues: cdata.presentation.cues.clone(),
@@ -261,6 +262,7 @@ impl Game {
             hp: c.health.hp,
             max_hp: c.health.max_hp,
             guard: c.health.guard,
+            catch_ready: c.health.catch_ready,
             enemy: cdata.text("enemy", c.foe_id()).into(),
             enemy_hp: c.health.enemy_hp,
             enemy_max_hp: c.foe().hp,
@@ -318,12 +320,6 @@ fn advance(
     mut turn: ResMut<Turn>,
 ) {
     let p = chute.0.as_mut().expect("accepted input has an active pair");
-    c.tick += 1;
-    c.gravity_in -= 1;
-    let due = c.gravity_in == 0;
-    if due {
-        c.gravity_in = c.interval();
-    }
     match turn.action {
         Action::Left => p.x -= 1,
         Action::Right => p.x += 1,
@@ -331,15 +327,21 @@ fn advance(
         Action::HardDrop => {
             p.y = loom.0.landing(*p);
             turn.lock = true;
-            return;
         }
-        Action::SoftDrop | Action::Wait => {}
-    }
-    if due || turn.action == Action::SoftDrop {
-        if loom.0.fits(p.x, p.y + 1) {
-            p.y += 1;
-        } else {
-            turn.lock = true;
+        Action::SoftDrop | Action::Wait => {
+            if turn.action == Action::Wait {
+                c.tick += 1;
+                c.gravity_in -= 1;
+                if c.gravity_in > 0 {
+                    return;
+                }
+                c.gravity_in = c.interval();
+            }
+            if loom.0.fits(p.x, p.y + 1) {
+                p.y += 1;
+            } else {
+                turn.lock = true;
+            }
         }
     }
 }
@@ -388,7 +390,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn each_accepted_command_has_one_tick_and_rejected_commands_are_inert() {
+    fn elapsed_time_and_immediate_inputs_are_independent() {
         let mut g = Game::new(0);
         for _ in 0..11 {
             g.step(Action::Wait).unwrap();
@@ -401,7 +403,11 @@ mod tests {
         assert!(g.step(Action::Left).is_err());
         assert!(g.choose(1, "add_cut").is_err());
         assert_eq!(g.snapshot(), snapshot);
-        assert_eq!(snapshot.tick, 14);
+        assert_eq!(snapshot.tick, 11);
+        assert_eq!(snapshot.gravity_in, 1);
+        g.step(Action::Wait).unwrap();
+        assert_eq!(g.snapshot().tick, 12);
+        assert_eq!(g.active().unwrap().y, 2);
         assert_eq!(snapshot.intent.in_pairs, 4);
     }
 
@@ -411,16 +417,23 @@ mod tests {
             let mut game = Game::new(80);
             // A solid alternating column reaches the lip without any connected triple.
             for y in 2..crate::model::HEIGHT {
-                game.world.resource_mut::<Loom>().0.0[y][SPAWN_X as usize] = 1 + (y % 2) as u8;
+                let row = &mut game.world.resource_mut::<Loom>().0.0[y];
+                row[SPAWN_X as usize] = 2 - (y % 2) as u8;
+                row[SPAWN_X as usize + 1] = 1 + (y % 2) as u8;
             }
+            game.world.resource_mut::<Loom>().0.0[1][SPAWN_X as usize + 1] = 1;
             game.world
                 .get_mut::<Chute>(game.chute)
                 .unwrap()
                 .0
                 .as_mut()
                 .unwrap()
-                .tiles = [3, 2];
-            game.world.resource_mut::<Campaign>().health.enemy_hp = 1;
+                .tiles = [3, 1];
+            {
+                let mut campaign = game.world.resource_mut::<Campaign>();
+                campaign.health.enemy_hp = 1;
+                campaign.health.catch_ready = true;
+            }
             let events = game.step(Action::HardDrop).unwrap();
             assert!(matches!(
                 events.last(),
@@ -428,9 +441,10 @@ mod tests {
             ));
             let pending = game.snapshot();
             assert_eq!(pending.phase, Phase::Reward);
+            assert!(pending.catch_ready);
             assert!(pending.active.is_none());
             assert!(game.legal().is_empty());
-            assert_eq!(pending.board[0][SPAWN_X as usize], 3);
+            assert_eq!(pending.board[1][SPAWN_X as usize], 3);
             let deck = pending
                 .offers
                 .iter()
@@ -445,6 +459,7 @@ mod tests {
             game.choose(1, edit).unwrap();
             let fresh = game.snapshot();
             assert_eq!(fresh.battle, 2);
+            assert!(!fresh.catch_ready);
             assert_eq!(fresh.hp, pending.hp);
             assert_eq!(fresh.deck, deck);
             assert!(fresh.board.iter().flatten().all(|&t| t == 0));
@@ -504,7 +519,7 @@ mod tests {
                             ("hero", "heal") => hp += amount,
                             ("hero", "guard") => guard += amount,
                             ("hero", "block") => guard -= amount,
-                            ("enemy", "interrupt") => {}
+                            ("enemy", "interrupt" | "parry") | ("hero", "prime") => {}
                             event => panic!("unknown combat effect: {event:?}"),
                         }
                     }
