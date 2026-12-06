@@ -41,7 +41,7 @@ edit-art actor:
     tools/author-app libresprite "authoring/art/$1.ase"
 
 edit-music:
-    tools/author-app lmms authoring/music/pressure-map.mmp
+    cd authoring/music && ../../tools/author-app lmms pressure-map.mmp
 
 edit-sfx:
     tools/author-app lmms authoring/sfx/loom-signals.mmp

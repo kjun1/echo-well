@@ -1,0 +1,46 @@
+PRESSURE MAP — sample credits
+Pleatwake · sampled edition
+
+The composition, arrangement and performance programming are original to
+Pleatwake. Its project copyright notice applies to the original material.
+The following instrument recordings and their adapted source assets retain
+their own licenses. None of the contributors endorses this game.
+
+Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+
+  Wurlitzer EP200 Electric Piano v1.1 (1999) — Greg Sullivan.
+  SFZ mapping, FLAC conversion and corrections: kinwie.
+  https://github.com/sfzinstruments/GregSullivan.E-Pianos/tree/8c3e581acda3594b553948ff0222d4f84a698376
+  For this arrangement, twelve reed-piano strikes were selected, remapped
+  across pitch and velocity, and converted to a compact SoundFont. The
+  recordings and the adapted bank are attributed under CC BY 3.0.
+
+CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+  Synthesizer Percussion (2022-07-18) — Roberto / FreePats.
+  https://github.com/freepats/synthesizer-percussion/tree/39bbabce8e0e10aa259d5d94fca329f668733185
+  Kick04, Snare09 and Clap01: selected, trimmed, converted to mono PCM,
+  gain-adjusted and faded for the sampler.
+
+  Versilian Community Sample Library — Versilian Studios LLC and contributors.
+  https://github.com/sgossner/VCSL/tree/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e
+  Closed and loose hi-hat strikes, a small shaker and a rope-tension snare
+  side stick: selected, trimmed, converted to mono PCM, gain-adjusted and faded.
+
+  Percussive Organ Emulation and Synth Pad Bowed — Strix SoundFont Team;
+  adapted by Roberto for FreePats.
+  https://freepats.zenvoid.org/Organ/electric-organ.html#PercussiveOrganEmulation
+  https://freepats.zenvoid.org/Synthesizer/synth-pad.html#Bowed
+  Organ: setBfree C4 recordings downmixed, trimmed and faded. Bowed pad:
+  ZynAddSubFX/Yoshimi C4 recordings high-passed, trimmed and faded.
+
+  Versilian Studios Chamber Orchestra 2: Community Edition — Versilian
+  Studios / Sam Gossner.
+  https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e
+  One solo contrabass pizzicato recording: trimmed to its attack and body,
+  folded to mono, gain-adjusted and faded. Used as a pitched instrument.
+
+The authoring checkout lists the original filenames, revisions or dated bank
+archives, hashes and preparation notes under authoring/music/samples/.
