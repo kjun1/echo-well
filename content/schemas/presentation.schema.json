@@ -1,0 +1,72 @@
+{
+  "$defs": {
+    "Actor": {
+      "additionalProperties": false,
+      "properties": {
+        "rig": {
+          "type": "string"
+        },
+        "tint": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "rig",
+        "tint"
+      ],
+      "type": "object"
+    },
+    "Sigil": {
+      "additionalProperties": false,
+      "properties": {
+        "color": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "icon",
+        "color"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "actors": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Actor"
+      },
+      "type": "object"
+    },
+    "cues": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "rewards": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "tiles": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Sigil"
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "actors",
+    "tiles",
+    "rewards",
+    "cues"
+  ],
+  "title": "Presentation",
+  "type": "object"
+}

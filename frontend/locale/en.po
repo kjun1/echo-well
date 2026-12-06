@@ -1,0 +1,49 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "MENU_SET_OUT_TITLE"
+msgstr "Lead the flock"
+
+msgid "MENU_PAUSED_TITLE"
+msgstr "At rest"
+
+msgid "MENU_SET_OUT_HINT"
+msgstr "Join 3 matching sigils edge to edge to attack, guard or heal."
+
+msgid "MENU_PAUSED_HINT"
+msgstr "The battle and falling pair are paused."
+
+msgid "MENU_SET_OUT"
+msgstr "Set out  ·  Enter"
+
+msgid "MENU_RESUME"
+msgstr "Resume  ·  Enter"
+
+msgid "MENU_OFFLINE"
+msgstr "Signal lost"
+
+msgid "MENU_RECONNECT"
+msgstr "Reconnect  ·  Enter"
+
+msgid "MENU_CONNECTING"
+msgstr "Connecting"
+
+msgid "MENU_OPENING"
+msgstr "Opening the local journey…"
+
+msgid "MENU_RECONNECT_HINT"
+msgstr "Check the local server and reconnect."
+
+msgid "CAMP_DECK"
+msgstr "Edit your pattern deck"
+
+msgid "CAMP_COMPLETE"
+msgstr "Passage complete"
+
+msgid "CAMP_LOST"
+msgstr "The flock is scattered"
+
+msgid "CAMP_CHOICE_HINT"
+msgstr "Choose one change for future draws. Your HP carries into the next front."

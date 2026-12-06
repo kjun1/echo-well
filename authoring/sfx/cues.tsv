@@ -1,0 +1,7 @@
+cut 0 0.25
+fold 1 0.36
+bloom 2 0.47
+hit 3 0.42
+lock 4 0.15
+reward 5 0.69
+flip 6 0.22

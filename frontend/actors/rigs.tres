@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://actors/rig_library.gd" id="script"]
+[ext_resource type="SpriteFrames" path="res://actors/frames/neri.tres" id="neri"]
+[ext_resource type="SpriteFrames" path="res://actors/frames/mite.tres" id="mite"]
+[ext_resource type="SpriteFrames" path="res://actors/frames/heron.tres" id="heron"]
+[ext_resource type="SpriteFrames" path="res://actors/frames/mantle.tres" id="mantle"]
+
+[resource]
+script = ExtResource("script")
+rigs = Dictionary[String, SpriteFrames]({"neri": ExtResource("neri"), "mite": ExtResource("mite"), "heron": ExtResource("heron"), "mantle": ExtResource("mantle")})

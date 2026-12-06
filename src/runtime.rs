@@ -1,10 +1,13 @@
 //! The sole owner of a campaign: one deterministic Bevy World with no renderer or wall clock.
 
-use crate::battle::{Enemy, Health, MAX_HP, ROUTE, Supply};
+use crate::battle::{Health, Supply};
+use crate::content::{BUNDLED, Content, Enemy, Launch};
+use crate::model::{AbilityView, TileView};
 use crate::model::{
     Action, Board, Entry, Event, FightResult, Offer, Phase, Piece, SPAWN_X, Snapshot,
 };
 use bevy_ecs::{prelude::*, schedule::ExecutorKind};
+use std::sync::Arc;
 
 #[derive(Component)]
 struct Chute(Option<Piece>);
@@ -14,6 +17,10 @@ struct Loom(Board);
 
 #[derive(Resource)]
 struct Campaign {
+    content: Arc<Content>,
+    route: Arc<[String]>,
+    deck_id: String,
+    first_new_id: u32,
     seed: u64,
     battle: u8,
     phase: Phase,
@@ -29,35 +36,52 @@ struct Campaign {
 }
 
 impl Campaign {
-    fn new(seed: u64) -> Self {
+    fn new(seed: u64, launch: &Launch) -> Self {
+        let content = launch.content.clone();
+        let battle = launch.battle;
+        let front = &content.encounters.stages[&launch.route[usize::from(battle - 1)]];
+        let hp = content.hero().hp;
+        let enemy_hp = content.encounters.enemies[&front.enemy].hp;
+        let entries = content.entries(&launch.deck);
         Self {
             seed,
-            battle: 1,
+            battle,
             phase: Phase::Playing,
             tick: 0,
             placed: 0,
             draw_id: 0,
-            gravity_in: 12,
+            gravity_in: front.gravity,
             health: Health {
-                hp: MAX_HP,
-                max_hp: MAX_HP,
+                hp,
+                max_hp: hp,
                 guard: 0,
-                enemy_hp: ROUTE[0].hp,
+                enemy_hp,
             },
-            supply: Supply::new(Supply::starter(), seed, 1),
+            first_new_id: entries.len() as u32 + 1,
+            supply: Supply::new(entries, seed, battle),
             preview: None,
             offers: Vec::new(),
             summary: Vec::new(),
+            content,
+            route: launch.route.clone(),
+            deck_id: launch.deck.clone(),
         }
     }
-
-    fn foe(&self) -> &'static Enemy {
-        &ROUTE[usize::from(self.battle - 1)]
+    fn stage_id(&self) -> &str {
+        &self.route[usize::from(self.battle - 1)]
+    }
+    fn stage(&self) -> &crate::content::Stage {
+        &self.content.encounters.stages[self.stage_id()]
+    }
+    fn foe_id(&self) -> &str {
+        &self.stage().enemy
+    }
+    fn foe(&self) -> &Enemy {
+        &self.content.encounters.enemies[self.foe_id()]
     }
     fn interval(&self) -> u32 {
-        [12, 10, 8][usize::from(self.battle - 1)]
+        self.stage().gravity
     }
-
     fn spawn(&mut self) -> Piece {
         let entry = self.preview.take().unwrap_or_else(|| self.supply.draw());
         self.preview = Some(self.supply.draw());
@@ -75,14 +99,14 @@ impl Campaign {
     fn finish(&mut self, won: bool) {
         self.summary.push(FightResult {
             battle: self.battle,
-            enemy: self.foe().name.into(),
+            enemy: self.content.text("enemy", self.foe_id()).into(),
             placed: self.placed,
             hp: self.health.hp,
             won,
         });
         self.phase = if !won {
             Phase::Lost
-        } else if usize::from(self.battle) == ROUTE.len() {
+        } else if usize::from(self.battle) == self.route.len() {
             Phase::Won
         } else {
             Phase::Reward
@@ -90,7 +114,9 @@ impl Campaign {
         self.preview = None;
         self.gravity_in = 0;
         if self.phase == Phase::Reward {
-            self.offers = self.supply.offers(self.battle);
+            self.offers =
+                self.supply
+                    .offers(self.battle, self.first_new_id, self.stage(), &self.content);
         }
     }
 
@@ -131,9 +157,20 @@ pub struct Game {
 
 impl Game {
     pub fn new(seed: u64) -> Self {
+        Self::start(seed, &Launch::normal(BUNDLED.clone()))
+    }
+
+    pub fn start(seed: u64, launch: &Launch) -> Self {
         let mut world = World::new();
-        let mut run = Campaign::new(seed);
-        let chute = world.spawn(Chute(Some(run.spawn()))).id();
+        let mut run = Campaign::new(seed, launch);
+        let piece = if launch.reward {
+            run.health.enemy_hp = 0;
+            run.finish(true);
+            None
+        } else {
+            Some(run.spawn())
+        };
+        let chute = world.spawn(Chute(piece)).id();
         world.insert_resource(run);
         world.insert_resource(Loom::default());
         world.insert_resource(Turn {
@@ -162,7 +199,55 @@ impl Game {
         let c = self.world.resource::<Campaign>();
         let board = &self.world.resource::<Loom>().0;
         let active = self.active();
+        let cdata = &c.content;
+        let stage_id = c.stage_id();
+        let hero_id = &cdata.rules.run.hero;
+        let mut tiles: Vec<_> = cdata
+            .rules
+            .tiles
+            .iter()
+            .map(|(id, t)| {
+                let view = &cdata.presentation.tiles[id];
+                TileView {
+                    id: id.clone(),
+                    code: t.code,
+                    name: cdata.text("tile", id).into(),
+                    verb: cdata.text("tile", &format!("{id}.verb")).into(),
+                    icon: view.icon.clone(),
+                    color: view.color.clone(),
+                }
+            })
+            .collect();
+        tiles.sort_by_key(|t| t.code);
         Snapshot {
+            run_id: cdata.rules.run.id.clone(),
+            run_name: cdata.text("run", &cdata.rules.run.id).into(),
+            deck_name: cdata.text("deck", &c.deck_id).into(),
+            hero_tint: cdata.presentation.actors[hero_id].tint.clone(),
+            deck_id: c.deck_id.clone(),
+            front_count: c.route.len() as u8,
+            stage_id: stage_id.into(),
+            stage_name: cdata.text("stage", stage_id).into(),
+            hero_id: hero_id.clone(),
+            hero_name: cdata.text("hero", hero_id).into(),
+            hero_actor: cdata.presentation.actors[hero_id].rig.clone(),
+            enemy_id: c.foe_id().into(),
+            enemy_actor: cdata.presentation.actors[c.foe_id()].rig.clone(),
+            enemy_tint: cdata.presentation.actors[c.foe_id()].tint.clone(),
+            tiles,
+            abilities: cdata
+                .hero()
+                .abilities
+                .iter()
+                .map(|id| AbilityView {
+                    id: id.clone(),
+                    name: cdata.text("ability", id).into(),
+                    description: cdata
+                        .text("ability", &format!("{id}.description"))
+                        .replace("{power}", &cdata.rules.abilities[id].power.to_string()),
+                })
+                .collect(),
+            cues: cdata.presentation.cues.clone(),
             board: board.rows(),
             active,
             next: c.preview,
@@ -176,10 +261,10 @@ impl Game {
             hp: c.health.hp,
             max_hp: c.health.max_hp,
             guard: c.health.guard,
-            enemy: c.foe().name.into(),
+            enemy: cdata.text("enemy", c.foe_id()).into(),
             enemy_hp: c.health.enemy_hp,
             enemy_max_hp: c.foe().hp,
-            intent: c.foe().intent(c.placed),
+            intent: c.foe().intent(c.placed, &c.content),
             deck: c.supply.entries.clone(),
             remaining: c.supply.remaining(),
             offers: c.offers.clone(),
@@ -270,9 +355,11 @@ fn settle(
     }
     turn.lock = false;
     let p = chute.0.take().expect("only active pairs lock");
-    let intent = c.foe().intent(c.placed);
+    let intent = c.foe().intent(c.placed, &c.content);
     c.placed += 1;
-    c.health.resolve(&mut loom.0, p, &intent, &mut turn.events);
+    let c = &mut *c;
+    c.health
+        .resolve(&mut loom.0, p, &intent, &c.content, &mut turn.events);
     let reason = if c.health.enemy_hp == 0 {
         Some("foe_defeated")
     } else if c.health.hp == 0 {

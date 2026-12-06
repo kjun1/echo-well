@@ -1,0 +1,246 @@
+{
+  "$defs": {
+    "Ability": {
+      "additionalProperties": false,
+      "properties": {
+        "power": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "trigger": {
+          "$ref": "#/$defs/Trigger"
+        }
+      },
+      "required": [
+        "trigger",
+        "power"
+      ],
+      "type": "object"
+    },
+    "Deck": {
+      "additionalProperties": false,
+      "properties": {
+        "pairs": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "pairs"
+      ],
+      "type": "object"
+    },
+    "Edit": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "add",
+              "type": "string"
+            },
+            "pair": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "operation",
+            "pair"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "remove",
+              "type": "string"
+            },
+            "prefer": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation",
+            "prefer"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "rebind",
+              "type": "string"
+            },
+            "pair": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "prefer": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation",
+            "prefer",
+            "pair"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Hero": {
+      "additionalProperties": false,
+      "properties": {
+        "abilities": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "guard_cap": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "hp": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hp",
+        "guard_cap",
+        "abilities"
+      ],
+      "type": "object"
+    },
+    "Run": {
+      "additionalProperties": false,
+      "properties": {
+        "deck": {
+          "type": "string"
+        },
+        "hero": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "stages": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "hero",
+        "deck",
+        "stages"
+      ],
+      "type": "object"
+    },
+    "Tile": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "effect": {
+          "$ref": "#/$defs/TileEffect"
+        }
+      },
+      "required": [
+        "code",
+        "effect"
+      ],
+      "type": "object"
+    },
+    "TileEffect": {
+      "enum": [
+        "strike",
+        "guard",
+        "heal"
+      ],
+      "type": "string"
+    },
+    "Trigger": {
+      "enum": [
+        "fold_on_due_intent",
+        "after_lock"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "abilities": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Ability"
+      },
+      "type": "object"
+    },
+    "decks": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Deck"
+      },
+      "type": "object"
+    },
+    "heroes": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Hero"
+      },
+      "type": "object"
+    },
+    "rewards": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Edit"
+      },
+      "type": "object"
+    },
+    "run": {
+      "$ref": "#/$defs/Run"
+    },
+    "tiles": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Tile"
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "run",
+    "heroes",
+    "abilities",
+    "decks",
+    "tiles",
+    "rewards"
+  ],
+  "title": "Rules",
+  "type": "object"
+}

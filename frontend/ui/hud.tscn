@@ -1,0 +1,477 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/pleatwake.svg" id="logo"]
+
+[ext_resource type="Script" path="res://ui/hud.gd" id="s"]
+[ext_resource type="Script" path="res://ui/board.gd" id="board"]
+[ext_resource type="Script" path="res://ui/chips.gd" id="chips"]
+[ext_resource type="PackedScene" path="res://arena/arena.tscn" id="arena"]
+[ext_resource type="Theme" path="res://ui/game_theme.tres" id="theme"]
+
+[node name="Cockpit" type="Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("s")
+
+[node name="Shell" type="VBoxContainer" parent="."]
+layout_mode = 1
+theme_override_constants/separation = 0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Header" type="PanelContainer" parent="Shell"]
+theme_type_variation = &"InkPanel"
+custom_minimum_size = Vector2(0,58)
+
+[node name="Margin" type="MarginContainer" parent="Shell/Header"]
+theme_override_constants/margin_left = 23
+theme_override_constants/margin_right = 23
+theme_override_constants/margin_top = 3
+theme_override_constants/margin_bottom = 3
+
+[node name="TitleBar" type="HBoxContainer" parent="Shell/Header/Margin"]
+theme_override_constants/separation = 15
+
+[node name="Mark" type="TextureRect" parent="Shell/Header/Margin/TitleBar"]
+custom_minimum_size = Vector2(38,35)
+texture = ExtResource("logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Brand" type="Label" parent="Shell/Header/Margin/TitleBar"]
+theme_type_variation = &"Masthead"
+text = "PLEATWAKE"
+size_flags_horizontal = 3
+
+[node name="Route" type="Label" parent="Shell/Header/Margin/TitleBar"]
+theme_type_variation = &"KickerLight"
+text = "FLOCK ROUTE"
+
+[node name="RouteDots" type="HBoxContainer" parent="Shell/Header/Margin/TitleBar"]
+unique_name_in_owner = true
+size_flags_vertical = 4
+theme_override_constants/separation = 8
+
+[node name="RouteCounter" type="Label" parent="Shell/Header/Margin/TitleBar"]
+unique_name_in_owner = true
+theme_type_variation = &"OnDark"
+text = "— / —"
+
+[node name="Body" type="HBoxContainer" parent="Shell"]
+theme_override_constants/separation = 0
+size_flags_vertical = 3
+
+[node name="PatternLoom" type="PanelContainer" parent="Shell/Body"]
+theme_type_variation = &"MistPanel"
+custom_minimum_size = Vector2(480,0)
+
+[node name="Margin" type="MarginContainer" parent="Shell/Body/PatternLoom"]
+theme_override_constants/margin_left = 19
+theme_override_constants/margin_right = 19
+theme_override_constants/margin_top = 13
+theme_override_constants/margin_bottom = 13
+
+[node name="Loom" type="VBoxContainer" parent="Shell/Body/PatternLoom/Margin"]
+theme_override_constants/separation = 9
+
+[node name="Head" type="HBoxContainer" parent="Shell/Body/PatternLoom/Margin/Loom"]
+theme_override_constants/separation = 8
+
+[node name="LoomTitle" type="Label" parent="Shell/Body/PatternLoom/Margin/Loom/Head"]
+theme_type_variation = &"Subtitle"
+text = "Drop field"
+size_flags_horizontal = 3
+
+[node name="Locks" type="Label" parent="Shell/Body/PatternLoom/Margin/Loom/Head"]
+unique_name_in_owner = true
+theme_type_variation = &"Kicker"
+text = "LOCKS 00"
+
+[node name="WellAndDeck" type="HBoxContainer" parent="Shell/Body/PatternLoom/Margin/Loom"]
+theme_override_constants/separation = 16
+size_flags_vertical = 3
+
+[node name="Board" type="Control" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(250,498)
+size_flags_vertical = 3
+script = ExtResource("board")
+
+[node name="MenuHolder" type="CenterContainer" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Board"]
+layout_mode = 1
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Board/MenuHolder"]
+theme_type_variation = &"BorderPanel"
+custom_minimum_size = Vector2(216,0)
+
+[node name="Menu" type="VBoxContainer" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Board/MenuHolder/Panel"]
+theme_override_constants/separation = 10
+
+[node name="MenuTitle" type="Label" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Board/MenuHolder/Panel/Menu"]
+unique_name_in_owner = true
+theme_type_variation = &"Subtitle"
+text = "Lead the flock"
+autowrap_mode = 3
+
+[node name="MenuCopy" type="Label" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Board/MenuHolder/Panel/Menu"]
+unique_name_in_owner = true
+theme_type_variation = &"Note"
+text = "Join matching sigils edge to edge."
+autowrap_mode = 3
+
+[node name="Primary" type="Button" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Board/MenuHolder/Panel/Menu"]
+unique_name_in_owner = true
+text = "Set out  ·  Enter"
+focus_mode = 0
+
+[node name="Draws" type="VBoxContainer" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck"]
+theme_override_constants/separation = 8
+size_flags_horizontal = 3
+
+[node name="NextHeading" type="Label" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Draws"]
+theme_type_variation = &"Kicker"
+text = "NEXT DRAW"
+
+[node name="Preview" type="PanelContainer" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Draws"]
+theme_type_variation = &"PaperPanel"
+
+[node name="Margin" type="MarginContainer" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Draws/Preview"]
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Pair" type="HBoxContainer" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Draws/Preview/Margin"]
+theme_override_constants/separation = 7
+
+[node name="NextIcons" type="Control" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Draws/Preview/Margin/Pair"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(31,66)
+script = ExtResource("chips")
+stacked = true
+
+[node name="NextName" type="Label" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Draws/Preview/Margin/Pair"]
+unique_name_in_owner = true
+theme_type_variation = &"Note"
+text = "—"
+vertical_alignment = 1
+
+[node name="DeckHeading" type="Label" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Draws"]
+theme_type_variation = &"Subtitle"
+text = "Pattern deck"
+
+[node name="DeckStats" type="Label" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Draws"]
+unique_name_in_owner = true
+theme_type_variation = &"Kicker"
+text = "Pattern supply"
+
+[node name="Inventory" type="GridContainer" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Draws"]
+unique_name_in_owner = true
+columns = 1
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 3
+
+[node name="Spacer" type="Control" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Draws"]
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Legend" type="VBoxContainer" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Draws"]
+theme_override_constants/separation = 5
+unique_name_in_owner = true
+
+[node name="Hint" type="Label" parent="Shell/Body/PatternLoom/Margin/Loom"]
+theme_type_variation = &"Note"
+text = "Join 3+ matching sigils edge to edge."
+
+[node name="BattleColumn" type="Control" parent="Shell/Body"]
+size_flags_horizontal = 3
+
+[node name="BattleShell" type="VBoxContainer" parent="Shell/Body/BattleColumn"]
+layout_mode = 1
+theme_override_constants/separation = 0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Encounter" type="PanelContainer" parent="Shell/Body/BattleColumn/BattleShell"]
+theme_type_variation = &"PaperPanel"
+custom_minimum_size = Vector2(0,105)
+
+[node name="Margin" type="MarginContainer" parent="Shell/Body/BattleColumn/BattleShell/Encounter"]
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Contents" type="VBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/Encounter/Margin"]
+theme_override_constants/separation = 5
+
+[node name="Names" type="HBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/Encounter/Margin/Contents"]
+theme_override_constants/separation = 10
+
+[node name="Location" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Encounter/Margin/Contents/Names"]
+unique_name_in_owner = true
+theme_type_variation = &"Title"
+text = "Wind corridor"
+size_flags_horizontal = 3
+
+[node name="CorridorNo" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Encounter/Margin/Contents/Names"]
+unique_name_in_owner = true
+theme_type_variation = &"Kicker"
+text = "WIND CORRIDOR  /  01"
+
+[node name="VitalSigns" type="HBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/Encounter/Margin/Contents"]
+theme_override_constants/separation = 18
+
+[node name="Hero" type="VBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/Encounter/Margin/Contents/VitalSigns"]
+theme_override_constants/separation = 4
+size_flags_horizontal = 3
+
+[node name="Vitals" type="HBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/Encounter/Margin/Contents/VitalSigns/Hero"]
+theme_override_constants/separation = 7
+
+[node name="HeroName" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Encounter/Margin/Contents/VitalSigns/Hero/Vitals"]
+unique_name_in_owner = true
+theme_type_variation = &"GaugeTitle"
+text = "Seam-runner"
+size_flags_horizontal = 3
+
+[node name="HeroHealth" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Encounter/Margin/Contents/VitalSigns/Hero/Vitals"]
+unique_name_in_owner = true
+theme_type_variation = &"Numbers"
+text = "— / — HP"
+
+[node name="HeroBar" type="ProgressBar" parent="Shell/Body/BattleColumn/BattleShell/Encounter/Margin/Contents/VitalSigns/Hero"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,9)
+show_percentage = false
+value = 85.0
+
+[node name="Guard" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Encounter/Margin/Contents/VitalSigns"]
+unique_name_in_owner = true
+theme_type_variation = &"Kicker"
+text = "GUARD 0"
+
+[node name="Enemy" type="VBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/Encounter/Margin/Contents/VitalSigns"]
+theme_override_constants/separation = 4
+size_flags_horizontal = 3
+
+[node name="Vitals" type="HBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/Encounter/Margin/Contents/VitalSigns/Enemy"]
+theme_override_constants/separation = 7
+
+[node name="EnemyName" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Encounter/Margin/Contents/VitalSigns/Enemy/Vitals"]
+unique_name_in_owner = true
+theme_type_variation = &"GaugeTitle"
+text = "Opponent"
+size_flags_horizontal = 3
+
+[node name="EnemyHealth" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Encounter/Margin/Contents/VitalSigns/Enemy/Vitals"]
+unique_name_in_owner = true
+theme_type_variation = &"Numbers"
+text = "— / — HP"
+
+[node name="EnemyBar" type="ProgressBar" parent="Shell/Body/BattleColumn/BattleShell/Encounter/Margin/Contents/VitalSigns/Enemy"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,9)
+show_percentage = false
+value = 85.0
+theme_type_variation = &"EnemyGauge"
+
+[node name="Arena" parent="Shell/Body/BattleColumn/BattleShell" instance=ExtResource("arena")]
+unique_name_in_owner = true
+size_flags_vertical = 3
+custom_minimum_size = Vector2(0,265)
+
+[node name="Forecast" type="PanelContainer" parent="Shell/Body/BattleColumn/BattleShell"]
+unique_name_in_owner = true
+theme_type_variation = &"InkPanel"
+custom_minimum_size = Vector2(0,41)
+
+[node name="Margin" type="MarginContainer" parent="Shell/Body/BattleColumn/BattleShell/Forecast"]
+theme_override_constants/margin_left = 17
+theme_override_constants/margin_right = 17
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_bottom = 2
+
+[node name="IntentRow" type="HBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/Forecast/Margin"]
+theme_override_constants/separation = 13
+
+[node name="IntentHead" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Forecast/Margin/IntentRow"]
+theme_type_variation = &"KickerLight"
+text = "INTENT"
+
+[node name="Intent" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Forecast/Margin/IntentRow"]
+unique_name_in_owner = true
+theme_type_variation = &"OnDark"
+text = "Enemy intent"
+theme_override_font_sizes/font_size = 19
+size_flags_horizontal = 3
+
+[node name="Timing" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Forecast/Margin/IntentRow"]
+unique_name_in_owner = true
+theme_type_variation = &"OnDark"
+text = "—"
+
+[node name="Interrupt" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Forecast/Margin/IntentRow"]
+unique_name_in_owner = true
+theme_type_variation = &"KickerLight"
+text = ""
+
+[node name="Build" type="PanelContainer" parent="Shell/Body/BattleColumn/BattleShell"]
+unique_name_in_owner = true
+theme_type_variation = &"PaperPanel"
+custom_minimum_size = Vector2(0,70)
+
+[node name="Margin" type="MarginContainer" parent="Shell/Body/BattleColumn/BattleShell/Build"]
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_bottom = 6
+
+[node name="SkillRow" type="HBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin"]
+theme_override_constants/separation = 14
+
+[node name="SkillName" type="VBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin/SkillRow"]
+theme_override_constants/separation = 0
+custom_minimum_size = Vector2(134,0)
+
+[node name="SkillHeading" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin/SkillRow/SkillName"]
+theme_type_variation = &"Kicker"
+text = "TECHNIQUE"
+
+[node name="Skill" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin/SkillRow/SkillName"]
+unique_name_in_owner = true
+theme_type_variation = &"Subtitle"
+text = "Ability"
+
+[node name="AbilityText" type="Label" parent="Shell/Body/BattleColumn/BattleShell/Build/Margin/SkillRow"]
+unique_name_in_owner = true
+theme_type_variation = &"Note"
+text = ""
+autowrap_mode = 3
+size_flags_horizontal = 3
+
+[node name="RestStop" type="PanelContainer" parent="Shell/Body/BattleColumn/BattleShell"]
+unique_name_in_owner = true
+theme_type_variation = &"PaperPanel"
+visible = false
+
+[node name="Margin" type="MarginContainer" parent="Shell/Body/BattleColumn/BattleShell/RestStop"]
+theme_override_constants/margin_left = 21
+theme_override_constants/margin_right = 21
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_bottom = 8
+
+[node name="Cards" type="VBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/RestStop/Margin"]
+theme_override_constants/separation = 4
+
+[node name="CampTag" type="Label" parent="Shell/Body/BattleColumn/BattleShell/RestStop/Margin/Cards"]
+unique_name_in_owner = true
+theme_type_variation = &"Kicker"
+visible = false
+text = "CORRIDOR CLEAR"
+
+[node name="CampTitle" type="Label" parent="Shell/Body/BattleColumn/BattleShell/RestStop/Margin/Cards"]
+unique_name_in_owner = true
+theme_type_variation = &"Title"
+text = "Edit your pattern deck"
+
+[node name="CampNote" type="Label" parent="Shell/Body/BattleColumn/BattleShell/RestStop/Margin/Cards"]
+unique_name_in_owner = true
+theme_type_variation = &"Dim"
+text = "Choose one edit for future draws."
+autowrap_mode = 3
+
+[node name="Offers" type="HBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/RestStop/Margin/Cards"]
+unique_name_in_owner = true
+theme_override_constants/separation = 9
+size_flags_vertical = 0
+custom_minimum_size = Vector2(0,191)
+
+[node name="Results" type="Label" parent="Shell/Body/BattleColumn/BattleShell/RestStop/Margin/Cards"]
+unique_name_in_owner = true
+theme_type_variation = &"GaugeTitle"
+text = ""
+autowrap_mode = 3
+size_flags_vertical = 3
+
+[node name="Again" type="Button" parent="Shell/Body/BattleColumn/BattleShell/RestStop/Margin/Cards"]
+unique_name_in_owner = true
+text = "Set out again  ·  Enter"
+
+[node name="Keys" type="PanelContainer" parent="Shell"]
+theme_type_variation = &"InkPanel"
+custom_minimum_size = Vector2(0,56)
+
+[node name="Margin" type="MarginContainer" parent="Shell/Keys"]
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="Actions" type="HBoxContainer" parent="Shell/Keys/Margin"]
+theme_override_constants/separation = 5
+
+[node name="Left" type="Button" parent="Shell/Keys/Margin/Actions"]
+unique_name_in_owner = true
+text = "←  Left"
+focus_mode = 0
+
+[node name="Right" type="Button" parent="Shell/Keys/Margin/Actions"]
+unique_name_in_owner = true
+text = "→  Right"
+focus_mode = 0
+
+[node name="Flip" type="Button" parent="Shell/Keys/Margin/Actions"]
+unique_name_in_owner = true
+text = "↑  Flip"
+focus_mode = 0
+
+[node name="Lower" type="Button" parent="Shell/Keys/Margin/Actions"]
+unique_name_in_owner = true
+text = "↓  Lower"
+focus_mode = 0
+
+[node name="Lock" type="Button" parent="Shell/Keys/Margin/Actions"]
+unique_name_in_owner = true
+text = "Space  ·  Lock"
+focus_mode = 0
+
+[node name="Pause" type="Button" parent="Shell/Keys/Margin/Actions"]
+unique_name_in_owner = true
+text = "P  ·  Pause"
+focus_mode = 0
+
+[node name="New" type="Button" parent="Shell/Keys/Margin/Actions"]
+unique_name_in_owner = true
+text = "R  ·  Restart"
+focus_mode = 0
+
+[node name="Mute" type="Button" parent="Shell/Keys/Margin/Actions"]
+unique_name_in_owner = true
+text = "M  ·  Sound"
+focus_mode = 0
+
+[node name="Space" type="Control" parent="Shell/Keys/Margin/Actions"]
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Goal" type="Label" parent="Shell/Keys/Margin/Actions"]
+theme_type_variation = &"OnDark"
+text = "Guide the flock across the front."

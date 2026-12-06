@@ -1,0 +1,3 @@
+# Optional host profile: mise -E authoring install
+[tools]
+ffmpeg = "9.1.0"

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Pleatwake — folded sail</title>
+  <rect x="3" y="3" width="122" height="122" rx="27" fill="#183733"/>
+  <path fill="#a6c5ad" d="m15 83 32-19-18 21zm2 10 25-8-12 11z"/>
+  <path fill="#f7eed5" d="m26 76 21-33 61-17-22 62-41 18 10-30z"/>
+  <path fill="#e96147" d="m26 76 21-33 61-17-51 44z"/>
+  <path fill="#b6ccb3" d="m57 70 51-44-22 62-20-13-21 31z"/>
+  <path fill="#375f58" d="m57 70 51-44-43 50-20 30z"/>
+  <path fill="#d7e977" d="m66 76 14 6-3 3-13-6zm-7 11 5-3 2 2-7 5z"/>
+</svg>

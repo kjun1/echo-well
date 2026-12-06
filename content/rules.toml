@@ -1,0 +1,47 @@
+#:schema ./schemas/rules.schema.json
+[run]
+id = "migration"
+hero = "neri"
+deck = "migration"
+stages = ["shoal", "reach", "reef", "mantle_front"]
+
+[heroes.neri]
+hp = 24
+guard_cap = 8
+abilities = ["bias_cut", "scout_strike"]
+
+[tiles.cut]
+code = 1
+effect = "strike"
+[tiles.fold]
+code = 2
+effect = "guard"
+[tiles.bloom]
+code = 3
+effect = "heal"
+
+[abilities.bias_cut]
+trigger = "fold_on_due_intent"
+power = 2
+[abilities.scout_strike]
+trigger = "after_lock"
+power = 1
+
+[decks.migration]
+pairs = [["cut","fold"], ["fold","bloom"], ["bloom","cut"], ["cut","cut"], ["fold","fold"], ["bloom","bloom"]]
+[decks.cutting]
+pairs = [["cut","cut"], ["cut","fold"], ["bloom","cut"], ["fold","fold"], ["cut","bloom"]]
+
+[rewards.add_cut]
+operation = "add"
+pair = ["cut","cut"]
+[rewards.remove_entry]
+operation = "remove"
+prefer = "bloom"
+[rewards.rebind_fold]
+operation = "rebind"
+prefer = "cut"
+pair = ["fold","fold"]
+[rewards.sun_patch]
+operation = "add"
+pair = ["bloom","bloom"]

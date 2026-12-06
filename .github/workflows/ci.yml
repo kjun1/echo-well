@@ -27,6 +27,16 @@ jobs:
           persist-credentials: false
       - name: Install pinned Rust with format and lint components
         run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt,clippy
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          version: 2026.12.3
+      - name: Restore the Godot editor and native Linux export template
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/pleatwake-tools/4.5.1/Godot_v4.5.1-stable_linux.x86_64
+            ~/.local/share/godot/export_templates/4.5.1.stable/linux_release.x86_64
+          key: pleatwake-linux-x64-godot-4.5.1-export-v1
       - name: Identify archive and check release tag
         id: package
         env:
@@ -38,22 +48,26 @@ jobs:
             exit 1
           fi
           echo "name=pleatwake-$version-linux-x86_64" >> "$GITHUB_OUTPUT"
-      - name: Check formatting, lint and test Rust
+      - name: Verify current battle and authored definitions
+        run: just check
+      - name: Install virtual-display input tools
+        run: sudo apt-get update && sudo apt-get install -y xdotool imagemagick xvfb xauth
+      - name: Exercise the source scene with real input and sound assets
         run: |
-          cargo fmt --all -- --check
-          cargo clippy --locked --all-targets -- -D warnings
-          cargo test --locked
-      - name: Build Linux package with verified Godot 4.5.1
-        run: ./scripts/package-linux.sh
-      - name: Start the packaged game and play through its interface
+          just setup-export
+          xvfb-run -a just scene-check
+      - name: Export and launch the product, not the editor
         env:
           PACKAGE_NAME: ${{ steps.package.outputs.name }}
         run: |
+          just package
           cd dist
           sha256sum --check "$PACKAGE_NAME.tar.gz.sha256"
           tar -xzf "$PACKAGE_NAME.tar.gz" -C "$RUNNER_TEMP"
           cd "$RUNNER_TEMP/$PACKAGE_NAME"
-          xvfb-run -a ./play.sh --display-driver x11 --audio-driver Dummy --script res://ui_smoke.gd
+          test -x bin/pleatwake-player && test -s bin/pleatwake-player.pck
+          test ! -e frontend && test ! -e authoring && test ! -e bin/godot
+          xvfb-run -a -s '-screen 0 1440x900x24' "$GITHUB_WORKSPACE/tools/smoke-export.sh" "$PWD"
       - name: Hand verified assets to the release job
         if: inputs.release_tag != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
