@@ -52,3 +52,21 @@ jq -c '{op:"load",journal:.}' saved.json | "$cli" stdio
 The [chain scenario](../scenarios/cascade.json) uses normal actions to create a two-wave chain with a vertical and a horizontal clear for 90 points. Each scenario step contains a `request` and an `expect` object that maps JSON Pointers to expected response values. A mismatch exits with status 1. The [journal for the same position](../scenarios/cascade-replay.json) also serves as a compatibility fixture for ruleset version 1.
 
 `batch` takes a strategy, starting seed, game count, cap on pairs per game, and number of stone types, in that order. Strategies are `random`, `heuristic`, and `search`. The response includes per-game results in `runs` and aggregates in `summary`. Reaching the cap is not a game over.
+
+## Expedition (experimental run contract)
+
+Use `{"op":"new_run","seed":8}` to start a three-stage expedition. Omitting the seed generates one. The ordinary `new` operation still starts a classic game. Both modes work over stdio and WebSocket.
+
+Expedition observations use version `echo-expedition/1` and add a `run` object. Its `stage` is one-based. The ordinary `snapshot` describes the current well; its tick, score, placed count and piece IDs restart at each stage. `run.target` and `run.limit` are the score goal and pair budget. After resolving all waves of a lock, reaching the goal takes precedence over the pair limit or a blocked entrance. A fresh well receives its own deterministic draw stream, independent of earlier play duration or reward choices.
+
+- `playing`: send standard puzzle actions. The objective judges the settled board, not an intermediate wave.
+- `reward`: the stage is frozen. Pick one ID from `run.offers` using, for example, `{"op":"choose_reward","stage":1,"reward":"spool"}`. It is granted once. Wrong-stage, duplicate and unoffered choices fail without changing the journal. The new stage starts immediately.
+- `won` or `lost`: the run is finished. `run.summary` records a result per completed stage (score, pairs placed and outcome: target reached, entrance blocked or pair limit); `owned` records the chosen rewards in order. There are no legal puzzle actions outside `playing`. Use the run phase, not the puzzle's `over` flag, to detect a finished stage. `advance` uses stage-local time and stops at the stage boundary.
+
+The three trial rewards are `spool` (the top stone is copied to the bottom on every third generated pair, including pairs the preview shows), `seams` (an echo can also run along either diagonal) and `triads` (three identical stones in a row or column also clear). Matched cells form one union per wave. Classic scoring counts each cleared stone once. No reward or permanent upgrade leaks into a new run or a classic game.
+
+`save` returns a journal with `version:"echo-expedition/1"`, `seed`, and `inputs`: the accepted `step` and stage-qualified `choose_reward` requests in order (`advance` expands into waits). Pass it to `load` or the same `replay` CLI. Both reconstruct pending offers, acquired effects and the current board; rejected or stale input during restore leaves the original session untouched. Classic journals retain their original shape and version.
+
+## Compare builds
+
+Run `target/release/echo-well experiment` to emit a JSON report from matched development and holdout seeds. It includes reachable positions with candidate commands and their immediate gains under different rules, single-well comparisons for every combination of the three modifiers, and real expeditions with fixed or random reward priorities. The piece supply and reward draft affect different decisions. A better score under one board policy does not prove that a build is optimal or more enjoyable.

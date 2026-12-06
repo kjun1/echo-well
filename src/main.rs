@@ -18,6 +18,7 @@ const HELP: &str = "Echo Well — deterministic resonance puzzle
   echo-well serve [PORT]                      local WebSocket, default 8765; 0 = free port
   echo-well replay JOURNAL.json                print final observation
   echo-well scenario SCENARIO.json             run requests and check JSON pointers
+  echo-well experiment                         compare supply, placement rules and reward paths
   echo-well batch STRATEGY START GAMES CAP COLORS
                                                 random | heuristic | search";
 
@@ -71,6 +72,7 @@ fn run(args: &[String]) -> Result<(), String> {
             println!("{}", game.handle(r#"{"op":"snapshot"}"#));
         }
         ["scenario", path] => return scenario(path),
+        ["experiment"] => println!("{}", echo_well::experiment::evaluate()?),
         ["batch", strategy, start, count, cap, colors] => println!(
             "{}",
             bots::batch(
