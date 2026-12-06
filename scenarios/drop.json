@@ -1,0 +1,12 @@
+{
+  "name": "二組を固定して、問い合わせと失敗操作の前後で時計を確かめる",
+  "steps": [
+    {"request":{"op":"new","seed":42},"expect":{"/snapshot/tick":0,"/snapshot/over":false}},
+    {"request":{"op":"step","action":"left"},"expect":{"/snapshot/active/x":1}},
+    {"request":{"op":"step","action":"hard_drop"},"expect":{"/snapshot/placed":1}},
+    {"request":{"op":"advance","to":5},"expect":{"/snapshot/tick":5}},
+    {"request":{"op":"step","action":"hard_drop"},"expect":{"/snapshot/placed":2}},
+    {"request":{"op":"step","action":"sideways"},"expect":{"/ok":false}},
+    {"request":{"op":"snapshot"},"expect":{"/snapshot/tick":6}}
+  ]
+}

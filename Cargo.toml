@@ -1,0 +1,12 @@
+[package]
+name = "echo-well"
+version = "1.0.0"
+edition = "2024"
+description = "A deterministic falling-stone resonance puzzle"
+license = "MIT"
+
+[dependencies]
+bevy_ecs = { version = "=0.16.1", default-features = false, features = ["std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tungstenite = "0.28"

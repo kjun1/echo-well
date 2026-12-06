@@ -1,0 +1,338 @@
+//! 1ゲームが独立した Bevy World と、順序の決まった1刻みの Schedule を所有する。
+
+use bevy_ecs::{prelude::*, schedule::ExecutorKind};
+
+use crate::model::{Action, Board, Event, Piece, SPAWN_X, Snapshot, gravity_interval};
+
+#[derive(Component)]
+struct Chute(Option<Piece>);
+
+#[derive(Resource, Default)]
+struct Well(Board);
+
+#[derive(Resource)]
+struct Run {
+    tick: u64,
+    score: u64,
+    placed: u64,
+    gravity_in: u32,
+    colors: u8,
+    next: [u8; 2],
+    random: StoneGenerator,
+}
+
+impl Run {
+    fn interval(&self) -> u32 {
+        gravity_interval(self.placed)
+    }
+}
+
+/// SplitMix64。処理系の既定ハッシュや OS の乱数を使用しない。
+struct StoneGenerator(u64);
+
+impl StoneGenerator {
+    fn draw(&mut self, colors: u8) -> u8 {
+        self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+        let mut n = self.0;
+        n = (n ^ (n >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        n = (n ^ (n >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        (((n ^ (n >> 31)) % u64::from(colors)) + 1) as u8
+    }
+
+    fn pair(&mut self, colors: u8) -> [u8; 2] {
+        [self.draw(colors), self.draw(colors)]
+    }
+}
+
+#[derive(Resource)]
+struct Turn {
+    action: Action,
+    lock: bool,
+    events: Vec<Event>,
+}
+
+pub struct Game {
+    world: World,
+    chute: Entity,
+    schedule: Schedule,
+}
+
+impl Game {
+    pub fn new(seed: u64, colors: u8) -> Result<Self, String> {
+        if !(2..=4).contains(&colors) {
+            return Err("colors must be 2, 3, or 4".into());
+        }
+        let mut random = StoneGenerator(seed);
+        let piece = Piece {
+            id: 1,
+            x: SPAWN_X,
+            y: 0,
+            stones: random.pair(colors),
+        };
+        let next = random.pair(colors);
+        let mut world = World::new();
+        let chute = world.spawn(Chute(Some(piece))).id();
+        world.insert_resource(Well::default());
+        world.insert_resource(Run {
+            tick: 0,
+            score: 0,
+            placed: 0,
+            gravity_in: gravity_interval(0),
+            colors,
+            next,
+            random,
+        });
+        world.insert_resource(Turn {
+            action: Action::Wait,
+            lock: false,
+            events: Vec::new(),
+        });
+        let mut schedule = Schedule::default();
+        schedule.set_executor_kind(ExecutorKind::SingleThreaded);
+        schedule.add_systems((advance, settle).chain());
+        Ok(Self {
+            world,
+            chute,
+            schedule,
+        })
+    }
+
+    fn active(&self) -> Option<Piece> {
+        self.world
+            .get::<Chute>(self.chute)
+            .expect("chute entity exists throughout a run")
+            .0
+    }
+
+    pub fn snapshot(&self) -> Snapshot {
+        let active = self.active();
+        let board = &self.world.resource::<Well>().0;
+        let run = self.world.resource::<Run>();
+        Snapshot {
+            board: board.0.iter().map(|row| row.to_vec()).collect(),
+            active,
+            next: run.next,
+            score: run.score,
+            tick: run.tick,
+            placed: run.placed,
+            over: active.is_none(),
+            colors: run.colors,
+            landing_y: active.map(|piece| board.landing(piece)),
+            interval: run.interval(),
+            gravity_in: run.gravity_in,
+        }
+    }
+
+    pub fn legal(&self) -> Vec<Action> {
+        let Some(piece) = self.active() else {
+            return Vec::new();
+        };
+        let board = &self.world.resource::<Well>().0;
+        Action::ALL
+            .into_iter()
+            .filter(|&action| board.legal(piece, action))
+            .collect()
+    }
+
+    pub fn step(&mut self, action: Action) -> Result<Vec<Event>, String> {
+        let piece = self.active().ok_or("game is over")?;
+        if !self.world.resource::<Well>().0.legal(piece, action) {
+            return Err("action is not legal in the current position".into());
+        }
+        self.world.resource_mut::<Turn>().action = action;
+        self.schedule.run(&mut self.world);
+        Ok(std::mem::take(
+            &mut self.world.resource_mut::<Turn>().events,
+        ))
+    }
+}
+
+fn advance(
+    mut chute: Single<&mut Chute>,
+    well: Res<Well>,
+    mut run: ResMut<Run>,
+    mut turn: ResMut<Turn>,
+) {
+    let piece = chute
+        .0
+        .as_mut()
+        .expect("legal actions have a falling piece");
+    run.tick += 1;
+    run.gravity_in -= 1;
+    let due = run.gravity_in == 0;
+    if due {
+        run.gravity_in = run.interval();
+    }
+    match turn.action {
+        Action::Left => piece.x -= 1,
+        Action::Right => piece.x += 1,
+        Action::Flip => piece.stones.swap(0, 1),
+        Action::HardDrop => {
+            piece.y = well.0.landing(*piece);
+            turn.lock = true;
+            return;
+        }
+        Action::SoftDrop | Action::Wait => {}
+    }
+    // 手動落下と自然落下が重なった場合も、進むのは1マス。
+    if due || turn.action == Action::SoftDrop {
+        if well.0.fits(piece.x, piece.y + 1) {
+            piece.y += 1;
+        } else {
+            turn.lock = true;
+        }
+    }
+}
+
+fn settle(
+    mut chute: Single<&mut Chute>,
+    mut well: ResMut<Well>,
+    mut run: ResMut<Run>,
+    mut turn: ResMut<Turn>,
+) {
+    if !turn.lock {
+        return;
+    }
+    turn.lock = false;
+    let piece = chute.0.take().expect("only active pieces lock");
+    well.0.lock(piece);
+    run.placed += 1;
+    turn.events.push(Event::Locked {
+        id: piece.id,
+        x: piece.x,
+        y: piece.y,
+        stones: piece.stones,
+    });
+    run.score += well.0.resolve(&mut turn.events);
+    if well.0.fits(SPAWN_X, 0) {
+        let piece = Piece {
+            id: run.placed + 1,
+            x: SPAWN_X,
+            y: 0,
+            stones: run.next,
+        };
+        let colors = run.colors;
+        run.next = run.random.pair(colors);
+        chute.0 = Some(piece);
+        run.gravity_in = run.interval();
+        turn.events.push(Event::Spawned { id: piece.id });
+    } else {
+        run.gravity_in = 0;
+        turn.events.push(Event::GameOver);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::{HEIGHT, WIDTH};
+
+    #[test]
+    fn invalid_inputs_never_change_state_or_time() {
+        assert!(Game::new(1, 1).is_err());
+        assert!(Game::new(1, 5).is_err());
+        let mut game = Game::new(1, 3).unwrap();
+        game.step(Action::Left).unwrap();
+        game.step(Action::Left).unwrap();
+        let before = game.snapshot();
+        assert!(game.step(Action::Left).is_err());
+        assert_eq!(before, game.snapshot());
+    }
+
+    #[test]
+    fn countdown_and_soft_drop_move_one_cell_together() {
+        let mut game = Game::new(8, 3).unwrap();
+        for _ in 0..11 {
+            game.step(Action::Wait).unwrap();
+        }
+        assert_eq!(game.snapshot().active.unwrap().y, 0);
+        game.step(Action::SoftDrop).unwrap();
+        let observed = game.snapshot();
+        assert_eq!(observed.active.unwrap().y, 1);
+        assert_eq!(observed.gravity_in, 12);
+    }
+
+    #[test]
+    fn blocked_mouth_ends_game_after_final_settlement() {
+        let mut game = Game::new(99, 3).unwrap();
+        // 高さ10の同一色の塔に同色の組を固定すると、生成位置が埋まる。
+        for y in 2..HEIGHT {
+            game.world.resource_mut::<Well>().0.0[y][SPAWN_X as usize] = 1;
+        }
+        game.world
+            .get_mut::<Chute>(game.chute)
+            .unwrap()
+            .0
+            .as_mut()
+            .unwrap()
+            .stones = [1, 1];
+        let events = game.step(Action::HardDrop).unwrap();
+        assert!(matches!(
+            events.as_slice(),
+            [Event::Locked { .. }, Event::GameOver]
+        ));
+        let final_state = game.snapshot();
+        assert!(final_state.over);
+        assert_eq!(final_state.gravity_in, 0);
+        assert!(game.legal().is_empty());
+        assert!(game.step(Action::Wait).is_err());
+        assert_eq!(final_state, game.snapshot());
+    }
+
+    #[test]
+    fn random_command_traces_preserve_mass_determinism_and_geometry() {
+        for seed in 0..24 {
+            let colors = 2 + (seed % 3) as u8;
+            let mut first = Game::new(seed, colors).unwrap();
+            let mut second = Game::new(seed, colors).unwrap();
+            let mut rng = StoneGenerator(seed + 99);
+            let mut cleared = 0;
+            let mut points = 0;
+            for tick in 1..=350 {
+                let legal = first.legal();
+                if legal.is_empty() {
+                    break;
+                }
+                let index = rng.draw(legal.len() as u8) - 1;
+                let action = legal[index as usize];
+                let events = first.step(action).unwrap();
+                assert_eq!(events, second.step(action).unwrap());
+                for event in events {
+                    if let Event::Clear {
+                        wave,
+                        cells,
+                        points: increment,
+                    } = event
+                    {
+                        assert!(cells.len() >= 3);
+                        assert_eq!(increment, 10 * u64::from(wave) * cells.len() as u64);
+                        cleared += cells.len() as u64;
+                        points += increment;
+                    }
+                }
+                let seen = first.snapshot();
+                assert_eq!(seen, second.snapshot());
+                assert_eq!(seen.tick, tick);
+                assert_eq!(seen.score, points);
+                let mut count = 0;
+                for x in 0..WIDTH {
+                    let mut filled = false;
+                    for row in &seen.board {
+                        assert!(!(row[x] == 0 && filled));
+                        assert!(row[x] <= colors);
+                        if row[x] != 0 {
+                            filled = true;
+                            count += 1;
+                        }
+                    }
+                }
+                assert_eq!(seen.placed * 2, count + cleared);
+                if let Some(piece) = seen.active {
+                    assert!(first.world.resource::<Well>().0.fits(piece.x, piece.y));
+                    assert!(seen.landing_y.unwrap() >= piece.y);
+                    assert_eq!(piece.id, seen.placed + 1);
+                }
+            }
+        }
+    }
+}
