@@ -26,7 +26,7 @@ jobs:
       contents: write
     steps:
       - name: Download already verified package
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: verified-linux-package
       - name: Publish a new GitHub Release
@@ -35,7 +35,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          archive="echo-well-${RELEASE_TAG#v}-linux-x86_64.tar.gz"
+          archive="pleatwake-${RELEASE_TAG#v}-linux-x86_64.tar.gz"
           sha256sum --check "$archive.sha256"
           if gh release view "$RELEASE_TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
             echo "Release $RELEASE_TAG already exists. Existing assets were not changed." >&2
@@ -47,20 +47,10 @@ jobs:
             flags+=(--prerelease --latest=false)
           fi
           cat > "$RUNNER_TEMP/notes.md" <<EOF_NOTES
-          Echo Well is a single-player falling-stone puzzle. Line up three stones horizontally or vertically with matching ends and a different center to trigger an echo.
+          Guide Neri and the migrating cloth flock through three fronts. Build connected groups of Cut, Fold and Bloom tiles to strike, guard and heal, then tailor the pattern deck between fights.
 
-          **Linux x86_64:** Download both assets, verify the checksum with \`sha256sum -c $archive.sha256\`, extract \`$archive\`, and run \`./play.sh\` inside the extracted folder. Godot and the game CLI are included. The [player guide](https://github.com/$GH_REPO/blob/$RELEASE_TAG/docs/PLAY.md) lists controls and system requirements and is included as README.md.
-
-          Report bugs in [Issues](https://github.com/$GH_REPO/issues) and share feedback or rule ideas in [Discussions](https://github.com/$GH_REPO/discussions).
+          **Linux x86_64:** Download the archive and its checksum. Run \`sha256sum -c $archive.sha256\`, extract the archive and run \`./play.sh\`. Godot and the headless battle runtime are included. See the [player guide](https://github.com/$GH_REPO/blob/$RELEASE_TAG/docs/PLAY.md) for controls and system requirements.
           EOF_NOTES
-          if [[ "$RELEASE_TAG" == "v1.0.0-alpha.3" ]]; then
-            cat >> "$RUNNER_TEMP/notes.md" <<'EOF_ALPHA'
-
-          **Expedition playtest:** Press E at the start screen to play three wells. Clear a target, pick a supply or rule reward and take it into the next well. Enter still starts Classic. The CLI can play, save and replay both modes; old classic journals keep their original results. Run `bin/echo-well experiment` to reproduce the attached matched-seed experiment report.
-
-          This is a design trial: the score goals and three rewards are not a final economy, and there are no character classes or permanent unlocks yet. Bot comparisons and automated input tests do not measure human enjoyment. See the [design and evidence](https://github.com/kjun1/echo-well/discussions/24).
-          EOF_ALPHA
-          fi
-          gh release create "$RELEASE_TAG" "$archive" "$archive.sha256" expedition-experiment.json \
-            --repo "$GH_REPO" --verify-tag --title "Echo Well $RELEASE_TAG" \
+          gh release create "$RELEASE_TAG" "$archive" "$archive.sha256" \
+            --repo "$GH_REPO" --verify-tag --title "Pleatwake $RELEASE_TAG" \
             --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"

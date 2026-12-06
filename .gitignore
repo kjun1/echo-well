@@ -1,3 +1,4 @@
 /target/
 /dist/
 .godot/
+__pycache__/

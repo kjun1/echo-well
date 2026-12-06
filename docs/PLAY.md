@@ -1,47 +1,40 @@
-# How to play Echo Well
+# Pleatwake · Player guide
 
-Guide a falling pair so that two matching shapes **sandwich one different shape**, in a row or a column. **○ △ ○ clears all three stones; ○ ○ ○ stays.** If the floor already has ○ △ side by side, flip the falling pair so a circle is on the bottom, then drop it just to their right.
+Guide the cloth flock across three wind fronts. You play **Neri**, the seam-runner who cuts a path when the flock's sails catch on a folded creature. Bring down each opponent before Neri runs out of health or the loom's entrance fills.
 
-## Start a game
+## Start
 
-Extract the Linux x86_64 archive and run this command from the extracted directory:
+Unpack the Linux x86_64 archive and run `./play.sh` inside it. The package includes the battle runtime and Godot. Use a Linux desktop with glibc 2.34 or later, libgcc_s.so.1, and graphics support for Godot's Compatibility renderer. Press **Enter** to begin.
 
-```sh
-./play.sh
-```
+| Input | Action |
+|---|---|
+| Left / Right or A / D | Move the falling pair one column |
+| Up, W or X | Swap the pair's two tiles |
+| Down or S | Lower the pair by one row |
+| Space | Lock the pair at the landing outline |
+| P or Esc | Pause / resume |
+| M | Toggle music and effects |
+| R | Start a fresh crossing |
+| Number key or click | Take an offered deck edit between fights |
 
-The game and Godot are included; no development tools are needed. You need a Linux desktop with glibc 2.34 or newer, `libgcc_s.so.1`, and support for Godot's Compatibility renderer.
+## Read the loom and the opponent
 
-The board starts paused. Press **Enter** for **Classic**, an open-ended game for a high score, or **E** for **Expedition**, a three-stage challenge where rewards change your supply or how stones clear. Both choices are also clickable. The outline shows where the falling pair would land; the preview shows the pair that comes next. You can also click the controls below the board.
+Link **three or more tiles of the same kind** by their sides. An L shape counts; a diagonal alone does not. All groups in a wave clear together. Tiles fall into the gaps and may clear again. The next wave multiplies the effect of each tile by its wave number.
 
-| Key | Action |
-| --- | --- |
-| ← / → or A / D | Move one column left or right |
-| ↑, W, or X | Flip the pair: swap its top and bottom stones |
-| ↓ or S | Drop one row, or lock if the pair cannot move down |
-| Space | Drop straight to the landing outline and lock |
-| P or Esc | Pause or resume |
-| R | Restart the current mode with a fresh sequence of pairs |
-| M | Mute or unmute |
+- **Cut** strikes the enemy. Against the Hem Heron, a Cut clear on the lock when **Long Lunge** is due interrupts it.
+- **Fold** adds guard, up to 8. Neri's **Bias Cut** also strikes for twice the wave number if Fold clears on the pair when the enemy is about to attack.
+- **Bloom** mends Neri, up to 24 HP. Health carries forward, so a heal before a finishing blow can help in the next fight.
 
-## Expedition
+The enemy forecast counts **pairs locked**, not seconds or music beats. Move and flip while looking for a guard or an interrupt. After all waves, each lock also deals one point of contact damage. A defeated enemy cannot counterattack. Unspent guard absorbs incoming damage and resets when a new fight begins.
 
-Hit each stage's score target within its pair limit. The right panel shows your progress against both numbers. If the entrance fills up or you run out of pairs before hitting the target, the expedition ends. A clear on the last pair still counts.
+## Tailor your pattern deck
 
-After the first and second stages, the clock stops. Pick a reward with its number key, or click it. The next stage starts with an empty well, zero stage points and **all the rewards you have picked so far**.
+The starting deck contains **six pairs**. Each entry is drawn once per shuffled bag, including entries with identical tile patterns; when a bag runs out it is refilled from the deck. The preview is a real draw, not a promise of a particular random color.
 
-| Reward | How it changes play |
-| --- | --- |
-| Twin Spool | Every third pair has two matching stones. Plan for the pair as a unit rather than relying on a flip. |
-| Seams | Matching ends can also echo along a diagonal. Look across neighboring columns at different heights. |
-| Triads | Three identical stones in a row or column clear as well. A stack that would stay put in Classic can now start a chain. |
+After the Kite Mite and Hem Heron, pick a change for the next front:
 
-Clear all three stages to win. The result screen shows each stage's score and pairs used. **Enter** starts another expedition. To switch modes, pause and click the other mode, or press **C** for a new Classic game or **E** for a new Expedition. You can also switch at a reward or result screen. Starting another game discards the current one.
+- **Razor Pleat** adds a Cut/Cut pair. More attack, but another entry before the bag cycles.
+- **Travel Light** removes the indicated entry. The remaining pairs recur more often; check what healing you are giving up.
+- **Cross Stitch** changes the indicated entry into Fold/Fold. Look for chances to block and counter with Bias Cut.
 
-## Chains and scoring
-
-All echoes formed at the same time clear in one wave. If two echoes cross, their shared stone counts once. The stones above a clear fall into the gaps. If that makes another echo, the chain continues: each stone is worth **10 points in the first wave, 20 in the second, 30 in the third**, and so on.
-
-The fall speed increases every 10 pairs you place until it reaches its maximum after 80. Keep the top two cells of the **third column from the left** open: if the next pair cannot enter after all clears finish, the game ends. Dropping quickly earns no points by itself. Look for the pattern the stones will make *after* they fall.
-
-Closing the window also stops the local server. Your Classic high score and sound preference are saved in Godot's user data. To record or replay a game, use the bundled CLI: `bin/echo-well --help` lists its commands, and `bin/echo-well replay scenarios/cascade-replay.json` replays the included Classic chain.
+The next fight starts with an empty loom and a freshly shuffled copy of the edited deck. Bring down **The Long Mantle** to complete the crossing. A new run starts with the original deck.

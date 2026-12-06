@@ -1,68 +1,67 @@
 extends Node
+## A single outstanding JSON request keeps input, rewards and responses in order.
 
-signal reply(message: Dictionary)
-signal failed(reason: String)
+signal observed(response: Dictionary)
+signal disconnected(reason: String)
 
-var peer := WebSocketPeer.new()
+var socket := WebSocketPeer.new()
 var pending := false
-var connected_once := false
-var stopped := true
-var remaining := 0.0
+var active := false
+var opened := false
+var timeout := 0.0
 
-func start() -> void:
-	var address := OS.get_environment("ECHO_URL")
-	if address.is_empty():
-		address = "ws://127.0.0.1:8765"
-	if peer.get_ready_state() == WebSocketPeer.STATE_OPEN:
-		peer.close()
-	peer = WebSocketPeer.new()
-	connected_once = false
+func connect_local() -> void:
+	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		socket.close()
+	socket = WebSocketPeer.new()
+	opened = false
 	pending = false
-	stopped = false
-	remaining = 5.0
-	if peer.connect_to_url(address) != OK:
-		_fail("Invalid server address.")
+	active = true
+	timeout = 5.0
+	var url := OS.get_environment("PLEATWAKE_URL")
+	if socket.connect_to_url(url if not url.is_empty() else "ws://127.0.0.1:8765") != OK:
+		_fail("Invalid local server address.")
 
-func request(data: Dictionary) -> bool:
-	if stopped or pending or peer.get_ready_state() != WebSocketPeer.STATE_OPEN:
+func request(command: Dictionary) -> bool:
+	if not active or pending or socket.get_ready_state() != WebSocketPeer.STATE_OPEN:
 		return false
-	if peer.send_text(JSON.stringify(data)) != OK:
-		_fail("Could not send the request.")
+	if socket.send_text(JSON.stringify(command)) != OK:
+		_fail("Could not send the command.")
 		return false
 	pending = true
-	remaining = 5.0
+	timeout = 5.0
 	return true
 
 func _process(delta: float) -> void:
-	if stopped:
+	if not active:
 		return
-	peer.poll()
-	match peer.get_ready_state():
+	socket.poll()
+	match socket.get_ready_state():
 		WebSocketPeer.STATE_OPEN:
-			if not connected_once:
-				connected_once = true
-				request({"op": "new"})
-			while not stopped and peer.get_available_packet_count() > 0:
-				var value: Variant = JSON.parse_string(peer.get_packet().get_string_from_utf8())
-				if not value is Dictionary or not value.has("ok"):
-					_fail("Unexpected response from the server.")
+			if not opened:
+				opened = true
+				request({"op":"new"})
+			while active and socket.get_available_packet_count() > 0:
+				var message: Variant = JSON.parse_string(socket.get_packet().get_string_from_utf8())
+				if not message is Dictionary or not message.has("ok"):
+					_fail("Unexpected reply from the local server.")
 					return
 				pending = false
-				reply.emit(value)
+				observed.emit(message)
 		WebSocketPeer.STATE_CLOSED:
-			_fail("The local server is unavailable.")
-	if not connected_once or pending:
-		remaining -= delta
-		if remaining <= 0.0:
-			_fail("The server did not respond.")
+			_fail("The local server is offline.")
+	if pending or not opened:
+		timeout -= delta
+		if timeout <= 0:
+			_fail("The local server stopped responding.")
 
 func _fail(reason: String) -> void:
-	stopped = true
+	active = false
 	pending = false
-	if peer.get_ready_state() == WebSocketPeer.STATE_OPEN:
-		peer.close()
-	failed.emit(reason)
+	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		socket.close()
+	disconnected.emit(reason)
 
 func _exit_tree() -> void:
-	if peer.get_ready_state() == WebSocketPeer.STATE_OPEN:
-		peer.close()
+	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		socket.close()
