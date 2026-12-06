@@ -1,6 +1,6 @@
 # Character animation in LibreSprite
 
-The four `.ase` documents are the editable artwork for Pleatwake. Open one in [LibreSprite 1.3](https://github.com/LibreSprite/LibreSprite/releases/tag/v1.3). In the timeline, select a named tag, move between its cels, and play it to check its timing. Use the layer visibility controls to isolate the garment panels, head, or action accents. The artwork was created for Pleatwake and is covered by the repository's [MIT license](../../LICENSE). LibreSprite is an authoring tool with its [own license](https://github.com/LibreSprite/LibreSprite/blob/v1.3/LICENSE.txt); it is not needed to run the game.
+The four `.ase` documents are the editable artwork for Pleatwake. Open one in [LibreSprite 1.3](https://github.com/LibreSprite/LibreSprite/releases/tag/v1.3). In the timeline, select a named tag, move between its cels, and play it to check its timing. Use the layer visibility controls to isolate the garment panels, head, or action accents. For rights to the original artwork and later additions, see the [project copyright notice](../../LICENSE). LibreSprite is an authoring tool with its [own license](https://github.com/LibreSprite/LibreSprite/blob/v1.3/LICENSE.txt); it is not needed to run the game.
 
 | Source | Acting and editable details |
 | --- | --- |
