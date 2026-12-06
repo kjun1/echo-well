@@ -47,18 +47,16 @@ jobs:
             flags+=(--prerelease --latest=false)
           fi
           cat > "$RUNNER_TEMP/notes.md" <<EOF_NOTES
-          縦か横に「○ △ ○」をそろえる、1人用の落ちものパズルです。
+          Echo Well is a single-player falling-stone puzzle. Line up three stones horizontally or vertically with matching ends and a different center to trigger an echo.
 
-          **Linux x86_64**: \`$archive\` を展開し、中の \`./play.sh\` を実行してください。Godot とゲーム本体は同梱しています。Windows・macOS 用のバイナリはこの配布物に含まれません。[遊び方・操作と動作環境](https://github.com/$GH_REPO/blob/$RELEASE_TAG/docs/PLAY.md) は同梱の README.md でも読めます。
+          **Linux x86_64:** Download both assets, verify the checksum with \`sha256sum -c $archive.sha256\`, extract \`$archive\`, and run \`./play.sh\` inside the extracted folder. Godot and the game CLI are included. The [player guide](https://github.com/$GH_REPO/blob/$RELEASE_TAG/docs/PLAY.md) lists controls and system requirements and is included as README.md.
 
-          チェックサムの確認: \`sha256sum -c $archive.sha256\`
-
-          不具合の報告は [Issues](https://github.com/$GH_REPO/issues)、遊んだ感想やルールの提案は [Discussions](https://github.com/$GH_REPO/discussions) へお願いします。
+          Report bugs in [Issues](https://github.com/$GH_REPO/issues) and share feedback or rule ideas in [Discussions](https://github.com/$GH_REPO/discussions).
           EOF_NOTES
-          if [[ "$RELEASE_TAG" == "v1.0.0-alpha.1" ]]; then
+          if [[ "$RELEASE_TAG" == "v1.0.0-alpha.2" ]]; then
             cat >> "$RUNNER_TEMP/notes.md" <<'EOF_ALPHA'
 
-          **初回アルファ版の範囲:** ローカル1人プレイと CLI でのリプレイ・自動プレイに対応しています。対戦、ゲーム画面からのセーブ・ロードは未搭載です。人間による長時間の難易度評価と、複数の実機での音・描画の確認は今後の課題です。
+          **English edition:** The game interface, player guide, developer documentation, scenarios, and command-line messages are in English. The single-game rules and the `echo-well/1` replay format are unchanged; first-alpha journals work in this release. Choose a column, flip the pair, and play for a high score. Run progression and build rewards are planned, not playable features in this alpha.
           EOF_ALPHA
           fi
           gh release create "$RELEASE_TAG" "$archive" "$archive.sha256" \

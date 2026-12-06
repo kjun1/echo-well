@@ -1,5 +1,5 @@
 {
-  "name": "4組で縦の反響を起こし、落ちてきた石で横に連鎖する",
+  "name": "Four pairs trigger a vertical echo followed by a horizontal echo",
   "steps": [
     {"request":{"op":"new","seed":8,"colors":3},"expect":{"/snapshot/tick":0}},
     {"request":{"op":"step","action":"left"}},

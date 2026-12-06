@@ -1,5 +1,5 @@
 extends SceneTree
-## 本番シーンへキー入力を送り、画面が表示する観測値で固定・休止・再開・新規対局を検証する。
+## Verify locking, pause, resume and restart by sending key events to the playable scene.
 
 var console = preload("res://main.tscn").instantiate()
 var deadline := 0

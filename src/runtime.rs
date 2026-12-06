@@ -1,4 +1,4 @@
-//! 1ゲームが独立した Bevy World と、順序の決まった1刻みの Schedule を所有する。
+//! Each game owns a Bevy World and a fixed-order Schedule that advances one tick.
 
 use bevy_ecs::{prelude::*, schedule::ExecutorKind};
 
@@ -27,7 +27,7 @@ impl Run {
     }
 }
 
-/// SplitMix64。処理系の既定ハッシュや OS の乱数を使用しない。
+/// SplitMix64 keeps the stone sequence independent of OS randomness and default hashers.
 struct StoneGenerator(u64);
 
 impl StoneGenerator {
@@ -174,7 +174,7 @@ fn advance(
         }
         Action::SoftDrop | Action::Wait => {}
     }
-    // 手動落下と自然落下が重なった場合も、進むのは1マス。
+    // A soft drop on a gravity tick still moves the pair only one row.
     if due || turn.action == Action::SoftDrop {
         if well.0.fits(piece.x, piece.y + 1) {
             piece.y += 1;
@@ -255,7 +255,7 @@ mod tests {
     #[test]
     fn blocked_mouth_ends_game_after_final_settlement() {
         let mut game = Game::new(99, 3).unwrap();
-        // 高さ10の同一色の塔に同色の組を固定すると、生成位置が埋まる。
+        // Locking a matching pair onto a ten-stone tower fills the spawn cells.
         for y in 2..HEIGHT {
             game.world.resource_mut::<Well>().0.0[y][SPAWN_X as usize] = 1;
         }

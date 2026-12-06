@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""共通シードで難易度と方策を比較し、比較表の元データをJSONで出力する。"""
+"""Compare difficulty and policies on shared seeds and report results as JSON."""
 
 import argparse
 import json
@@ -8,15 +8,18 @@ from pathlib import Path
 
 
 def evaluate(binary: Path, start: int, colors: int) -> dict:
-    """同じ96シードで全方策を走らせ、方策間の勝敗をシードごとに数える。
+    """Evaluate every policy on the same 96 seeds and tally paired outcomes.
 
     Args:
-        binary: ビルド済みCLIのパス。
-        start: 連続96シードの先頭。
-        colors: 出現する記号の種類数。
+        binary: Path to the compiled game CLI.
+        start: First of 96 consecutive seeds.
+        colors: Number of distinct stone symbols in the generator.
 
     Returns:
-        方策別の分布、着地と連鎖の集計、同一シードの勝敗。
+        Policy distributions, placement and chain totals, and paired score outcomes.
+
+    Raises:
+        subprocess.CalledProcessError: The CLI could not complete a simulation.
     """
     policies = {}
     for policy in ("random", "heuristic", "search"):
@@ -38,7 +41,7 @@ def evaluate(binary: Path, start: int, colors: int) -> dict:
 
 
 def main() -> None:
-    """開発用・留保用のシード群を別々に集計して標準出力に書く。"""
+    """Summarize the development and holdout groups separately and print JSON."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, default=Path("target/release/echo-well"))
     parser.add_argument("--split", choices=["development", "holdout", "all"], default="all")

@@ -5,6 +5,7 @@ const Link = preload("res://link.gd")
 const Sonics = preload("res://sonics.gd")
 const PERIOD := 0.1
 const MAX_QUEUE := 3
+const PREFS_PATH := "user://console.cfg"
 
 var panel := ConsoleView.new()
 var link := Link.new()
@@ -21,7 +22,14 @@ var prefs := ConfigFile.new()
 var restart_requested := false
 
 func _ready() -> void:
-	prefs.load("user://console.cfg")
+	if FileAccess.file_exists(PREFS_PATH):
+		prefs.load(PREFS_PATH)
+	else:
+		# Godot named the alpha's user data directory after its original window title.
+		var parent_dir := OS.get_user_data_dir().get_base_dir()
+		var legacy_path := parent_dir.path_join("Echo Well — 反響井戸/console.cfg")
+		if FileAccess.file_exists(legacy_path) and prefs.load(legacy_path) == OK:
+			prefs.save(PREFS_PATH)
 	best = int(prefs.get_value("play", "best", 0))
 	muted = bool(prefs.get_value("audio", "muted", false))
 	add_child(panel)
@@ -51,11 +59,11 @@ func _on_reply(data: Dictionary) -> void:
 	if not data.ok:
 		queue.clear()
 		if ticket != "step":
-			_on_fail(str(data.get("error", "サーバーからのエラー")))
+			_on_fail(str(data.get("error", "The server rejected the request.")))
 		ticket = ""
 		return
 	if not data.get("snapshot") is Dictionary or not data.get("events") is Array or not data.get("legal") is Array:
-		_on_fail("サーバーの応答形式を確認してください")
+		_on_fail("Unexpected response from the server.")
 		return
 	panel.observe(data.snapshot)
 	panel.legal = data.legal
@@ -64,7 +72,7 @@ func _on_reply(data: Dictionary) -> void:
 	if panel.snapshot.score > best:
 		best = int(panel.snapshot.score)
 		prefs.set_value("play", "best", best)
-		prefs.save("user://console.cfg")
+		prefs.save(PREFS_PATH)
 	for event in data.events:
 		if event.type == "locked":
 			panel.impact(event)
@@ -134,7 +142,7 @@ func _choose(action: String) -> void:
 		if muted:
 			sound.stop()
 		prefs.set_value("audio", "muted", muted)
-		prefs.save("user://console.cfg")
+		prefs.save(PREFS_PATH)
 		_refresh()
 		return
 	if not failure.is_empty():

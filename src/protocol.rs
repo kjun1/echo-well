@@ -148,7 +148,7 @@ impl Session {
 }
 
 fn fresh_seed() -> u64 {
-    // JSON を倍精度で読むクライアントにも正確に表示できる範囲に収める。
+    // Keep generated seeds exactly representable in clients that parse JSON numbers as doubles.
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()

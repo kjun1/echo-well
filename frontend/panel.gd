@@ -1,5 +1,5 @@
 extends Node2D
-## 描画するのはサーバーの観測値と、短時間だけ残す消去の残響。
+## Draw server observations and short-lived echoes from clear events.
 
 const BG := Color("#111c20")
 const FACE := Color("#19282d")
@@ -15,9 +15,9 @@ const WIDTH := 6
 const HEIGHT := 12
 const WAVE_TIME := 0.32
 const KEYS := [
-	["left","←","左",54.0], ["right","→","右",54.0], ["flip","↑","入替",78.0],
-	["soft_drop","↓","下降",78.0], ["hard_drop","SPACE","落下",112.0],
-	["pause","P","休止",78.0], ["new","R","新規",78.0], ["mute","M","音",79.0]
+	["left","←","Left",82.0], ["right","→","Right",86.0], ["flip","↑","Flip",82.0],
+	["soft_drop","↓","Soft drop",129.0], ["hard_drop","SPACE","Hard drop",145.0],
+	["pause","P","Pause",104.0], ["new","R","Restart",132.0], ["mute","M","Sound",129.0]
 ]
 
 var snapshot := {}
@@ -27,7 +27,7 @@ var muted := false
 var fresh := true
 var paused := true
 var failure := ""
-var sans := FontFile.new()
+var sans: Font = ThemeDB.fallback_font
 var mono := SystemFont.new()
 var serif := SystemFont.new()
 var pulses: Array[Dictionary] = []
@@ -42,8 +42,6 @@ var lock_cells: Array = []
 var lock_left := 0.0
 
 func _ready() -> void:
-	# 配布版はエディターのインポートキャッシュがない状態でも直接開ける。
-	sans.load_dynamic_font("res://type/japanese.otf")
 	mono.font_names = PackedStringArray(["IBM Plex Mono", "DejaVu Sans Mono", "Menlo", "Consolas"])
 	serif.font_names = PackedStringArray(["Baskervville", "Liberation Serif", "DejaVu Serif", "Georgia"])
 	var rng := RandomNumberGenerator.new()
@@ -127,8 +125,6 @@ func _header() -> void:
 		draw_arc(Vector2(57,43), 5.0 + i * 4, PI * 0.10, PI * 1.90, 40, COPPER, 1.8, true)
 	draw_circle(Vector2(57,43), 2.3, COPPER)
 	_txt(Vector2(83,48), "ECHO WELL", mono, 20, INK)
-	_rule(Vector2(225,31),Vector2(225,52))
-	_txt(Vector2(244,47), "反響井戸", sans, 16, MUTED)
 	var online := not snapshot.is_empty() and failure.is_empty()
 	draw_circle(Vector2(840,41), 3.7, MINT if online else COPPER)
 	_txt(Vector2(854,46), "LOCAL SIGNAL" if online else "NO SIGNAL", mono, 13, MUTED)
@@ -136,12 +132,12 @@ func _header() -> void:
 	_rule(Vector2(42,68), Vector2(94,68), COPPER)
 
 func _left_panel() -> void:
-	_txt(Vector2(46,115), "共鳴パズル", sans, 15, COPPER)
+	_txt(Vector2(46,115), "FALLING-STONE PUZZLE", sans, 15, COPPER)
 	_txt(Vector2(40,196), "Echo", serif, 98, INK)
 	_txt(Vector2(41,267), "Well.", serif, 98, INK)
 	_contours()
 	_rule(Vector2(45,390),Vector2(321,390))
-	_txt(Vector2(46,424), "共鳴のつくりかた", sans, 20, INK)
+	_txt(Vector2(46,424), "How to make an echo", sans, 20, INK)
 	var demo_y := 467.0
 	for i in 3:
 		var p := Vector2(71 + i * 49, demo_y)
@@ -150,13 +146,13 @@ func _left_panel() -> void:
 	draw_line(Vector2(47,494),Vector2(193,494), MINT, 1)
 	draw_line(Vector2(47,489),Vector2(47,494), MINT, 1)
 	draw_line(Vector2(193,489),Vector2(193,494), MINT, 1)
-	_txt(Vector2(207,474), "共鳴", sans, 16, MINT)
-	_txt(Vector2(46,536), "同じ石で、違う石をはさむ。", sans, 18, INK)
-	_txt(Vector2(46,564), "縦か横に並ぶと、3つとも消えます。", sans, 15, MUTED)
-	_txt(Vector2(46,588), "続けて消すと連鎖ボーナス。", sans, 15, MUTED)
+	_txt(Vector2(207,474), "+30 points", sans, 16, MINT)
+	_txt(Vector2(46,536), "Same ends, different middle.", sans, 18, INK)
+	_txt(Vector2(46,564), "Clear three across or down.", sans, 15, MUTED)
+	_txt(Vector2(46,588), "Each extra wave scores more.", sans, 15, MUTED)
 
 func _contours() -> void:
-	# 断層の等高線。点線が井戸の深さを示す。
+	# The dotted depth marker cuts across the rock strata.
 	for j in 12:
 		var pts := PackedVector2Array()
 		for i in 93:
@@ -263,11 +259,11 @@ func _outline(p: Vector2, color_id: int) -> void:
 	draw_circle(p,2,color)
 
 func _overlay_title() -> String:
-	if not failure.is_empty(): return "接続が切れました"
-	if snapshot.is_empty(): return "接続中…"
-	if snapshot.over: return "次の組が入りません"
-	if fresh: return "井戸に石を落とす"
-	if paused: return "ひと休み"
+	if not failure.is_empty(): return "No connection"
+	if snapshot.is_empty(): return "Connecting…"
+	if snapshot.over: return "Entrance blocked"
+	if fresh: return "Ready to drop?"
+	if paused: return "Paused"
 	return ""
 
 func _overlay() -> void:
@@ -280,21 +276,21 @@ func _overlay() -> void:
 	draw_string(sans,Vector2(plate.position.x,337),_overlay_title(),HORIZONTAL_ALIGNMENT_CENTER,plate.size.x,22,INK)
 	if snapshot.is_empty() and failure.is_empty():
 		return
-	var label := "ENTER   開始"
-	if not failure.is_empty(): label = "ENTER   再接続"
-	elif snapshot.over: label = "ENTER   再挑戦"
-	elif not fresh: label = "ENTER   再開"
+	var label := "Enter   ·   Play"
+	if not failure.is_empty(): label = "Enter · Reconnect"
+	elif snapshot.over: label = "Enter   ·   Try again"
+	elif not fresh: label = "Enter   ·   Resume"
 	var button := Rect2(cx-83,354,166,43)
 	draw_rect(button, INK if hover == "primary" else COPPER)
 	draw_string(sans,Vector2(button.position.x,382),label,HORIZONTAL_ALIGNMENT_CENTER,button.size.x,17,BG)
 
 func _right_panel() -> void:
 	var x := 732
-	_txt(Vector2(x,116),"スコア",sans,17,MUTED)
+	_txt(Vector2(x,116),"Score",sans,17,MUTED)
 	_txt(Vector2(x,177),"%06d" % int(snapshot.get("score",0)),mono,54,INK)
 	_txt(Vector2(x,206),"BEST   %06d" % best,mono,16,COPPER)
 	_rule(Vector2(x,227),Vector2(996,227))
-	_txt(Vector2(x,263),"次の石",sans,18,INK)
+	_txt(Vector2(x,263),"Next pair",sans,18,INK)
 	var area := Rect2(x,277,264,106)
 	draw_rect(area,FACE)
 	for i in 2:
@@ -306,7 +302,7 @@ func _right_panel() -> void:
 		var off := 7*i
 		_rule(Vector2(x+8,area.position.y+9+off),Vector2(x+14,area.position.y+9+off), LINE)
 		_rule(Vector2(x+250,area.end.y-9-off),Vector2(x+256,area.end.y-9-off),LINE)
-	_txt(Vector2(x,428),"直近の共鳴",sans,17,MUTED)
+	_txt(Vector2(x,428),"Last echo",sans,17,MUTED)
 	var signal_y := 469.0
 	var trace := PackedVector2Array()
 	for i in 133:
@@ -319,12 +315,12 @@ func _right_panel() -> void:
 		_rule(Vector2(xp,444),Vector2(xp,495), Color("#27393a"))
 	_rule(Vector2(x,signal_y),Vector2(996,signal_y),LINE)
 	draw_polyline(trace,MINT,1.7,true)
-	_txt(Vector2(x,519),"待機中" if last_wave == 0 else "%d 連鎖   +%d 点" % [last_wave,last_points],sans,17,MINT)
+	_txt(Vector2(x,519),"No echo yet" if last_wave == 0 else "Wave %d   ·   +%d points" % [last_wave,last_points],sans,17,MINT)
 	_rule(Vector2(x,542),Vector2(996,542))
-	_txt(Vector2(x,571),"固定した組",sans,16,MUTED)
+	_txt(Vector2(x,571),"Pairs placed",sans,16,MUTED)
 	_txt(Vector2(930,571),"%04d" % int(snapshot.get("placed",0)),mono,20,INK)
-	_txt(Vector2(x,601),"落下間隔",sans,16,MUTED)
-	_txt(Vector2(906,601),"%3.1f 秒" % (float(snapshot.get("interval",12)) * 0.1),sans,19,INK)
+	_txt(Vector2(x,601),"Fall interval",sans,16,MUTED)
+	_txt(Vector2(906,601),"%.1f s" % (float(snapshot.get("interval",12)) * 0.1),sans,19,INK)
 
 func _key_areas() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
@@ -340,6 +336,8 @@ func _footer() -> void:
 	var rects := _key_areas()
 	for i in KEYS.size():
 		var item: Array = KEYS[i]
+		if not failure.is_empty() and item[0] != "mute":
+			continue
 		var rect: Rect2 = rects[i]
 		var interactive: bool = _enabled(str(item[0]))
 		draw_rect(rect, BG.lightened(0.12) if hover == item[0] and interactive else FACE)
@@ -348,10 +346,10 @@ func _footer() -> void:
 		draw_rect(Rect2(rect.position+Vector2(5,7),Vector2(key_w,22)),cap)
 		draw_string(mono,rect.position + Vector2(5,23),item[1],HORIZONTAL_ALIGNMENT_CENTER,key_w,12,INK if interactive else MUTED)
 		var label: String = item[2]
-		if item[0] == "mute": label = "消音" if muted else "音有"
+		if item[0] == "mute": label = "Muted" if muted else "Sound on"
 		_txt(rect.position+Vector2(key_w+11,24),label,sans,14,INK if interactive else MUTED)
 	if not failure.is_empty():
-		_txt(Vector2(742,653),"サーバーの起動を確認してください",sans,13,COPPER)
+		_txt(Vector2(45,654),failure + "  Check the local server and reconnect.",sans,15,COPPER)
 
 func _enabled(action: String) -> bool:
 	if action == "mute": return true

@@ -1,4 +1,4 @@
-//! 反響井戸の観測形式と、時間や入出力に依存しない盤面規則。
+//! Echo Well observations and board rules, independent of time and I/O.
 
 use serde::{Deserialize, Serialize};
 
@@ -6,7 +6,7 @@ pub const WIDTH: usize = 6;
 pub const HEIGHT: usize = 12;
 pub const SPAWN_X: i32 = 2;
 
-/// 固定数が10組増えるたびに1刻み短縮し、4刻みで下げ止まる。
+/// Gravity speeds up by one tick every ten placements, down to four ticks.
 pub fn gravity_interval(placed: u64) -> u32 {
     12 - (placed / 10).min(8) as u32
 }
@@ -33,7 +33,7 @@ impl Action {
     ];
 }
 
-/// y は上の石の行。座標の原点は井戸の左上。
+/// The top stone is at (x, y), measured from the upper-left corner of the well.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Piece {
     pub id: u64,
@@ -112,7 +112,7 @@ impl Board {
         }
     }
 
-    /// 消える座標を先にすべて集める。交差する模様の中央は一度だけ数える。
+    /// Collect all cells before clearing; intersecting patterns share a single cell.
     fn resonances(&self) -> Vec<[usize; 2]> {
         let mut marked = [[false; WIDTH]; HEIGHT];
         for y in 0..HEIGHT {
@@ -162,7 +162,7 @@ impl Board {
         }
     }
 
-    /// 消去一波につき石が最低3個減るため、追加生成なしで必ず停止する。
+    /// Each wave removes at least three stones and adds none, so resolution terminates.
     pub fn resolve(&mut self, events: &mut Vec<Event>) -> u64 {
         let mut total = 0;
         for wave in 1.. {
@@ -196,9 +196,9 @@ mod tests {
         board.0[9][0] = 1;
         board.0[10][1] = 2;
         board.0[11][2] = 1;
-        board.0[11][0] = 1; // 空の中央も共鳴させない。
+        board.0[11][0] = 1; // An empty center does not resonate.
         assert!(board.resonances().is_empty());
-        board.0[11][1] = 1; // 3石とも同じ場合も残る。
+        board.0[11][1] = 1; // Three identical stones also stay put.
         assert!(board.resonances().is_empty());
     }
 
@@ -223,7 +223,7 @@ mod tests {
 
     #[test]
     fn gravity_creates_a_second_wave() {
-        // 最下段の左3石を消すと、上の緑(3)が落ちて右側の3・1・3がつながる。
+        // Clearing the bottom-left triple drops stone 3 into a new 3-1-3 pattern.
         let mut board = Board::default();
         board.0[10][2] = 3;
         board.0[11][..5].copy_from_slice(&[1, 2, 1, 1, 3]);
