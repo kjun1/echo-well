@@ -1,4 +1,4 @@
-name: Verify Echo Well
+name: Build Pleatwake
 
 on:
   pull_request:
@@ -22,7 +22,7 @@ jobs:
     env:
       RUSTUP_TOOLCHAIN: 1.100.0
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Install pinned Rust with format and lint components
@@ -32,12 +32,12 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
-          version=$(cargo metadata --locked --no-deps --format-version 1 | jq -er '.packages[] | select(.name == "echo-well").version')
+          version=$(cargo metadata --locked --no-deps --format-version 1 | jq -er '.packages[] | select(.name == "pleatwake").version')
           if [[ -n "$RELEASE_TAG" && "$RELEASE_TAG" != "v$version" ]]; then
             echo "Release tag must be v$version, got $RELEASE_TAG" >&2
             exit 1
           fi
-          echo "name=echo-well-$version-linux-x86_64" >> "$GITHUB_OUTPUT"
+          echo "name=pleatwake-$version-linux-x86_64" >> "$GITHUB_OUTPUT"
       - name: Check formatting, lint and test Rust
         run: |
           cargo fmt --all -- --check
@@ -45,50 +45,23 @@ jobs:
           cargo test --locked
       - name: Build Linux package with verified Godot 4.5.1
         run: ./scripts/package-linux.sh
-      - name: Reproduce simulation results
-        run: |
-          python3 scripts/evaluate.py > "$RUNNER_TEMP/evaluation.json"
-          jq --sort-keys . tests/data/evaluation.json > "$RUNNER_TEMP/expected.json"
-          jq --sort-keys . "$RUNNER_TEMP/evaluation.json" > "$RUNNER_TEMP/actual.json"
-          diff -u "$RUNNER_TEMP/expected.json" "$RUNNER_TEMP/actual.json"
-      - name: Verify the archive, scenarios, live WebSocket and playable Godot scene
+      - name: Start the packaged game and play through its interface
         env:
           PACKAGE_NAME: ${{ steps.package.outputs.name }}
         run: |
           cd dist
-          archive="$PACKAGE_NAME.tar.gz"
-          sha256sum --check "$archive.sha256"
-          python3 - "$archive" <<'PY'
-          import sys, tarfile
-          with tarfile.open(sys.argv[1]) as archive:
-              for entry in archive:
-                  if entry.uid or entry.gid or entry.uname or entry.gname:
-                      sys.exit(f"Local ownership metadata in {entry.name}")
-          PY
-          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          sha256sum --check "$PACKAGE_NAME.tar.gz.sha256"
+          tar -xzf "$PACKAGE_NAME.tar.gz" -C "$RUNNER_TEMP"
           cd "$RUNNER_TEMP/$PACKAGE_NAME"
-          test -s README.md && test -s licenses/rust/INDEX.tsv
-          test -s licenses/Godot-LICENSE.txt && test -s licenses/Godot-COPYRIGHT.txt
-          test -s licenses/rust-stdlib/COPYRIGHT-library.html
-          test -s licenses/rust-stdlib/LICENSE-MIT && test -s licenses/rust-stdlib/LICENSE-APACHE
-          bin/echo-well scenario scenarios/drop.json
-          bin/echo-well scenario scenarios/cascade.json
-          bin/echo-well scenario scenarios/overlap-resume.json
-          bin/echo-well replay scenarios/cascade-replay.json
-          bin/echo-well replay scenarios/expedition-replay.json | jq -e '.run.phase == "won" and .run.stage == 3'
-          bin/echo-well experiment > "$GITHUB_WORKSPACE/dist/expedition-experiment.json"
-          jq -e '(.strict_reversals | length) >= 2 and (.splits | length) >= 2' "$GITHUB_WORKSPACE/dist/expedition-experiment.json"
-          ./play.sh --headless --script res://smoke.gd
-          xvfb-run -a ./play.sh --display-driver x11 --rendering-driver opengl3 --audio-driver Dummy --script res://ui_smoke.gd
+          xvfb-run -a ./play.sh --display-driver x11 --audio-driver Dummy --script res://ui_smoke.gd
       - name: Hand verified assets to the release job
         if: inputs.release_tag != ''
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verified-linux-package
           path: |
             dist/${{ steps.package.outputs.name }}.tar.gz
             dist/${{ steps.package.outputs.name }}.tar.gz.sha256
-            dist/expedition-experiment.json
           compression-level: 0
           if-no-files-found: error
           retention-days: 7

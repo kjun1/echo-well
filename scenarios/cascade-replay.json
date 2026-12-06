@@ -1,6 +1,0 @@
-{
-  "version": "echo-well/1",
-  "seed": 8,
-  "colors": 3,
-  "actions": ["left", "hard_drop", "hard_drop", "right", "hard_drop", "right", "hard_drop"]
-}

@@ -1,58 +1,118 @@
-//! Each game owns a Bevy World and a fixed-order Schedule that advances one tick.
+//! The sole owner of a campaign: one deterministic Bevy World with no renderer or wall clock.
 
+use crate::battle::{Enemy, Health, MAX_HP, ROUTE, Supply};
+use crate::model::{
+    Action, Board, Entry, Event, FightResult, Offer, Phase, Piece, SPAWN_X, Snapshot,
+};
 use bevy_ecs::{prelude::*, schedule::ExecutorKind};
-
-use crate::model::{Action, Board, Event, LabBuild, Piece, SPAWN_X, Snapshot, gravity_interval};
 
 #[derive(Component)]
 struct Chute(Option<Piece>);
 
 #[derive(Resource, Default)]
-struct Well(Board);
+struct Loom(Board);
 
 #[derive(Resource)]
-struct Run {
+struct Campaign {
+    seed: u64,
+    battle: u8,
+    phase: Phase,
     tick: u64,
-    score: u64,
     placed: u64,
+    draw_id: u64,
     gravity_in: u32,
-    colors: u8,
-    build: LabBuild,
-    next: [u8; 2],
-    random: StoneGenerator,
+    health: Health,
+    supply: Supply,
+    preview: Option<Entry>,
+    offers: Vec<Offer>,
+    summary: Vec<FightResult>,
 }
 
-impl Run {
-    fn interval(&self) -> u32 {
-        gravity_interval(self.placed)
-    }
-}
-
-/// SplitMix64 keeps the stone sequence independent of OS randomness and default hashers.
-struct StoneGenerator(u64);
-
-impl StoneGenerator {
-    fn draw(&mut self, colors: u8) -> u8 {
-        self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
-        let mut n = self.0;
-        n = (n ^ (n >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
-        n = (n ^ (n >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
-        (((n ^ (n >> 31)) % u64::from(colors)) + 1) as u8
-    }
-
-    /// Pair IDs are one-based. Spool modifies pairs 3, 6, ... after drawing
-    /// both symbols, including when the pair is first shown in the preview.
-    fn pair(&mut self, colors: u8, id: u64, spool: bool) -> [u8; 2] {
-        let top = self.draw(colors);
-        let bottom = self.draw(colors);
-        [
-            top,
-            if spool && id.is_multiple_of(3) {
-                top
-            } else {
-                bottom
+impl Campaign {
+    fn new(seed: u64) -> Self {
+        Self {
+            seed,
+            battle: 1,
+            phase: Phase::Playing,
+            tick: 0,
+            placed: 0,
+            draw_id: 0,
+            gravity_in: 12,
+            health: Health {
+                hp: MAX_HP,
+                max_hp: MAX_HP,
+                guard: 0,
+                enemy_hp: ROUTE[0].hp,
             },
-        ]
+            supply: Supply::new(Supply::starter(), seed, 1),
+            preview: None,
+            offers: Vec::new(),
+            summary: Vec::new(),
+        }
+    }
+
+    fn foe(&self) -> &'static Enemy {
+        &ROUTE[usize::from(self.battle - 1)]
+    }
+    fn interval(&self) -> u32 {
+        [12, 10, 8][usize::from(self.battle - 1)]
+    }
+
+    fn spawn(&mut self) -> Piece {
+        let entry = self.preview.take().unwrap_or_else(|| self.supply.draw());
+        self.preview = Some(self.supply.draw());
+        self.draw_id += 1;
+        self.gravity_in = self.interval();
+        Piece {
+            id: self.draw_id,
+            entry_id: entry.id,
+            x: SPAWN_X,
+            y: 0,
+            tiles: entry.tiles,
+        }
+    }
+
+    fn finish(&mut self, won: bool) {
+        self.summary.push(FightResult {
+            battle: self.battle,
+            enemy: self.foe().name.into(),
+            placed: self.placed,
+            hp: self.health.hp,
+            won,
+        });
+        self.phase = if !won {
+            Phase::Lost
+        } else if usize::from(self.battle) == ROUTE.len() {
+            Phase::Won
+        } else {
+            Phase::Reward
+        };
+        self.preview = None;
+        self.gravity_in = 0;
+        if self.phase == Phase::Reward {
+            self.offers = self.supply.offers(self.battle);
+        }
+    }
+
+    fn choose(&mut self, battle: u8, id: &str) -> Result<Piece, String> {
+        if self.phase != Phase::Reward || self.battle != battle {
+            return Err("no reward pending for that battle".into());
+        }
+        let deck = self
+            .offers
+            .iter()
+            .find(|o| o.id == id)
+            .ok_or("unknown deck edit")?
+            .deck_after
+            .clone();
+        self.battle += 1;
+        self.phase = Phase::Playing;
+        self.placed = 0;
+        self.health.guard = 0;
+        self.health.enemy_hp = self.foe().hp;
+        self.supply = Supply::new(deck, self.seed, self.battle);
+        self.offers.clear();
+        Ok(self.spawn())
     }
 }
 
@@ -70,37 +130,12 @@ pub struct Game {
 }
 
 impl Game {
-    pub fn new(seed: u64, colors: u8) -> Result<Self, String> {
-        Self::with_build(seed, colors, LabBuild::default())
-    }
-
-    /// Start a local puzzle with explicit rule modifiers. No flags are encoded
-    /// into the version-one journal or its public snapshot.
-    pub fn with_build(seed: u64, colors: u8, build: LabBuild) -> Result<Self, String> {
-        if !(2..=4).contains(&colors) {
-            return Err("colors must be 2, 3, or 4".into());
-        }
-        let mut random = StoneGenerator(seed);
-        let piece = Piece {
-            id: 1,
-            x: SPAWN_X,
-            y: 0,
-            stones: random.pair(colors, 1, build.spool),
-        };
-        let next = random.pair(colors, 2, build.spool);
+    pub fn new(seed: u64) -> Self {
         let mut world = World::new();
-        let chute = world.spawn(Chute(Some(piece))).id();
-        world.insert_resource(Well::default());
-        world.insert_resource(Run {
-            tick: 0,
-            score: 0,
-            placed: 0,
-            gravity_in: gravity_interval(0),
-            colors,
-            build,
-            next,
-            random,
-        });
+        let mut run = Campaign::new(seed);
+        let chute = world.spawn(Chute(Some(run.spawn()))).id();
+        world.insert_resource(run);
+        world.insert_resource(Loom::default());
         world.insert_resource(Turn {
             action: Action::Wait,
             lock: false,
@@ -109,36 +144,46 @@ impl Game {
         let mut schedule = Schedule::default();
         schedule.set_executor_kind(ExecutorKind::SingleThreaded);
         schedule.add_systems((advance, settle).chain());
-        Ok(Self {
+        Self {
             world,
             chute,
             schedule,
-        })
+        }
     }
 
     fn active(&self) -> Option<Piece> {
         self.world
             .get::<Chute>(self.chute)
-            .expect("chute entity exists throughout a run")
+            .expect("permanent chute")
             .0
     }
 
     pub fn snapshot(&self) -> Snapshot {
+        let c = self.world.resource::<Campaign>();
+        let board = &self.world.resource::<Loom>().0;
         let active = self.active();
-        let board = &self.world.resource::<Well>().0;
-        let run = self.world.resource::<Run>();
         Snapshot {
-            board: board.0.iter().map(|row| row.to_vec()).collect(),
+            board: board.rows(),
             active,
-            next: run.next,
-            score: run.score,
-            tick: run.tick,
-            placed: run.placed,
-            over: active.is_none(),
-            colors: run.colors,
-            landing_y: active.map(|piece| board.landing(piece)),
-            interval: run.interval(),
-            gravity_in: run.gravity_in,
+            next: c.preview,
+            landing_y: active.map(|p| board.landing(p)),
+            tick: c.tick,
+            placed: c.placed,
+            interval: c.interval(),
+            gravity_in: c.gravity_in,
+            battle: c.battle,
+            phase: c.phase,
+            hp: c.health.hp,
+            max_hp: c.health.max_hp,
+            guard: c.health.guard,
+            enemy: c.foe().name.into(),
+            enemy_hp: c.health.enemy_hp,
+            enemy_max_hp: c.foe().hp,
+            intent: c.foe().intent(c.placed),
+            deck: c.supply.entries.clone(),
+            remaining: c.supply.remaining(),
+            offers: c.offers.clone(),
+            summary: c.summary.clone(),
         }
     }
 
@@ -146,17 +191,19 @@ impl Game {
         let Some(piece) = self.active() else {
             return Vec::new();
         };
-        let board = &self.world.resource::<Well>().0;
+        let board = &self.world.resource::<Loom>().0;
         Action::ALL
             .into_iter()
-            .filter(|&action| board.legal(piece, action))
+            .filter(|&a| board.legal(piece, a))
             .collect()
     }
 
     pub fn step(&mut self, action: Action) -> Result<Vec<Event>, String> {
-        let piece = self.active().ok_or("game is over")?;
-        if !self.world.resource::<Well>().0.legal(piece, action) {
-            return Err("action is not legal in the current position".into());
+        let piece = self
+            .active()
+            .ok_or("battle is not accepting puzzle actions")?;
+        if !self.world.resource::<Loom>().0.legal(piece, action) {
+            return Err("action is not legal at this position".into());
         }
         self.world.resource_mut::<Turn>().action = action;
         self.schedule.run(&mut self.world);
@@ -164,39 +211,48 @@ impl Game {
             &mut self.world.resource_mut::<Turn>().events,
         ))
     }
+
+    pub fn choose(&mut self, battle: u8, reward: &str) -> Result<(), String> {
+        let piece = self
+            .world
+            .resource_mut::<Campaign>()
+            .choose(battle, reward)?;
+        self.world.insert_resource(Loom::default());
+        self.world
+            .get_mut::<Chute>(self.chute)
+            .expect("permanent chute")
+            .0 = Some(piece);
+        Ok(())
+    }
 }
 
 fn advance(
     mut chute: Single<&mut Chute>,
-    well: Res<Well>,
-    mut run: ResMut<Run>,
+    loom: Res<Loom>,
+    mut c: ResMut<Campaign>,
     mut turn: ResMut<Turn>,
 ) {
-    let piece = chute
-        .0
-        .as_mut()
-        .expect("legal actions have a falling piece");
-    run.tick += 1;
-    run.gravity_in -= 1;
-    let due = run.gravity_in == 0;
+    let p = chute.0.as_mut().expect("accepted input has an active pair");
+    c.tick += 1;
+    c.gravity_in -= 1;
+    let due = c.gravity_in == 0;
     if due {
-        run.gravity_in = run.interval();
+        c.gravity_in = c.interval();
     }
     match turn.action {
-        Action::Left => piece.x -= 1,
-        Action::Right => piece.x += 1,
-        Action::Flip => piece.stones.swap(0, 1),
+        Action::Left => p.x -= 1,
+        Action::Right => p.x += 1,
+        Action::Flip => p.tiles.swap(0, 1),
         Action::HardDrop => {
-            piece.y = well.0.landing(*piece);
+            p.y = loom.0.landing(*p);
             turn.lock = true;
             return;
         }
         Action::SoftDrop | Action::Wait => {}
     }
-    // A soft drop on a gravity tick still moves the pair only one row.
     if due || turn.action == Action::SoftDrop {
-        if well.0.fits(piece.x, piece.y + 1) {
-            piece.y += 1;
+        if loom.0.fits(p.x, p.y + 1) {
+            p.y += 1;
         } else {
             turn.lock = true;
         }
@@ -205,235 +261,190 @@ fn advance(
 
 fn settle(
     mut chute: Single<&mut Chute>,
-    mut well: ResMut<Well>,
-    mut run: ResMut<Run>,
+    mut loom: ResMut<Loom>,
+    mut c: ResMut<Campaign>,
     mut turn: ResMut<Turn>,
 ) {
     if !turn.lock {
         return;
     }
     turn.lock = false;
-    let piece = chute.0.take().expect("only active pieces lock");
-    run.placed += 1;
-    run.score += well.0.lock_and_resolve(piece, run.build, &mut turn.events);
-    if well.0.fits(SPAWN_X, 0) {
-        let piece = Piece {
-            id: run.placed + 1,
-            x: SPAWN_X,
-            y: 0,
-            stones: run.next,
-        };
-        let colors = run.colors;
-        let spool = run.build.spool;
-        run.next = run.random.pair(colors, piece.id + 1, spool);
-        chute.0 = Some(piece);
-        run.gravity_in = run.interval();
-        turn.events.push(Event::Spawned { id: piece.id });
+    let p = chute.0.take().expect("only active pairs lock");
+    let intent = c.foe().intent(c.placed);
+    c.placed += 1;
+    c.health.resolve(&mut loom.0, p, &intent, &mut turn.events);
+    let reason = if c.health.enemy_hp == 0 {
+        Some("foe_defeated")
+    } else if c.health.hp == 0 {
+        Some("hero_down")
+    } else if !loom.0.fits(SPAWN_X, 0) {
+        Some("entrance_blocked")
     } else {
-        run.gravity_in = 0;
-        turn.events.push(Event::GameOver);
+        None
+    };
+    if let Some(reason) = reason {
+        let won = c.health.enemy_hp == 0;
+        c.finish(won);
+        turn.events.push(Event::BattleEnd {
+            won,
+            reason: reason.into(),
+        });
+    } else {
+        let next = c.spawn();
+        chute.0 = Some(next);
+        turn.events.push(Event::Spawned { id: next.id });
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::{HEIGHT, WIDTH, predict_landing};
 
     #[test]
-    fn spool_edits_every_third_preview_without_shifting_later_draws() {
-        let mut changed = false;
-        for seed in 0..8 {
-            let mut plain = Game::new(seed, 3).unwrap();
-            let mut lab = Game::with_build(
-                seed,
-                3,
-                LabBuild {
-                    spool: true,
-                    ..Default::default()
-                },
-            )
-            .unwrap();
-            for id in 1u64..=12 {
-                let reference = plain.snapshot();
-                let spool = lab.snapshot();
-                for (n, raw, effective) in [
-                    (
-                        id,
-                        reference.active.unwrap().stones,
-                        spool.active.unwrap().stones,
-                    ),
-                    (id + 1, reference.next, spool.next),
-                ] {
-                    let expected = if n.is_multiple_of(3) {
-                        [raw[0]; 2]
-                    } else {
-                        raw
-                    };
-                    assert_eq!(effective, expected);
-                    changed |= raw != effective;
-                }
-                let column = ((id - 1) % WIDTH as u64) as i32;
-                for game in [&mut plain, &mut lab] {
-                    for _ in 0..column.abs_diff(SPAWN_X) {
-                        game.step(if column < SPAWN_X {
-                            Action::Left
-                        } else {
-                            Action::Right
-                        })
-                        .unwrap();
-                    }
-                    game.step(Action::HardDrop).unwrap();
-                }
-                assert_eq!(lab.snapshot().active.unwrap().stones, spool.next);
-            }
+    fn each_accepted_command_has_one_tick_and_rejected_commands_are_inert() {
+        let mut g = Game::new(0);
+        for _ in 0..11 {
+            g.step(Action::Wait).unwrap();
         }
-        assert!(changed, "the test must include a non-double third raw draw");
+        g.step(Action::SoftDrop).unwrap();
+        assert_eq!(g.active().unwrap().y, 1);
+        g.step(Action::Left).unwrap();
+        g.step(Action::Left).unwrap();
+        let snapshot = g.snapshot();
+        assert!(g.step(Action::Left).is_err());
+        assert!(g.choose(1, "add_cut").is_err());
+        assert_eq!(g.snapshot(), snapshot);
+        assert_eq!(snapshot.tick, 14);
+        assert_eq!(snapshot.intent.in_pairs, 4);
     }
 
     #[test]
-    fn build_predictions_match_live_outcomes_and_resolve_within_the_stone_budget() {
-        for flags in 0..8 {
-            let build = LabBuild {
-                seams: flags & 1 != 0,
-                triads: flags & 2 != 0,
-                spool: flags & 4 != 0,
-            };
-            let mut game = Game::with_build(71, 3, build).unwrap();
-            for turn in 0..64 {
-                if game.snapshot().over {
-                    break;
+    fn victory_precedes_a_blocked_entrance_and_edits_are_applied_only_once() {
+        for edit in ["add_cut", "remove_entry", "rebind_fold"] {
+            let mut game = Game::new(80);
+            // A solid alternating column reaches the lip without any connected triple.
+            for y in 2..crate::model::HEIGHT {
+                game.world.resource_mut::<Loom>().0.0[y][SPAWN_X as usize] = 1 + (y % 2) as u8;
+            }
+            game.world
+                .get_mut::<Chute>(game.chute)
+                .unwrap()
+                .0
+                .as_mut()
+                .unwrap()
+                .tiles = [3, 2];
+            game.world.resource_mut::<Campaign>().health.enemy_hp = 1;
+            let events = game.step(Action::HardDrop).unwrap();
+            assert!(matches!(
+                events.last(),
+                Some(Event::BattleEnd { won: true, .. })
+            ));
+            let pending = game.snapshot();
+            assert_eq!(pending.phase, Phase::Reward);
+            assert!(pending.active.is_none());
+            assert!(game.legal().is_empty());
+            assert_eq!(pending.board[0][SPAWN_X as usize], 3);
+            let deck = pending
+                .offers
+                .iter()
+                .find(|o| o.id == edit)
+                .unwrap()
+                .deck_after
+                .clone();
+            assert!(game.choose(2, edit).is_err());
+            assert!(game.choose(1, "missing").is_err());
+            assert!(game.step(Action::Wait).is_err());
+            assert_eq!(game.snapshot(), pending);
+            game.choose(1, edit).unwrap();
+            let fresh = game.snapshot();
+            assert_eq!(fresh.battle, 2);
+            assert_eq!(fresh.hp, pending.hp);
+            assert_eq!(fresh.deck, deck);
+            assert!(fresh.board.iter().flatten().all(|&t| t == 0));
+            assert!(game.choose(1, edit).is_err());
+            assert_eq!(game.snapshot(), fresh);
+        }
+    }
+
+    #[test]
+    fn same_inputs_preserve_geometry_and_reproduce_every_observation_and_effect() {
+        for seed in 0..24 {
+            let mut game = Game::new(seed);
+            let mut copy = Game::new(seed);
+            for turn in 0..120 {
+                let seen = game.snapshot();
+                assert_eq!(seen, copy.snapshot());
+                if seen.phase == Phase::Reward {
+                    let choice = &seen.offers[(turn + seed as usize) % seen.offers.len()];
+                    game.choose(seen.battle, &choice.id).unwrap();
+                    copy.choose(seen.battle, &choice.id).unwrap();
+                    assert_eq!(game.snapshot().deck, choice.deck_after);
+                    assert_eq!(game.snapshot().hp, seen.hp);
+                    assert_eq!(game.snapshot().guard, 0);
+                    assert_eq!(game.snapshot().placed, 0);
+                    continue;
                 }
-                let side = if turn % 3 == 0 {
+                if seen.active.is_none() {
+                    assert!(game.legal().is_empty());
+                    break;
+                };
+                let lateral = if turn % 2 == 0 {
                     Action::Left
                 } else {
                     Action::Right
                 };
-                if game.legal().contains(&side) {
-                    game.step(side).unwrap();
+                if game.legal().contains(&lateral) {
+                    assert_eq!(game.step(lateral), copy.step(lateral));
                 }
                 let before = game.snapshot();
-                let piece = before.active.unwrap();
-                let stones = 2 + before.board.iter().flatten().filter(|&&s| s != 0).count();
-                let expected = predict_landing(&before, piece, build).unwrap();
-                assert_eq!(game.snapshot(), before);
-                let actual = game.step(Action::HardDrop).unwrap();
-                assert_eq!(expected.events, actual[..actual.len() - 1]);
-                assert_eq!(expected.board, game.snapshot().board);
-                assert_eq!(expected.points, game.snapshot().score - before.score);
-                assert!(expected.events.len() - 1 <= stones / 3);
-                assert!(matches!(
-                    actual.last(),
-                    Some(Event::Spawned { .. } | Event::GameOver)
-                ));
-            }
-        }
-    }
-
-    #[test]
-    fn invalid_inputs_never_change_state_or_time() {
-        assert!(Game::new(1, 1).is_err());
-        assert!(Game::new(1, 5).is_err());
-        let mut game = Game::new(1, 3).unwrap();
-        game.step(Action::Left).unwrap();
-        game.step(Action::Left).unwrap();
-        let before = game.snapshot();
-        assert!(game.step(Action::Left).is_err());
-        assert_eq!(before, game.snapshot());
-    }
-
-    #[test]
-    fn countdown_and_soft_drop_move_one_cell_together() {
-        let mut game = Game::new(8, 3).unwrap();
-        for _ in 0..11 {
-            game.step(Action::Wait).unwrap();
-        }
-        assert_eq!(game.snapshot().active.unwrap().y, 0);
-        game.step(Action::SoftDrop).unwrap();
-        let observed = game.snapshot();
-        assert_eq!(observed.active.unwrap().y, 1);
-        assert_eq!(observed.gravity_in, 12);
-    }
-
-    #[test]
-    fn blocked_mouth_ends_game_after_final_settlement() {
-        let mut game = Game::new(99, 3).unwrap();
-        // Locking a matching pair onto a ten-stone tower fills the spawn cells.
-        for y in 2..HEIGHT {
-            game.world.resource_mut::<Well>().0.0[y][SPAWN_X as usize] = 1;
-        }
-        game.world
-            .get_mut::<Chute>(game.chute)
-            .unwrap()
-            .0
-            .as_mut()
-            .unwrap()
-            .stones = [1, 1];
-        let events = game.step(Action::HardDrop).unwrap();
-        assert!(matches!(
-            events.as_slice(),
-            [Event::Locked { .. }, Event::GameOver]
-        ));
-        let final_state = game.snapshot();
-        assert!(final_state.over);
-        assert_eq!(final_state.gravity_in, 0);
-        assert!(game.legal().is_empty());
-        assert!(game.step(Action::Wait).is_err());
-        assert_eq!(final_state, game.snapshot());
-    }
-
-    #[test]
-    fn random_command_traces_preserve_mass_determinism_and_geometry() {
-        for seed in 0..24 {
-            let colors = 2 + (seed % 3) as u8;
-            let mut first = Game::new(seed, colors).unwrap();
-            let mut second = Game::new(seed, colors).unwrap();
-            let mut rng = StoneGenerator(seed + 99);
-            let mut cleared = 0;
-            let mut points = 0;
-            for tick in 1..=350 {
-                let legal = first.legal();
-                if legal.is_empty() {
-                    break;
-                }
-                let index = rng.draw(legal.len() as u8) - 1;
-                let action = legal[index as usize];
-                let events = first.step(action).unwrap();
-                assert_eq!(events, second.step(action).unwrap());
-                for event in events {
-                    if let Event::Clear {
-                        wave,
-                        cells,
-                        points: increment,
+                let events = game.step(Action::HardDrop).unwrap();
+                assert_eq!(copy.step(Action::HardDrop).unwrap(), events);
+                let after = game.snapshot();
+                let mut hp = before.hp;
+                let mut guard = before.guard;
+                let mut enemy_hp = before.enemy_hp;
+                for event in &events {
+                    if let Event::Effect {
+                        kind,
+                        target,
+                        amount,
+                        ..
                     } = event
                     {
-                        assert!(cells.len() >= 3);
-                        assert_eq!(increment, 10 * u64::from(wave) * cells.len() as u64);
-                        cleared += cells.len() as u64;
-                        points += increment;
-                    }
-                }
-                let seen = first.snapshot();
-                assert_eq!(seen, second.snapshot());
-                assert_eq!(seen.tick, tick);
-                assert_eq!(seen.score, points);
-                let mut count = 0;
-                for x in 0..WIDTH {
-                    let mut filled = false;
-                    for row in &seen.board {
-                        assert!(!(row[x] == 0 && filled));
-                        assert!(row[x] <= colors);
-                        if row[x] != 0 {
-                            filled = true;
-                            count += 1;
+                        match (target.as_str(), kind.as_str()) {
+                            ("enemy", "damage") => enemy_hp -= amount,
+                            ("hero", "damage") => hp -= amount,
+                            ("hero", "heal") => hp += amount,
+                            ("hero", "guard") => guard += amount,
+                            ("hero", "block") => guard -= amount,
+                            ("enemy", "interrupt") => {}
+                            event => panic!("unknown combat effect: {event:?}"),
                         }
                     }
                 }
-                assert_eq!(seen.placed * 2, count + cleared);
-                if let Some(piece) = seen.active {
-                    assert!(first.world.resource::<Well>().0.fits(piece.x, piece.y));
-                    assert!(seen.landing_y.unwrap() >= piece.y);
-                    assert_eq!(piece.id, seen.placed + 1);
+                assert_eq!(
+                    (hp, guard, enemy_hp),
+                    (after.hp, after.guard, after.enemy_hp)
+                );
+                let cleared: usize = events
+                    .iter()
+                    .filter_map(|e| {
+                        if let Event::Clear { cells, .. } = e {
+                            Some(cells.len())
+                        } else {
+                            None
+                        }
+                    })
+                    .sum();
+                let count = |s: &Snapshot| s.board.iter().flatten().filter(|&&v| v != 0).count();
+                assert_eq!(count(&before) + 2, count(&after) + cleared);
+                for x in 0..after.board[0].len() {
+                    let mut filled = false;
+                    for row in &after.board {
+                        let tile = row[x];
+                        assert!(!filled || tile != 0);
+                        filled |= tile != 0;
+                    }
                 }
             }
         }

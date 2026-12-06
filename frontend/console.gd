@@ -1,216 +1,167 @@
 extends Node2D
 
-const ConsoleView = preload("res://panel.gd")
-const Link = preload("res://link.gd")
-const Sonics = preload("res://sonics.gd")
+const Display = preload("res://panel.gd")
+const LocalLink = preload("res://link.gd")
+const Sound = preload("res://sonics.gd")
 const PERIOD := 0.1
-const MAX_QUEUE := 3
-const PREFS_PATH := "user://console.cfg"
 
-var panel := ConsoleView.new()
-var link := Link.new()
-var sound := Sonics.new()
-var clock := 0.0
-var queue: Array[String] = []
-var ticket := ""
-var paused := true
-var fresh := true
-var failure := ""
-var best := 0
-var muted := false
+var panel := Display.new()
+var link := LocalLink.new()
+var audio := Sound.new()
 var prefs := ConfigFile.new()
-var queued_start := ""
+var ticket := ""
+var queued_new := false
+var actions: Array[Dictionary] = []
+var elapsed := 0.0
 
 func _ready() -> void:
-	if FileAccess.file_exists(PREFS_PATH):
-		prefs.load(PREFS_PATH)
-	else:
-		# Godot named the alpha's user data directory after its original window title.
-		var parent_dir := OS.get_user_data_dir().get_base_dir()
-		var legacy_path := parent_dir.path_join("Echo Well — 反響井戸/console.cfg")
-		if FileAccess.file_exists(legacy_path) and prefs.load(legacy_path) == OK:
-			prefs.save(PREFS_PATH)
-	best = int(prefs.get_value("play", "best", 0))
-	muted = bool(prefs.get_value("audio", "muted", false))
+	prefs.load("user://preferences.cfg")
+	panel.muted = bool(prefs.get_value("audio","muted",false))
 	add_child(panel)
+	add_child(audio)
 	add_child(link)
-	add_child(sound)
-	link.reply.connect(_on_reply)
-	link.failed.connect(_on_fail)
-	get_window().focus_exited.connect(_on_focus_out)
-	link.start()
-	_refresh()
+	panel.arena.cue_sound.connect(audio.cue)
+	link.observed.connect(_observation)
+	link.disconnected.connect(_offline)
+	get_window().focus_exited.connect(_unfocus)
+	link.connect_local()
+	_mix()
 
-func _on_focus_out() -> void:
-	if not fresh:
-		paused = true
-		queue.clear()
-		_refresh()
+func _mix() -> void:
+	audio.mix(panel.muted,panel.paused or panel.phase()!="playing",not panel.fresh)
 
-func _on_fail(reason: String) -> void:
-	failure = reason
-	paused = true
-	queued_start = ""
+func _unfocus() -> void:
+	if not panel.fresh and panel.phase()=="playing":
+		panel.paused = true
+		actions.clear()
+		elapsed = 0
+		_mix()
+
+func _offline(reason: String) -> void:
+	panel.offline = reason
+	panel.paused = true
+	actions.clear()
+	queued_new = false
 	ticket = ""
-	queue.clear()
-	_refresh()
+	elapsed = 0
+	_mix()
 
-func _on_reply(data: Dictionary) -> void:
-	if not data.ok:
-		queue.clear()
-		if ticket == "choose_reward" and link.request({"op":"snapshot"}):
+func _observation(message: Dictionary) -> void:
+	if not message.ok:
+		actions.clear()
+		if ticket in ["step","choose_reward"] and link.request({"op":"snapshot"}):
 			ticket = "snapshot"
-			return
-		if ticket != "step":
-			_on_fail(str(data.get("error", "The server rejected the request.")))
-		ticket = ""
-		_send_queued_start()
+		else:
+			_offline(str(message.get("error","Command rejected.")))
 		return
-	if not data.get("snapshot") is Dictionary or not data.get("events") is Array or not data.get("legal") is Array:
-		_on_fail("Unexpected response from the server.")
+	var state: Variant = message.get("snapshot")
+	if not state is Dictionary or not state.has("battle") or not state.has("enemy") or not message.get("events") is Array or not message.get("legal") is Array:
+		_offline("Incompatible battle server.")
 		return
-	panel.observe(data.snapshot)
-	panel.legal = data.legal
-	panel.run = data.get("run", {})
-	if ticket in ["new", "new_run", "choose_reward"]:
-		panel.reset_effects()
-	if panel.run.is_empty() and panel.snapshot.score > best:
-		best = int(panel.snapshot.score)
-		prefs.set_value("play", "best", best)
-		prefs.save(PREFS_PATH)
-	for event in data.events:
-		if event.type == "locked":
-			panel.impact(event)
-			if not muted:
-				sound.chime(42, 0.10)
-		elif event.type == "clear":
-			panel.echo(event)
-	if panel.snapshot.over or not panel.accepts_steps():
-		queue.clear()
-		clock = 0.0
+	var previous := panel.phase()
+	panel.observe(state,message.legal,message.events,ticket in ["new","choose_reward"])
+	if previous=="reward" and panel.phase()=="playing":
+		audio.cue("reward")
+	if panel.phase() != "playing":
+		actions.clear()
+		elapsed = 0
 	ticket = ""
-	_send_queued_start()
-	_refresh()
-
-func _refresh() -> void:
-	panel.best = best
-	panel.muted = muted
-	panel.fresh = fresh
-	panel.paused = paused
-	panel.failure = failure
-	panel.queue_redraw()
+	_send_restart()
+	_mix()
 
 func _process(delta: float) -> void:
-	var wave: int = panel.animate(delta)
-	if wave > 0 and not muted:
-		sound.chime(62 + mini(wave, 6) * 3, 0.32)
-	if paused or link.stopped or not failure.is_empty() or panel.snapshot.is_empty() or panel.snapshot.over or not panel.accepts_steps():
-		clock = 0.0
+	if panel.paused or panel.fresh or panel.phase()!="playing" or not panel.offline.is_empty():
+		elapsed=0
 		return
-	clock = minf(clock + delta, PERIOD * 2)
-	if link.pending or clock < PERIOD:
+	elapsed = minf(elapsed+delta,PERIOD*2)
+	if link.pending or elapsed<PERIOD:
 		return
-	clock -= PERIOD
+	elapsed -= PERIOD
 	var action := "wait"
-	if not queue.is_empty():
-		action = queue.pop_front()
-	if action not in panel.legal:
-		action = "wait"
-	if link.request({"op":"step", "action":action}):
+	while not actions.is_empty():
+		var input := actions.pop_front() as Dictionary
+		if input.id == panel.state.active.id and input.action in panel.legal:
+			action = input.action
+			break
+	if link.request({"op":"step","action":action}):
 		ticket = "step"
-		if action == "flip" and not muted:
-			sound.chime(72, 0.08)
+		if action=="flip":
+			audio.cue("flip")
 
-func _input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion:
-		panel.set_hover(panel.action_at(make_input_local(event).position))
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		_choose(panel.action_at(make_input_local(event).position))
-	if not event is InputEventKey or not event.pressed:
+func _input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion:
+		panel.set_hover(panel.action_at(make_input_local(e).position))
+	if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and e.pressed:
+		_choose(panel.action_at(make_input_local(e).position))
+	if not e is InputEventKey or not e.pressed:
 		return
-	if event.echo and event.keycode not in [KEY_LEFT, KEY_RIGHT, KEY_DOWN, KEY_A, KEY_D, KEY_S]:
+	if e.echo and not e.keycode in [KEY_LEFT,KEY_RIGHT,KEY_DOWN,KEY_A,KEY_D,KEY_S]:
 		return
-	match event.keycode:
+	match e.keycode:
+		KEY_ENTER, KEY_KP_ENTER: _choose("primary")
+		KEY_ESCAPE, KEY_P: _choose("pause")
 		KEY_LEFT, KEY_A: _choose("left")
 		KEY_RIGHT, KEY_D: _choose("right")
 		KEY_UP, KEY_W, KEY_X: _choose("flip")
 		KEY_DOWN, KEY_S: _choose("soft_drop")
 		KEY_SPACE: _choose("hard_drop")
-		KEY_ENTER, KEY_KP_ENTER: _choose("primary")
-		KEY_ESCAPE, KEY_P: _choose("pause")
 		KEY_R: _choose("new")
 		KEY_M: _choose("mute")
-		KEY_E: _choose("expedition")
-		KEY_C: _choose("classic")
 		KEY_1, KEY_KP_1: _choose("pick:0")
 		KEY_2, KEY_KP_2: _choose("pick:1")
 		KEY_3, KEY_KP_3: _choose("pick:2")
 
 func _choose(action: String) -> void:
 	if action == "mute":
-		muted = not muted
-		if muted:
-			sound.stop()
-		prefs.set_value("audio", "muted", muted)
-		prefs.save(PREFS_PATH)
-		_refresh()
+		panel.muted = not panel.muted
+		prefs.set_value("audio","muted",panel.muted)
+		prefs.save("user://preferences.cfg")
+		_mix()
 		return
-	if not failure.is_empty():
-		if action in ["primary", "new"]:
-			failure = ""
-			fresh = true
-			panel.snapshot = {}
-			panel.run = {}
-			panel.reset_effects()
-			link.start()
-			_refresh()
+	if not panel.offline.is_empty():
+		if action=="primary":
+			panel.offline=""
+			panel.fresh=true
+			panel.paused=true
+			panel.state={}
+			panel.arena.reset(1)
+			link.connect_local()
+			_mix()
 		return
-	if panel.snapshot.is_empty():
+	if panel.state.is_empty():
 		return
-	var run_ended: bool = panel.run.get("phase", "") in ["won","lost"]
-	if action == "new" or (action == "primary" and ((panel.run.is_empty() and panel.snapshot.over) or run_ended)):
-		queue.clear()
-		queued_start = "new" if panel.run.is_empty() else "new_run"
-		_send_queued_start()
+	if action=="new" or action=="primary" and panel.phase() in ["won","lost"]:
+		actions.clear()
+		queued_new = true
+		_send_restart()
 		return
-	if action in ["expedition", "classic"] and panel.can_switch_mode():
-		queue.clear()
-		queued_start = "new_run" if action == "expedition" else "new"
-		_send_queued_start()
+	if queued_new or ticket in ["new","choose_reward"]:
 		return
-	if ticket in ["new", "new_run", "choose_reward"] or not queued_start.is_empty():
-		return
-	if panel.run.get("phase") == "reward":
+	if panel.phase()=="reward":
 		if action.begins_with("pick:"):
-			var index := int(action.trim_prefix("pick:"))
-			var offers: Array = panel.run.offers
-			if index >= 0 and index < offers.size():
-				if link.request({"op":"choose_reward", "reward":offers[index].id, "stage":int(panel.run.stage)}):
-					queue.clear()
-					paused = false
-					clock = 0.0
-					ticket = "choose_reward"
-					_refresh()
+			var i := int(action.trim_prefix("pick:"))
+			if i>=0 and i<panel.state.offers.size():
+				if link.request({"op":"choose_reward","reward":panel.state.offers[i].id,"battle":int(panel.state.battle)}):
+					ticket="choose_reward"
+					actions.clear()
+					elapsed=0
+					panel.paused=false
 		return
-	if not panel.accepts_steps():
+	if panel.phase()!="playing":
 		return
-	if panel.snapshot.over:
-		return
-	if action in ["primary", "pause"] or (action == "hard_drop" and fresh):
-		queue.clear()
-		fresh = false
-		paused = not paused
-		clock = 0.0
-		_refresh()
-		return
-	if not paused and queue.size() < MAX_QUEUE and action in panel.legal:
-		queue.append(action)
+	if action=="primary" or action=="pause" and not panel.fresh or action=="hard_drop" and panel.fresh:
+		panel.fresh=false
+		panel.paused=not panel.paused
+		actions.clear()
+		elapsed=0
+		_mix()
+	elif not panel.paused and action in panel.legal and actions.size()<3:
+		actions.append({"id":panel.state.active.id,"action":action})
 
-func _send_queued_start() -> void:
-	if not queued_start.is_empty() and link.request({"op":queued_start}):
-		ticket = queued_start
-		queued_start = ""
-		fresh = false
-		paused = false
-		clock = 0.0
-		_refresh()
+func _send_restart() -> void:
+	if queued_new and link.request({"op":"new"}):
+		ticket="new"
+		queued_new=false
+		panel.paused=false
+		panel.fresh=false
+		elapsed=0

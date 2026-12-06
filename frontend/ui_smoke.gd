@@ -1,136 +1,134 @@
 extends SceneTree
-## Exercise Classic and Expedition with the same keyboard, mouse and WebSocket path as a player.
-
-var console = preload("res://main.tscn").instantiate()
+## Drive the shipped scene through its real transport. Each string steers one pair before locking.
+const ROUTE_INPUTS := [
+	["LL","LL","LL","LL","LLF","L","R",""],
+	["LL","L","L","LL","R","LL","LL","LL","L","","LL"],
+	["LL","L","R","LLF","","LL","L","R","L","LL","L","",""]
+]
+var game = preload("res://main.tscn").instantiate()
 var deadline := 0
+var seen := {}
+var failure := false
 
 func _initialize() -> void:
-	root.add_child(console)
-	deadline = Time.get_ticks_msec() + 40000
-	call_deferred("_exercise")
+	root.add_child(game)
+	game.link.observed.connect(_record)
+	deadline = Time.get_ticks_msec()+55000
+	call_deferred("_play")
 
 func _process(_delta: float) -> bool:
-	if Time.get_ticks_msec() > deadline:
-		_fail("UI did not reach the expected state")
+	if Time.get_ticks_msec()>deadline or not game.panel.offline.is_empty():
+		_fail("Window did not reach the expected state: "+str(game.panel.state))
 	return false
 
-func _press(code: Key) -> void:
-	var event := InputEventKey.new()
-	event.keycode = code
-	event.pressed = true
-	Input.parse_input_event(event)
+func _record(message: Dictionary) -> void:
+	for e in message.get("events",[]):
+		if e.type=="effect":
+			seen[e.kind]=true
+		if e.type=="clear" and e.wave>1:
+			seen["cascade"]=true
+
+func _key(code: Key) -> void:
+	var e := InputEventKey.new()
+	e.keycode=code
+	e.pressed=true
+	Input.parse_input_event(e)
 	Input.flush_buffered_events()
-	event = event.duplicate()
-	event.pressed = false
-	Input.parse_input_event(event)
+	e=e.duplicate()
+	e.pressed=false
+	Input.parse_input_event(e)
 	Input.flush_buffered_events()
 
-func _exercise() -> void:
-	while console.panel.snapshot.is_empty():
+func _seed(value:int) -> void:
+	while game.link.pending:
 		await process_frame
-	_press(KEY_ENTER)
-	_press(KEY_LEFT)
-	while console.panel.snapshot.active.x != 1:
+	game.link.request({"op":"new","seed":value})
+	while game.link.pending:
 		await process_frame
-	_press(KEY_SPACE)
-	while console.panel.snapshot.placed != 1:
-		await process_frame
-	_press(KEY_P)
-	while console.link.pending:
-		await process_frame
-	var paused_tick: int = console.panel.snapshot.tick
-	await create_timer(0.35).timeout
-	if console.panel.snapshot.tick != paused_tick:
-		_fail("pause advanced simulation")
-		return
-	_press(KEY_P)
-	while not (console.link.pending and console.ticket == "step"):
-		await process_frame
-	_press(KEY_R)
-	while console.panel.snapshot.placed != 0:
-		await process_frame
-	if console.paused or console.panel.snapshot.active == null:
-		_fail("restart failed during an in-flight step")
-		return
-	print("Godot UI integration OK: enter, left, hard drop, pause, resume, restart")
-	await _expedition()
 
-func _expedition() -> void:
-	_press(KEY_P)
-	_press(KEY_E)
-	while console.panel.run.is_empty():
+func _act(code:Key) -> void:
+	while game.link.pending:
 		await process_frame
-	# Fix only the initial seed through the public protocol. All gameplay uses UI controls.
-	await _seed_expedition(9)
-	for stage_number in range(1,4):
-		await _drop_until_stage_ends()
-		var run: Dictionary = console.panel.run
-		if run.stage != stage_number or run.summary.size() != stage_number or not run.summary.back().success:
-			_fail("seeded expedition did not clear stage %d" % stage_number)
-			return
-		var held_tick: int = console.panel.snapshot.tick
-		_press(KEY_SPACE)
-		await create_timer(0.22).timeout
-		if console.panel.snapshot.tick != held_tick:
-			_fail("the clock advanced while the stage was closed")
-			return
-		if stage_number < 3:
-			var reward := "triads" if stage_number == 1 else "spool"
-			var offers: Array = run.offers
-			var index := offers.find_custom(func(offer): return offer.id == reward)
-			if run.phase != "reward" or index < 0:
-				_fail("expected a reward between stages")
+	_key(code)
+	while not game.actions.is_empty() or game.link.pending:
+		await process_frame
+
+func _play() -> void:
+	while game.panel.state.is_empty():
+		await process_frame
+	if not game.panel.arena.atlas_errors.is_empty() or not game.audio.music.stream:
+		_fail("Release did not load its actor atlases or original score.")
+		return
+	await _seed(1)
+	_key(KEY_ENTER)
+	var original_mute: bool = game.panel.muted
+	_key(KEY_M)
+	if game.panel.muted==original_mute or game.audio.music.stream_paused!=game.panel.muted:
+		_fail("Mute did not reach the score player.")
+		return
+	_key(KEY_M)
+	_key(KEY_P)
+	var held: int = game.panel.state.tick
+	await create_timer(.32).timeout
+	if game.panel.state.tick!=held:
+		_fail("Simulation advanced while paused.")
+		return
+	_key(KEY_P)
+	for i in 6:
+		await _act(KEY_SPACE)
+	if game.panel.phase()!="lost" or game.panel.end_reason!="entrance_blocked":
+		_fail("Blocked seam did not end the journey.")
+		return
+	_key(KEY_ENTER)
+	while game.panel.phase()!="playing":
+		await process_frame
+	await _seed(80)
+	for battle_index in ROUTE_INPUTS.size():
+		for steering in ROUTE_INPUTS[battle_index]:
+			for letter in steering:
+				await _act({"L":KEY_LEFT,"R":KEY_RIGHT,"F":KEY_UP}[letter])
+			await _act(KEY_SPACE)
+		if battle_index<2:
+			if game.panel.phase()!="reward" or game.panel.state.offers.size()!=3:
+				_fail("No deck edit after victory.")
 				return
-			if stage_number == 1:
-				var mouse := InputEventMouseButton.new()
-				mouse.button_index = MOUSE_BUTTON_LEFT
-				mouse.position = console.panel._offer_area(index).get_center()
-				mouse.pressed = true
-				# Deliver viewport coordinates even when there is no native window.
-				root.push_input(mouse, true)
-				mouse = mouse.duplicate()
-				mouse.pressed = false
-				root.push_input(mouse, true)
+			var chosen := "add_cut" if battle_index==0 else "rebind_fold"
+			var offers: Array = game.panel.state.offers
+			var index := offers.find_custom(func(o): return o.id==chosen)
+			if index<0:
+				_fail("Missing deck edit.")
+				return
+			var new_deck: Array = offers[index].deck_after
+			if battle_index==0:
+				var click := InputEventMouseButton.new()
+				click.button_index=MOUSE_BUTTON_LEFT
+				click.position=game.panel._offer_rect(index).get_center()
+				click.pressed=true
+				root.push_input(click,true)
+				click=click.duplicate()
+				click.pressed=false
+				root.push_input(click,true)
 			else:
-				_press([KEY_1, KEY_2, KEY_3][index])
-			while console.panel.run.stage == stage_number:
+				_key([KEY_1,KEY_2,KEY_3][index])
+			while game.panel.phase()=="reward":
 				await process_frame
-			if not console.panel.run.build[reward] or console.panel.snapshot.placed != 0:
-				_fail("reward selection did not change the next well")
+			if game.panel.state.deck!=new_deck or game.panel.state.battle!=battle_index+2:
+				_fail("Chosen pattern edit was not applied to the next corridor.")
 				return
-	if console.panel.run.phase != "won":
-		_fail("clearing all stages did not show the completed expedition")
+	if game.panel.phase()!="won" or game.panel.state.summary.size()!=3:
+		_fail("The final front did not resolve as a victory.")
 		return
-	_press(KEY_ENTER)
-	while console.panel.run.stage != 1:
-		await process_frame
-	await _seed_expedition(0)
-	await _drop_until_stage_ends()
-	if console.panel.run.phase != "lost":
-		_fail("expected the loss screen after the entrance was blocked")
+	if not seen.has("interrupt") or not seen.has("cascade") or not seen.has("damage"):
+		_fail("The journey never exercised interrupt, cascade and damage cues.")
 		return
-	_press(KEY_C)
-	while not console.panel.run.is_empty():
-		await process_frame
-	# Finish playing the last clear sound before destroying the audio driver.
-	await create_timer(0.4).timeout
-	print("Godot expedition OK: stage goals, mouse and keyboard rewards, win, retry, loss, back to Classic")
+	print("Pleatwake UI OK: mute, pause, loss, retry, three encounters, HP, interrupt, cascade, mouse/key deck edits and victory")
+	await create_timer(1.2).timeout
+	game.audio.stop_all()
+	await create_timer(.25).timeout
 	quit()
 
-func _seed_expedition(seed_value: int) -> void:
-	while console.link.pending:
-		await process_frame
-	console.link.request({"op":"new_run","seed":seed_value})
-	while console.link.pending:
-		await process_frame
-
-func _drop_until_stage_ends() -> void:
-	while console.panel.run.phase == "playing":
-		var placed: int = console.panel.snapshot.placed
-		_press(KEY_SPACE)
-		while console.panel.snapshot.placed == placed:
-			await process_frame
-
-func _fail(message: String) -> void:
-	printerr(message)
-	quit(1)
+func _fail(message:String) -> void:
+	if not failure:
+		printerr(message)
+		failure=true
+		quit(1)

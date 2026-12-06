@@ -1,19 +1,20 @@
 config_version=5
 
 [application]
-config/name="Echo Well"
+config/name="Pleatwake"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.5", "GL Compatibility")
+boot_splash/show_image=false
 
 [display]
-window/size/viewport_width=1040
-window/size/viewport_height=680
+window/size/viewport_width=1280
+window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
-environment/defaults/default_clear_color=Color(0.055, 0.09, 0.106, 1)
+environment/defaults/default_clear_color=Color(0.89,0.90,0.84,1)
 
 [audio]
 driver/enable_input=false
