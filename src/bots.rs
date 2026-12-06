@@ -1,4 +1,4 @@
-//! 公開観測から置き場所を選び、人間と同じ操作を送る自動プレイヤー。
+//! Bots choose placements from public observations and send the same actions as a human.
 
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -13,7 +13,7 @@ enum Strategy {
     Search,
 }
 
-/// 盤面生成とは独立した SplitMix64。探索時にゲーム側の乱数を読まない。
+/// SplitMix64 for decisions; search never reads the stone generator.
 struct Decisions(u64);
 
 impl Decisions {
@@ -39,7 +39,7 @@ struct Placement {
     commands: Vec<Action>,
 }
 
-/// 列を最短で移動してから必要なら反転し、途中の重力で固定される場合はそこで終える。
+/// Take the shortest path to the column, flip if needed, and stop if gravity locks the pair.
 fn route(
     board: &Board,
     mut piece: Piece,
@@ -98,7 +98,7 @@ fn choices(board: &Board, piece: Piece, gravity: u32, interval: u32) -> Vec<Plac
     placements
 }
 
-/// ローカル盤面にだけ着地・消去を適用し、盤面規則を本体と共有する。
+/// Predict locks and clears on a local copy using the game's board rules.
 fn try_placement(board: &Board, piece: Piece) -> (Board, i64) {
     let mut after = Board(board.0);
     after.lock(piece);
@@ -154,7 +154,7 @@ fn choose(
                     4 * additional + shape_value(&result)
                 })
                 .max()
-                .expect("出現可能なら直下への着地が可能");
+                .expect("a spawned pair can always drop straight down");
             value = 4 * points + future;
         }
         if value > best_value {
@@ -204,7 +204,7 @@ fn play(strategy: Strategy, seed: u64, cap: u32, colors: u8) -> Result<Run, Stri
             return Ok(run);
         }
         let board = visible_board(&snapshot);
-        let piece = snapshot.active.ok_or("動作中の石がありません")?;
+        let piece = snapshot.active.ok_or("running game has no active pair")?;
         let placements = choices(&board, piece, snapshot.gravity_in, snapshot.interval);
         if placements.is_empty() {
             return Err(format!(
@@ -251,12 +251,12 @@ fn play(strategy: Strategy, seed: u64, cap: u32, colors: u8) -> Result<Run, Stri
 
 fn distribution(mut values: Vec<u64>) -> Value {
     values.sort_unstable();
-    // 最近順位法。打ち切りゲームの生存手数は下限としてそのまま集計する。
+    // Nearest-rank quantiles. Capped games contribute a lower bound on survival.
     let quantile = |percent: usize| values[(percent * values.len()).div_ceil(100) - 1];
     json!({"min": values[0], "p10":quantile(10),"p50":quantile(50),"p90":quantile(90),"max":values.last()})
 }
 
-/// 指定した連続シードを各1局ずつ実行し、集計とシード別の内訳を返す。
+/// Run one game per seed in a contiguous range; return the aggregate and individual results.
 pub fn batch(
     strategy: &str,
     start: u64,

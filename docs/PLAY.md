@@ -1,29 +1,33 @@
-# 反響井戸 · ECHO WELL
+# How to play Echo Well
 
-落ちてくる縦2個の石を動かし、同じ形の石で**別の形を1個だけ挟んで**ください。縦か横に「○ △ ○」がそろうと、3個が消えます。「○ ○ ○」は残ります。たとえば床に「○ △」が並んでいたら、組の下側を「○」にしてその右に落としてみましょう。
+Guide a falling pair so that two matching shapes **sandwich one different shape**, in a row or a column. **○ △ ○ clears all three stones; ○ ○ ○ stays.** If the floor already has ○ △ side by side, flip the falling pair so a circle is on the bottom, then drop it just to their right.
 
-## 起動
+## Start a game
 
-Linux x86_64 版はアーカイブを展開し、中のディレクトリで次を実行します。ゲーム本体と Godot は同梱しているため、開発ツールのインストールは不要です。日本語の画面表示に必要な文字も同梱しています。実行には glibc 2.34 以上、libgcc_s.so.1、Godot の Compatibility 描画に対応した Linux デスクトップが必要です。
+Extract the Linux x86_64 archive and run this command from the extracted directory:
 
 ```sh
 ./play.sh
 ```
 
-最初は静止しています。Enter で開始します。暗い輪郭は現在の着地点、次の2石は次回落ちてくる組です。画面下の操作ボタンもクリックできます。
+The game and Godot are included; no development tools are needed. You need a Linux desktop with glibc 2.34 or newer, `libgcc_s.so.1`, and support for Godot's Compatibility renderer.
 
-| キー | 操作 |
-|---|---|
-| ← → または A D | 左右に1列移動 |
-| ↑、W または X | 上下の石を入れ替える |
-| ↓ または S | 1段落とす。足元が埋まっていれば固定 |
-| Space | 着地点へすぐ固定 |
-| P または Esc | 一時停止・再開 |
-| R | 新しい組で最初から |
-| M | 音のオン・オフ |
+The board starts paused. Press **Enter** to begin. The outline shows where the falling pair would land; the preview shows the pair that comes next. You can also click the controls below the board.
 
-交差した模様は一度に消え、共有した石は1個と数えます。空いた場所に上の石が落ちて別の模様ができると連鎖です。同じ手の1波目は1個10点、2波目は20点、3波目は30点です。
+| Key | Action |
+| --- | --- |
+| ← / → or A / D | Move one column left or right |
+| ↑, W, or X | Flip the pair: swap its top and bottom stones |
+| ↓ or S | Drop one row, or lock if the pair cannot move down |
+| Space | Drop straight to the landing outline and lock |
+| P or Esc | Pause or resume |
+| R | Start a new game with a fresh sequence of pairs |
+| M | Mute or unmute |
 
-組を10回置くごとに落下が速くなります。画面上端の左から3列目が次の組の入り口です。そこに縦2個分の空きがなくなると終了します。得点は消した石につくため、単に早く落とすより、次の組と落下後の並びを見て置くほうが高得点を狙えます。
+## Chains and scoring
 
-ウィンドウを閉じるとローカルサーバーも終了します。最高得点と音の設定は Godot のユーザーデータに保存します。対局を記録・再生して調べる場合、同梱の CLI の `bin/echo-well --help` と `bin/echo-well replay scenarios/cascade-replay.json` が利用できます。
+All echoes formed at the same time clear in one wave. If two echoes cross, their shared stone counts once. The stones above a clear fall into the gaps. If that makes another echo, the chain continues: each stone is worth **10 points in the first wave, 20 in the second, 30 in the third**, and so on.
+
+The fall speed increases every 10 pairs you place until it reaches its maximum after 80. Keep the top two cells of the **third column from the left** open: if the next pair cannot enter after all clears finish, the game ends. Dropping quickly earns no points by itself. Look for the pattern the stones will make *after* they fall.
+
+Closing the window also stops the local server. Your high score and sound preference are saved in Godot's user data. To record or replay a game, use the bundled CLI: `bin/echo-well --help` lists its commands, and `bin/echo-well replay scenarios/cascade-replay.json` replays the included chain.

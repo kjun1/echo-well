@@ -68,7 +68,7 @@ jobs:
           tar -xzf "$archive" -C "$RUNNER_TEMP"
           cd "$RUNNER_TEMP/$PACKAGE_NAME"
           test -s README.md && test -s licenses/rust/INDEX.tsv
-          test -s licenses/Godot-COPYRIGHT.txt && test -s frontend/type/OFL.txt
+          test -s licenses/Godot-LICENSE.txt && test -s licenses/Godot-COPYRIGHT.txt
           test -s licenses/rust-stdlib/COPYRIGHT-library.html
           test -s licenses/rust-stdlib/LICENSE-MIT && test -s licenses/rust-stdlib/LICENSE-APACHE
           bin/echo-well scenario scenarios/drop.json

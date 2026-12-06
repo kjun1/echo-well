@@ -1,4 +1,4 @@
-//! 公開した「反響井戸」第1版の入力履歴を再生し、観測結果の互換性を確認する。
+//! Replay a published version-one journal and verify its observations.
 
 use std::process::Command;
 
@@ -18,7 +18,7 @@ fn first_edition_replay_reproduces_cascade_board_and_next_pair() {
     );
     let observed: Value = serde_json::from_slice(&output.stdout).unwrap();
 
-    // 8石中6石が消え、残った2石はともに最下段にある。
+    // Six of the eight stones cleared; both survivors rest on the bottom row.
     let mut board = [[0_u8; 6]; 12];
     board[11] = [0, 2, 2, 0, 0, 0];
     assert_eq!(observed["version"], "echo-well/1");

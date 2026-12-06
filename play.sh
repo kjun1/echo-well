@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ソースツリーと展開済み Linux 版の共通ランチャー。
+# Launcher for both a source checkout and an unpacked Linux release.
 set -euo pipefail
 root="$(cd -- "$(dirname -- "$0")" && pwd)"
 if [[ -x "$root/bin/echo-well" ]]; then
@@ -18,7 +18,7 @@ elif command -v godot4 >/dev/null; then
     player=godot4
 else
     player="${XDG_CACHE_HOME:-$HOME/.cache}/echo-well-tools/4.5.1/Godot_v4.5.1-stable_linux.x86_64"
-    [[ -x "$player" ]] || { echo "Godot 4.5.1 が必要です。GODOT に実行ファイルを指定してください。" >&2; exit 1; }
+    [[ -x "$player" ]] || { echo "Godot 4.5.1 is required. Set GODOT to its executable path." >&2; exit 1; }
 fi
 address_file="$(mktemp)"
 "$engine" serve 0 >"$address_file" &

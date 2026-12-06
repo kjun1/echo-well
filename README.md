@@ -1,22 +1,24 @@
-# Echo Well · 反響井戸
+# Echo Well
 
-Echo Well は、石の置き場所だけでなく、**次の対局でどんな置き方を有利にするか**も自分で選ぶ、落ちものパズルのデッキビルド・ローグライクを目指しています。ラン（一続きの挑戦）の途中で集めるのは、盤面に働く規則や能力です。同じ盤面と次の組でも、育てたビルドによって残したい石や狙いたい配置が変わるゲームを作ります。「デッキ」は規則の組み合わせを指し、カードや手札の形式はまだ決めていません。[開発方針と検討中の選択肢（Discussion #13）](https://github.com/kjun1/echo-well/discussions/13)
+Echo Well is being developed as a falling-block deckbuilding roguelike. You choose where to place a piece, but you also choose **which placements will pay off in the next encounter**. Over a run, you collect rules and abilities that change how the board works. Two builds facing the same board and the same next piece should give you different reasons to keep a stone or clear it. Here, a “deck” means a combination of rules; cards and hands are still open design questions. See the [project direction and open choices (Discussion #13)](https://github.com/kjun1/echo-well/discussions/13).
 
-## 今遊べる「反響井戸」
+## What you can play now
 
-[配布中の初期アルファ](https://github.com/kjun1/echo-well/releases/tag/v1.0.0-alpha.1)では、1局のスコアを競います。落ちてくる縦2石を動かし、同じ形の石で違う形を1個挟みます。「○ △ ○」は消え、「○ ○ ○」は残ります。今すぐ消すか、中央の石を残して次の組で連鎖を狙うかを選べます。ランを通じて能力や報酬を選ぶ機能はまだありません。現行の反響ルール（`echo-well/1`）は、新しいビルドと遊び方を比べる基準として残します。
+The playable alpha is a single-board score attack. Guide falling pairs of stones to make an *echo*: two identical shapes with a different shape between them, vertically or horizontally. **○ △ ○ clears; ○ ○ ○ stays.** Take an immediate clear, or leave the middle stone in place to set up a chain with the next pair.
 
-![14組を置き、2連鎖で220点になったゲーム画面](docs/gameplay.png)
+The alpha does not yet include runs or reward choices. Its echo ruleset, `echo-well/1`, is the baseline for comparing new builds. The [first published alpha](https://github.com/kjun1/echo-well/releases/tag/v1.0.0-alpha.1) uses the same rules and has a Japanese interface.
 
-## 遊ぶ
+![Echo Well after 14 pairs, with a score of 150 and a 30-point echo](docs/gameplay.png)
 
-**[Releases から Linux x86_64 版をダウンロード](https://github.com/kjun1/echo-well/releases)**。プレリリースのアーカイブと同名のチェックサムを取得して照合し、アーカイブを展開してください。中の `./play.sh` でゲームが起動します。Godot とヘッドレス CLI は同梱しています。
+## Play on Linux
 
-Enter で開始、← → で移動、↑ で上下入替、↓ で1段落下、Space で即時落下、P で休止です。[遊び方と動作環境](docs/PLAY.md)
+**[Download the Linux x86_64 build from Releases](https://github.com/kjun1/echo-well/releases).** Download the archive and its matching `.sha256` file. Verify the checksum before extracting the archive, then run `./play.sh` from the extracted directory. Godot and the headless CLI are included.
 
-## ソースから実行する
+Press **Enter** to start. Use **← →** to move, **↑** to swap the stones, **↓** to drop one row, **Space** to drop and lock immediately, and **P** to pause. See the [player guide and system requirements](docs/PLAY.md) for all controls.
 
-Linux の検証環境は Rust / Cargo 1.100.0、Godot 4.5.1 です。ヘッドレスでの実行に Godot は不要です。
+## Run from source
+
+The tested Linux toolchain is Rust/Cargo 1.100.0 and Godot 4.5.1. The headless game does not require Godot.
 
 ```sh
 cargo build --release --locked
@@ -25,9 +27,9 @@ target/release/echo-well batch search 10000 32 160 3
 ./play.sh
 ```
 
-描画なしでも、Rust と Bevy ECS のランタイムだけで1局が完結します。Godot はローカル WebSocket 経由で操作を送り、返ってきた状態を描画します。CLI は同じ操作で盤面を取得し、シードと操作履歴から局面を再現できます。[CLI・通信仕様](docs/protocol.md) に操作例があります。Godot が PATH にない場合は `GODOT=/absolute/path/to/godot ./play.sh` と指定してください。
+The Rust/Bevy ECS runtime plays a complete game without a display. Godot sends commands over a local WebSocket and renders the observations it receives. The CLI uses the same actions to inspect the board and reconstruct a position from a seed and action history. See the [CLI and protocol reference](docs/protocol.md) for examples. If Godot is not on your PATH, use `GODOT=/absolute/path/to/godot ./play.sh`.
 
-## 検証
+## Verify a change
 
 ```sh
 cargo test --locked
@@ -36,15 +38,14 @@ cargo clippy --locked --all-targets -- -D warnings
 ./play.sh --headless --script res://ui_smoke.gd
 ```
 
-自動プレイヤーの比較はリリースビルド後に `python3 scripts/evaluate.py`（Python 3.10 以上）で再実行できます。[基準集計](tests/data/evaluation.json)には、無作為・貪欲・先読みの3方策と2〜4種類の石を組み合わせた結果があります。
+After a release build, run `python3 scripts/evaluate.py` (Python 3.10 or newer) to reproduce the [balance baseline](tests/data/evaluation.json). It compares random placement, a one-piece heuristic, and a search that looks one pair ahead, each with two, three, and four stone types.
 
-## 開発に参加する
+## Contribute
 
-- [開発方針（Discussion #13）](https://github.com/kjun1/echo-well/discussions/13)：ゲームの狙いと未決事項を確認し、関連する議論をたどる。新しい案は [Discussions](https://github.com/kjun1/echo-well/discussions) で相談する。
-- 新方針の根拠：[6作品・12軸の比較](https://github.com/kjun1/echo-well/discussions/14) · [概念モデルと既存実装](https://github.com/kjun1/echo-well/discussions/15) · [移行・評価の進め方](https://github.com/kjun1/echo-well/discussions/16)
-- 初期アルファの記録：[ルールの採用理由](https://github.com/kjun1/echo-well/discussions/3) · [アーキテクチャ](https://github.com/kjun1/echo-well/discussions/4) · [1,728局のバランス評価](https://github.com/kjun1/echo-well/discussions/5) · [初期版の棚卸し](https://github.com/kjun1/echo-well/discussions/6)
-- [Issues](https://github.com/kjun1/echo-well/issues)：再現できる不具合や、完了条件が決まった作業を確認・登録する。
-- [Echo Well Project](https://github.com/users/kjun1/projects/2)：Issue の優先度と進み具合を見る。
-- [開発ガイド](AGENTS.md)：変更の検証、Pull Request、タグからの配布手順を確認する。
+- Start with the [project direction](https://github.com/kjun1/echo-well/discussions/13) for the goals and open questions. Use [Discussions](https://github.com/kjun1/echo-well/discussions) to propose an idea.
+- Design research: [six games compared across twelve mechanics](https://github.com/kjun1/echo-well/discussions/14) · [conceptual model and current implementation](https://github.com/kjun1/echo-well/discussions/15) · [migration and evaluation](https://github.com/kjun1/echo-well/discussions/16).
+- Alpha records: [why echoes were chosen](https://github.com/kjun1/echo-well/discussions/3) · [architecture](https://github.com/kjun1/echo-well/discussions/4) · [balance results from 1,728 games](https://github.com/kjun1/echo-well/discussions/5) · [implementation and validation inventory](https://github.com/kjun1/echo-well/discussions/6).
+- Use [Issues](https://github.com/kjun1/echo-well/issues) for reproducible bugs and work with clear acceptance criteria. See the [Echo Well project board](https://github.com/users/kjun1/projects/2) for priorities and status.
+- The [development guide](AGENTS.md) covers verification, pull requests, and tagged releases.
 
-ゲームのコードは [MIT](LICENSE)、同梱フォントは [SIL OFL 1.1](frontend/type/OFL.txt) です。[フォントの出所](frontend/type/NOTICE.txt)と、配布物内の各ライセンスを参照してください。
+The game code is [MIT licensed](LICENSE). The Linux package includes the notices for the software it bundles.

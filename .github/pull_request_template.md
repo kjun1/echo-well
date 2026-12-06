@@ -1,11 +1,11 @@
-## 関連 Issue
+## Related issue
 
 Closes #
 
-## 変更と理由
+## What changed and why
 
-<!-- 利用者にとって何が変わるか。設計判断がある場合は Discussion へリンク。 -->
+<!-- Describe what changes for players or developers. Link the relevant design discussion. -->
 
-## 検証結果
+## Verification
 
-<!-- 実行したテスト・シナリオ・対象環境と結果。未検証の項目があればここに記載。 -->
+<!-- List the checks and scenarios you ran, the environment, the results, and anything still unverified. -->

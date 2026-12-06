@@ -1,4 +1,4 @@
-"""Cargo が解決した各クレートの配布用ライセンスを集めます。"""
+"""Collect distribution notices for the crates resolved by Cargo."""
 
 import json
 import shutil
@@ -8,14 +8,14 @@ from pathlib import Path
 
 
 def collect(destination: Path) -> None:
-    """Linux 向け依存関係のライセンス原文と対応表を出力します。
+    """Copy license texts and write an index for Linux dependencies.
 
     Args:
-        destination: 配布物内でライセンスをまとめるディレクトリ。
+        destination: Directory for the notices inside the release package.
 
     Raises:
-        RuntimeError: クレートにライセンス文書が見つからない場合。
-        subprocess.CalledProcessError: Cargo が依存関係を解決できない場合。
+        RuntimeError: A crate has no recognizable license file.
+        subprocess.CalledProcessError: Cargo could not resolve the dependency metadata.
     """
     output = subprocess.check_output(
         ["cargo", "metadata", "--format-version", "1", "--locked",
@@ -30,7 +30,7 @@ def collect(destination: Path) -> None:
         candidates = [p for p in directory.iterdir()
                       if p.name.upper().startswith(("LICEN", "COPYING", "NOTICE", "UNLICENSE"))]
         if not candidates:
-            raise RuntimeError(f"{name}: ライセンス原文がありません")
+            raise RuntimeError(f"{name}: no license text found")
         target = destination / name
         target.mkdir(parents=True, exist_ok=True)
         for path in candidates:

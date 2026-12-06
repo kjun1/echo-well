@@ -1,6 +1,0 @@
-The Japanese UI uses a character subset of Noto Sans CJK JP Regular, v2.004.
-© 2014–2021 Adobe (http://www.adobe.com/).
-Font source: https://github.com/notofonts/noto-cjk/tree/Sans2.004
-Licensed under the SIL Open Font License 1.1, included in OFL.txt.
-The subset contains the Japanese strings used by the game and basic Latin.
-The title and numeric displays use fonts available on the operating system.

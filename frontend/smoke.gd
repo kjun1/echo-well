@@ -1,5 +1,5 @@
 extends SceneTree
-## 実際の Godot クライアントで対局開始・固定・再取得を往復する。
+## Start a game, lock a pair and read back the result through the real Godot client.
 
 const Link = preload("res://link.gd")
 var link := Link.new()

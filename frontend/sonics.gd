@@ -1,5 +1,5 @@
 extends AudioStreamPlayer
-## 録音素材を使わず、短い正弦波の組み合わせで操作音を作る。
+## Synthesize the game's sound cues from short sine waves.
 
 var clips := {}
 

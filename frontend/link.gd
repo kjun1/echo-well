@@ -21,13 +21,13 @@ func start() -> void:
 	stopped = false
 	remaining = 5.0
 	if peer.connect_to_url(address) != OK:
-		_fail("接続先を確認してください")
+		_fail("Invalid server address.")
 
 func request(data: Dictionary) -> bool:
 	if stopped or pending or peer.get_ready_state() != WebSocketPeer.STATE_OPEN:
 		return false
 	if peer.send_text(JSON.stringify(data)) != OK:
-		_fail("操作を送信できませんでした")
+		_fail("Could not send the request.")
 		return false
 	pending = true
 	remaining = 5.0
@@ -45,16 +45,16 @@ func _process(delta: float) -> void:
 			while not stopped and peer.get_available_packet_count() > 0:
 				var value: Variant = JSON.parse_string(peer.get_packet().get_string_from_utf8())
 				if not value is Dictionary or not value.has("ok"):
-					_fail("サーバーの応答形式を確認してください")
+					_fail("Unexpected response from the server.")
 					return
 				pending = false
 				reply.emit(value)
 		WebSocketPeer.STATE_CLOSED:
-			_fail("ローカルサーバーに接続できません")
+			_fail("The local server is unavailable.")
 	if not connected_once or pending:
 		remaining -= delta
 		if remaining <= 0.0:
-			_fail("サーバーから応答がありません")
+			_fail("The server did not respond.")
 
 func _fail(reason: String) -> void:
 	stopped = true

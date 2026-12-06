@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# 公式 Godot を内包し、Rust も Godot も未導入の Linux デスクトップで起動できる形にする。
+# Bundle the official Godot binary so players need neither Rust nor a separate Godot install.
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 [[ "$(uname -sm)" == 'Linux x86_64' ]] || { echo 'Linux x86_64 required' >&2; exit 1; }
-# panic の位置などを残しつつ、ビルドした人のディレクトリ名を埋め込まない。
-# 後ろの指定ほど優先されるため、より具体的なパスを後ろに置く。
+# Keep useful panic locations without embedding the builder's local directories.
+# The last matching remap wins, so list the more specific paths last.
 project="$(pwd -P)"
 cargo_home="$(cd -- "${CARGO_HOME:-$HOME/.cargo}" && pwd -P)"
 remaps=(
@@ -30,7 +30,7 @@ if [[ ! -f "$zip_path" ]]; then
     curl -fL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -o "$stage/godot.zip"
     cp "$stage/godot.zip" "$zip_path"
 fi
-# 4.5.1 の公式 SHA512-SUMS.txt。
+# Digest from the official 4.5.1 SHA512-SUMS.txt.
 digest='5bccbed65a94b82c7c319fdb15719ee8113a6e503976cc54e16f1c61fe95f3d74e5e40b8449b5bb89ff7f424574c20af01a4f5ef08b389e4dc338b245185b0b9'
 echo "$digest  $zip_path" | sha512sum --check --status
 unzip -p "$zip_path" Godot_v4.5.1-stable_linux.x86_64 >"$pkg/bin/godot"
@@ -41,7 +41,7 @@ cp docs/PLAY.md "$pkg/README.md"
 cp scenarios/*.json "$pkg/scenarios/"
 (cd frontend && tar --exclude='.godot' -cf - .) | tar -xf - -C "$pkg/frontend"
 python3 scripts/notices.py "$pkg/licenses/rust"
-# std は実行ファイルに静的リンクされるため、Cargo.lock 外の表示も収録する。
+# The standard library is statically linked and needs notices beyond the Cargo.lock packages.
 stdlib="$pkg/licenses/rust-stdlib"
 mkdir -p "$stdlib"
 rust_doc="$(rustc --print sysroot)/share/doc/rust"
@@ -55,7 +55,7 @@ for notice in LICENSE.txt COPYRIGHT.txt; do
     curl -fsSL --retry 2 "https://raw.githubusercontent.com/godotengine/godot/4.5.1-stable/$notice" -o "$pkg/licenses/Godot-$notice"
 done
 if LC_ALL=C grep -aF -e "$HOME/" -e "$cargo_home/" -e "$project/" "$pkg/bin/echo-well" >/dev/null; then
-    echo 'ゲーム実行ファイルにローカルのパスが残っています' >&2
+    echo 'The game executable still contains a local build path.' >&2
     exit 1
 fi
 tar --numeric-owner --owner=0 --group=0 -C "$stage" -czf "$stage/$name.tar.gz" "$name"
