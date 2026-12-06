@@ -89,3 +89,12 @@ msgstr "Parried %d damage"
 
 msgid "CASCADE_CAPTION"
 msgstr "Cascade · Wave %d"
+
+msgid "STRIKE_DUE"
+msgstr "!  THREAT"
+
+msgid "FOE_DEFEATED"
+msgstr "%s defeated"
+
+msgid "FINAL_HIT"
+msgstr "%s  /  Finishing hit"

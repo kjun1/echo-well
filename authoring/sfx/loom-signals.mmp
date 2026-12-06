@@ -162,6 +162,82 @@
           <note pos="20" key="69" len="7" vol="58" pan="0" pitch="0" />
         </pattern>
       </track>
+      <track type="0" name="Forecast / hollow reeds" muted="0" solo="0">
+        <instrumenttrack vol="45" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="0" vol0="72" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="1" vol1="22" coarse1="12" finel1="0" finer1="0" pan1="0" wavetype2="0" vol2="6" coarse2="19" finel2="0" finer2="0" pan2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="0" fcut="2050" fres="0.71">
+            <elvol amt="1" pdel="0" att="0.016" hold="0" dec="0.115" sustain="0.22" rel="0.12" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Soft double call / E to D" pos="1728" len="192" steps="16" muted="0">
+          <note pos="0" key="52" len="9" vol="72" pan="0" pitch="0" />
+          <note pos="22" key="50" len="13" vol="86" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="Unravel / falling hull" muted="0" solo="0">
+        <instrumenttrack vol="30" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="kicker">
+            <kicker startfreq="168" endfreq="72" decay="175" dist="1.2" distend="1" env="1" slope="0.82" noise="0" click="0.045" gain="1" startnote="0" endnote="0" version="1" />
+          </instrument>
+        </instrumenttrack>
+        <pattern type="1" name="Close body hit" pos="1920" len="192" steps="16" muted="0">
+          <note pos="0" key="38" len="22" vol="92" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="Unravel / creased paper" muted="0" solo="0">
+        <instrumenttrack vol="32" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="2" vol0="39" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="1" vol1="38" coarse1="7" finel1="-9" finer1="-9" pan1="0" wavetype2="2" vol2="23" coarse2="11" finel2="12" finer2="12" pan2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="0" fcut="1480" fres="0.71">
+            <elvol amt="1" pdel="0" att="0.002" hold="0" dec="0.125" sustain="0.19" rel="0.112" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Grain tears in three short folds" pos="1920" len="192" steps="16" muted="0">
+          <note pos="0" key="48" len="2" vol="78" pan="0" pitch="0" />
+          <note pos="6" key="44" len="4" vol="69" pan="0" pitch="0" />
+          <note pos="13" key="38" len="10" vol="88" pan="0" pitch="0" />
+          <note pos="25" key="26" len="17" vol="63" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="Landfall / ribbon melody" muted="0" solo="0">
+        <instrumenttrack vol="44" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="1" vol0="64" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="0" vol1="32" coarse1="0" finel1="-3" finer1="-3" pan1="0" wavetype2="0" vol2="4" coarse2="12" finel2="0" finer2="0" pan2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="0" fcut="4350" fres="0.71">
+            <elvol amt="1" pdel="0" att="0.008" hold="0" dec="0.195" sustain="0.33" rel="0.205" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Lift A C E / land on D" pos="2112" len="192" steps="16" muted="0">
+          <note pos="0" key="57" len="9" vol="83" pan="0" pitch="0" />
+          <note pos="15" key="60" len="6" vol="74" pan="0" pitch="0" />
+          <note pos="24" key="64" len="18" vol="87" pan="0" pitch="0" />
+          <note pos="49" key="62" len="25" vol="92" pan="0" pitch="0" />
+          <note pos="82" key="64" len="10" vol="54" pan="0" pitch="0" />
+          <note pos="97" key="62" len="24" vol="70" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="Landfall / open fifths" muted="0" solo="0">
+        <instrumenttrack vol="38" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="0" vol0="72" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="1" vol1="23" coarse1="12" finel1="0" finer1="0" pan1="0" wavetype2="0" vol2="5" coarse2="19" finel2="0" finer2="0" pan2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="0" fcut="2290" fres="0.71">
+            <elvol amt="1" pdel="0" att="0.027" hold="0" dec="0.23" sustain="0.29" rel="0.2" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="A and E / D minor answer" pos="2112" len="192" steps="16" muted="0">
+          <note pos="2" key="45" len="23" vol="61" pan="0" pitch="0" />
+          <note pos="5" key="52" len="21" vol="49" pan="0" pitch="0" />
+          <note pos="49" key="38" len="54" vol="80" pan="0" pitch="0" />
+          <note pos="53" key="45" len="50" vol="61" pan="0" pitch="0" />
+          <note pos="57" key="53" len="43" vol="47" pan="0" pitch="0" />
+          <note pos="97" key="50" len="23" vol="39" pan="0" pitch="0" />
+        </pattern>
+      </track>
     </trackcontainer>
     <fxmixer visible="0">
       <fxchannel num="0" name="Master" volume="0.84" muted="0" soloed="0">

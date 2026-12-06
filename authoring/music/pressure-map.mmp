@@ -1,0 +1,2511 @@
+<?xml version="1.0"?>
+<!DOCTYPE lmms-project>
+<lmms-project type="song" version="1.0" creator="LMMS" creatorversion="1.2.2">
+  <head bpm="132" mastervol="64" masterpitch="0" timesig_numerator="4" timesig_denominator="4" />
+  <song>
+    <trackcontainer type="song" visible="1">
+      <track type="0" name="01  Keel | short centered kick" muted="0" solo="0">
+        <instrumenttrack vol="67" pan="0" fxch="1" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="kicker">
+            <kicker startfreq="158" endfreq="58" decay="139" dist="0.92" distend="0.85" env="1.1" slope="0.72" noise="0" click="0.045" gain="1" startnote="0" endnote="0" version="1" />
+          </instrument>
+          <eldata fwet="0" ftype="0" fcut="14000" fres="0.7">
+            <elvol amt="1" pdel="0" att="0.012" hold="0.1" dec="0.08" sustain="0.99" rel="0.08" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Head / brass horizon I" pos="0" len="768" steps="64" muted="0">
+          <note pos="0" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="120" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="192" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="264" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="360" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="384" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="504" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="552" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="576" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="648" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="696" key="24" len="14" vol="74" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Head / brass horizon II" pos="768" len="768" steps="64" muted="0">
+          <note pos="0" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="120" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="192" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="264" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="360" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="384" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="504" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="552" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="576" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="648" key="24" len="14" vol="88" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply I" pos="1536" len="768" steps="64" muted="0">
+          <note pos="0" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="120" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="192" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="264" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="360" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="384" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="456" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="504" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="566" key="24" len="10" vol="74" pan="0" pitch="0" />
+          <note pos="576" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="648" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="696" key="24" len="14" vol="74" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply II" pos="2304" len="768" steps="64" muted="0">
+          <note pos="0" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="120" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="192" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="264" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="360" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="384" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="456" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="504" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="566" key="24" len="10" vol="74" pan="0" pitch="0" />
+          <note pos="576" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="696" key="24" len="14" vol="88" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water I" pos="3072" len="768" steps="64" muted="0">
+          <note pos="192" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="312" key="24" len="14" vol="76" pan="0" pitch="0" />
+          <note pos="576" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="696" key="24" len="14" vol="76" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water II" pos="3840" len="768" steps="64" muted="0">
+          <note pos="0" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="120" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="192" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="264" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="360" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="384" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="504" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="552" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="576" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="648" key="24" len="14" vol="88" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread I" pos="4608" len="768" steps="64" muted="0">
+          <note pos="0" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="120" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="192" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="264" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="360" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="384" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="504" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="552" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="576" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="648" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="696" key="24" len="14" vol="74" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread II" pos="5376" len="768" steps="64" muted="0">
+          <note pos="0" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="120" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="192" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="264" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="360" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="384" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="504" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="552" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="576" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="696" key="24" len="14" vol="88" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail I" pos="6144" len="768" steps="64" muted="0">
+          <note pos="0" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="120" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="192" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="264" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="360" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="384" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="456" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="504" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="566" key="24" len="10" vol="74" pan="0" pitch="0" />
+          <note pos="576" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="648" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="696" key="24" len="14" vol="74" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail II" pos="6912" len="768" steps="64" muted="0">
+          <note pos="0" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="120" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="192" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="264" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="360" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="384" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="456" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="504" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="566" key="24" len="10" vol="74" pan="0" pitch="0" />
+          <note pos="576" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="696" key="24" len="14" vol="88" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn I" pos="7680" len="768" steps="64" muted="0">
+          <note pos="0" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="120" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="192" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="264" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="360" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="384" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="504" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="552" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="576" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="648" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="696" key="24" len="14" vol="74" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn II" pos="8448" len="768" steps="64" muted="0">
+          <note pos="0" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="120" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="192" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="264" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="360" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="384" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="504" key="24" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="552" key="24" len="14" vol="74" pan="0" pitch="0" />
+          <note pos="576" key="24" len="14" vol="100" pan="0" pitch="0" />
+          <note pos="648" key="24" len="14" vol="88" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="02  Fold | filtered clap" muted="0" solo="0">
+        <instrumenttrack vol="59" pan="0" fxch="1" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="6" vol0="82" coarse0="0" finel0="0" finer0="0" pan0="0" phoffset0="0" stphdetun0="0" wavetype1="1" vol1="14" coarse1="-12" finel1="0" finer1="0" pan1="0" phoffset1="0" stphdetun1="0" wavetype2="6" vol2="4" coarse2="0" finel2="0" finer2="0" pan2="0" phoffset2="0" stphdetun2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="1" fcut="1030" fres="0.73">
+            <elvol amt="1" pdel="0" att="0.001" hold="0" dec="0.071" sustain="0.11" rel="0.043" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Head / brass horizon I" pos="0" len="768" steps="64" muted="0">
+          <note pos="48" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="144" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="240" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="336" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="432" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="528" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="624" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="720" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="758" key="51" len="10" vol="36" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Head / brass horizon II" pos="768" len="768" steps="64" muted="0">
+          <note pos="48" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="144" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="240" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="336" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="432" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="528" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="624" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="720" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="758" key="51" len="10" vol="36" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply I" pos="1536" len="768" steps="64" muted="0">
+          <note pos="48" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="144" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="240" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="336" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="432" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="528" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="624" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="720" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="758" key="51" len="10" vol="36" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply II" pos="2304" len="768" steps="64" muted="0">
+          <note pos="48" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="144" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="240" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="336" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="432" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="528" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="624" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="720" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="758" key="51" len="10" vol="36" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water I" pos="3072" len="768" steps="64" muted="0">
+          <note pos="144" key="51" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="336" key="51" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="528" key="51" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="720" key="51" len="14" vol="61" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water II" pos="3840" len="768" steps="64" muted="0">
+          <note pos="48" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="144" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="240" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="336" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="432" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="528" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="624" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="720" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="758" key="51" len="10" vol="36" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread I" pos="4608" len="768" steps="64" muted="0">
+          <note pos="48" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="144" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="240" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="336" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="432" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="528" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="624" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="720" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="758" key="51" len="10" vol="36" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread II" pos="5376" len="768" steps="64" muted="0">
+          <note pos="48" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="144" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="240" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="336" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="432" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="528" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="624" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="720" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="758" key="51" len="10" vol="36" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail I" pos="6144" len="768" steps="64" muted="0">
+          <note pos="48" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="144" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="240" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="336" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="432" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="528" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="624" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="720" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="758" key="51" len="10" vol="36" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail II" pos="6912" len="768" steps="64" muted="0">
+          <note pos="48" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="144" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="240" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="336" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="432" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="528" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="624" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="720" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="758" key="51" len="10" vol="36" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn I" pos="7680" len="768" steps="64" muted="0">
+          <note pos="48" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="144" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="240" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="336" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="432" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="528" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="624" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="720" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="758" key="51" len="10" vol="36" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn II" pos="8448" len="768" steps="64" muted="0">
+          <note pos="48" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="144" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="240" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="336" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="432" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="528" key="51" len="14" vol="94" pan="0" pitch="0" />
+          <note pos="624" key="51" len="14" vol="98" pan="0" pitch="0" />
+          <note pos="720" key="51" len="14" vol="94" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="03  Clap shell | backbeat body" muted="0" solo="0">
+        <instrumenttrack vol="25" pan="0" fxch="1" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="kicker">
+            <kicker startfreq="279" endfreq="181" decay="78" dist="0.92" distend="0.85" env="1.1" slope="0.72" noise="0" click="0.045" gain="1" startnote="0" endnote="0" version="1" />
+          </instrument>
+          <eldata fwet="0" ftype="0" fcut="14000" fres="0.7">
+            <elvol amt="1" pdel="0" att="0.012" hold="0.1" dec="0.08" sustain="0.99" rel="0.08" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Head / brass horizon I" pos="0" len="768" steps="64" muted="0">
+          <note pos="48" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="144" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="240" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="336" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="432" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="528" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="624" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="720" key="31" len="14" vol="91" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Head / brass horizon II" pos="768" len="768" steps="64" muted="0">
+          <note pos="48" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="144" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="240" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="336" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="432" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="528" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="624" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="720" key="31" len="14" vol="91" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply I" pos="1536" len="768" steps="64" muted="0">
+          <note pos="48" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="144" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="240" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="336" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="432" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="528" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="624" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="720" key="31" len="14" vol="91" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply II" pos="2304" len="768" steps="64" muted="0">
+          <note pos="48" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="144" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="240" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="336" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="432" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="528" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="624" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="720" key="31" len="14" vol="91" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water I" pos="3072" len="768" steps="64" muted="0">
+          <note pos="144" key="31" len="14" vol="51" pan="0" pitch="0" />
+          <note pos="336" key="31" len="14" vol="51" pan="0" pitch="0" />
+          <note pos="528" key="31" len="14" vol="51" pan="0" pitch="0" />
+          <note pos="720" key="31" len="14" vol="51" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water II" pos="3840" len="768" steps="64" muted="0">
+          <note pos="48" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="144" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="240" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="336" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="432" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="528" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="624" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="720" key="31" len="14" vol="91" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread I" pos="4608" len="768" steps="64" muted="0">
+          <note pos="48" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="144" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="240" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="336" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="432" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="528" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="624" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="720" key="31" len="14" vol="91" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread II" pos="5376" len="768" steps="64" muted="0">
+          <note pos="48" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="144" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="240" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="336" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="432" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="528" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="624" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="720" key="31" len="14" vol="91" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail I" pos="6144" len="768" steps="64" muted="0">
+          <note pos="48" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="144" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="240" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="336" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="432" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="528" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="624" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="720" key="31" len="14" vol="91" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail II" pos="6912" len="768" steps="64" muted="0">
+          <note pos="48" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="144" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="240" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="336" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="432" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="528" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="624" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="720" key="31" len="14" vol="91" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn I" pos="7680" len="768" steps="64" muted="0">
+          <note pos="48" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="144" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="240" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="336" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="432" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="528" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="624" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="720" key="31" len="14" vol="91" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn II" pos="8448" len="768" steps="64" muted="0">
+          <note pos="48" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="144" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="240" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="336" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="432" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="528" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="624" key="31" len="14" vol="91" pan="0" pitch="0" />
+          <note pos="720" key="31" len="14" vol="91" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="04  Teeth | closed hat" muted="0" solo="0">
+        <instrumenttrack vol="26" pan="-30" fxch="2" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="6" vol0="83" coarse0="0" finel0="0" finer0="0" pan0="0" phoffset0="0" stphdetun0="0" wavetype1="3" vol1="10" coarse1="19" finel1="0" finer1="0" pan1="0" phoffset1="0" stphdetun1="0" wavetype2="0" vol2="7" coarse2="24" finel2="0" finer2="0" pan2="0" phoffset2="0" stphdetun2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="1" fcut="6350" fres="0.7">
+            <elvol amt="1" pdel="0" att="0.001" hold="0" dec="0.044" sustain="0.11" rel="0.021" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Head / brass horizon I" pos="0" len="768" steps="64" muted="0">
+          <note pos="24" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="62" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="72" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="96" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="120" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="158" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="168" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="216" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="230" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="264" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="288" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="312" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="326" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="360" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="374" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="384" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="408" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="446" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="456" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="480" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="504" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="542" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="552" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="600" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="614" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="648" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="672" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="696" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="710" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="744" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="758" key="79" len="10" vol="33" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Head / brass horizon II" pos="768" len="768" steps="64" muted="0">
+          <note pos="0" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="24" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="62" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="72" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="96" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="120" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="158" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="168" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="216" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="230" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="264" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="288" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="312" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="326" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="360" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="374" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="384" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="408" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="446" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="456" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="480" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="504" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="542" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="552" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="600" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="614" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="648" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="672" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="696" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="710" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="744" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="758" key="79" len="10" vol="33" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply I" pos="1536" len="768" steps="64" muted="0">
+          <note pos="0" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="24" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="62" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="72" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="96" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="120" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="158" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="168" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="216" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="230" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="264" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="288" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="312" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="326" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="360" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="374" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="384" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="408" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="446" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="456" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="480" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="504" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="542" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="552" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="600" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="614" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="648" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="672" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="696" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="710" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="744" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="758" key="79" len="10" vol="33" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply II" pos="2304" len="768" steps="64" muted="0">
+          <note pos="0" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="24" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="62" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="72" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="96" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="120" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="158" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="168" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="216" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="230" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="264" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="288" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="312" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="326" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="360" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="374" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="384" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="408" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="446" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="456" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="480" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="504" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="542" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="552" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="600" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="614" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="648" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="672" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="696" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="710" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="744" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="758" key="79" len="10" vol="33" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water I" pos="3072" len="768" steps="64" muted="0">
+          <note pos="24" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="72" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="120" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="168" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="216" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="264" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="312" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="360" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="408" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="456" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="504" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="552" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="600" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="648" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="696" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="744" key="79" len="14" vol="61" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water II" pos="3840" len="768" steps="64" muted="0">
+          <note pos="0" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="24" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="62" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="72" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="96" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="120" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="158" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="168" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="216" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="230" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="264" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="288" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="312" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="326" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="360" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="374" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="384" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="408" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="446" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="456" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="480" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="504" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="542" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="552" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="600" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="614" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="648" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="672" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="696" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="710" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="744" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="758" key="79" len="10" vol="33" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread I" pos="4608" len="768" steps="64" muted="0">
+          <note pos="0" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="24" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="62" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="72" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="96" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="120" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="158" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="168" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="216" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="230" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="264" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="288" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="312" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="326" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="360" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="374" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="384" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="408" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="446" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="456" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="480" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="504" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="542" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="552" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="600" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="614" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="648" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="672" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="696" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="710" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="744" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="758" key="79" len="10" vol="33" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread II" pos="5376" len="768" steps="64" muted="0">
+          <note pos="0" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="24" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="62" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="72" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="96" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="120" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="158" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="168" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="216" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="230" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="264" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="288" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="312" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="326" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="360" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="374" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="384" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="408" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="446" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="456" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="480" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="504" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="542" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="552" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="600" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="614" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="648" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="672" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="696" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="710" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="744" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="758" key="79" len="10" vol="33" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail I" pos="6144" len="768" steps="64" muted="0">
+          <note pos="0" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="24" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="62" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="72" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="96" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="120" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="158" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="168" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="216" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="230" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="264" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="288" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="312" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="326" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="360" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="374" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="384" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="408" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="446" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="456" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="480" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="504" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="542" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="552" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="600" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="614" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="648" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="672" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="696" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="710" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="744" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="758" key="79" len="10" vol="33" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail II" pos="6912" len="768" steps="64" muted="0">
+          <note pos="0" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="24" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="62" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="72" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="96" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="120" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="158" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="168" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="216" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="230" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="264" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="288" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="312" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="326" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="360" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="374" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="384" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="408" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="446" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="456" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="480" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="504" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="542" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="552" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="600" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="614" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="648" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="672" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="696" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="710" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="744" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="758" key="79" len="10" vol="33" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn I" pos="7680" len="768" steps="64" muted="0">
+          <note pos="0" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="24" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="62" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="72" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="96" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="120" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="158" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="168" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="216" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="230" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="264" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="288" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="312" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="326" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="360" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="374" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="384" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="408" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="446" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="456" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="480" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="504" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="542" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="552" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="600" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="614" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="648" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="672" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="696" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="710" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="744" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="758" key="79" len="10" vol="33" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn II" pos="8448" len="768" steps="64" muted="0">
+          <note pos="0" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="24" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="62" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="72" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="96" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="120" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="158" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="168" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="216" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="230" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="264" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="288" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="312" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="326" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="360" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="374" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="384" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="408" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="446" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="456" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="480" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="504" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="542" key="79" len="10" vol="33" pan="0" pitch="0" />
+          <note pos="552" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="600" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="624" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="648" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="696" key="79" len="14" vol="61" pan="0" pitch="0" />
+          <note pos="720" key="79" len="14" vol="47" pan="0" pitch="0" />
+          <note pos="744" key="79" len="14" vol="61" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="05  Spindles | shaker" muted="0" solo="0">
+        <instrumenttrack vol="18" pan="40" fxch="2" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="6" vol0="70" coarse0="0" finel0="0" finer0="0" pan0="0" phoffset0="0" stphdetun0="0" wavetype1="1" vol1="22" coarse1="24" finel1="0" finer1="0" pan1="0" phoffset1="0" stphdetun1="0" wavetype2="0" vol2="8" coarse2="31" finel2="0" finer2="0" pan2="0" phoffset2="0" stphdetun2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="2" fcut="6240" fres="0.85">
+            <elvol amt="1" pdel="0" att="0.008" hold="0" dec="0.079" sustain="0.11" rel="0.033" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Traverse / low reply I" pos="1536" len="768" steps="64" muted="0">
+          <note pos="14" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="86" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="134" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="182" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="230" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="278" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="302" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="350" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="398" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="470" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="518" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="566" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="614" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="662" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="686" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="734" key="73" len="10" vol="34" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply II" pos="2304" len="768" steps="64" muted="0">
+          <note pos="14" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="86" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="134" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="182" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="230" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="278" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="302" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="350" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="398" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="470" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="518" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="566" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="614" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="662" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="686" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="734" key="73" len="10" vol="34" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread I" pos="4608" len="768" steps="64" muted="0">
+          <note pos="14" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="86" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="134" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="182" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="230" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="278" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="302" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="350" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="398" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="470" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="518" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="566" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="614" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="662" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="686" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="734" key="73" len="10" vol="34" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread II" pos="5376" len="768" steps="64" muted="0">
+          <note pos="14" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="86" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="134" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="182" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="230" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="278" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="302" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="350" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="398" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="470" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="518" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="566" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="614" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="662" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="686" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="734" key="73" len="10" vol="34" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail I" pos="6144" len="768" steps="64" muted="0">
+          <note pos="14" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="86" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="134" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="182" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="230" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="278" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="302" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="350" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="398" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="470" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="518" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="566" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="614" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="662" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="686" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="734" key="73" len="10" vol="34" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail II" pos="6912" len="768" steps="64" muted="0">
+          <note pos="14" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="86" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="134" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="182" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="230" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="278" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="302" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="350" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="398" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="470" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="518" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="566" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="614" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="662" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="686" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="734" key="73" len="10" vol="34" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn I" pos="7680" len="768" steps="64" muted="0">
+          <note pos="14" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="86" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="134" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="182" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="230" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="278" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="302" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="350" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="398" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="470" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="518" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="566" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="614" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="662" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="686" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="734" key="73" len="10" vol="34" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn II" pos="8448" len="768" steps="64" muted="0">
+          <note pos="14" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="86" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="134" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="182" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="230" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="278" key="73" len="10" vol="49" pan="0" pitch="0" />
+          <note pos="302" key="73" len="10" vol="34" pan="0" pitch="0" />
+          <note pos="350" key="73" len="10" vol="34" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="06  Needle air | open metal" muted="0" solo="0">
+        <instrumenttrack vol="24" pan="48" fxch="2" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="6" vol0="65" coarse0="0" finel0="0" finer0="0" pan0="0" phoffset0="0" stphdetun0="0" wavetype1="3" vol1="16" coarse1="19" finel1="0" finer1="0" pan1="0" phoffset1="0" stphdetun1="0" wavetype2="2" vol2="19" coarse2="24" finel2="0" finer2="0" pan2="0" phoffset2="0" stphdetun2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="1" fcut="5090" fres="0.66">
+            <elvol amt="1" pdel="0" att="0.003" hold="0" dec="0.147" sustain="0.16" rel="0.073" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Head / brass horizon I" pos="0" len="768" steps="64" muted="0">
+          <note pos="168" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="264" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="552" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="648" key="75" len="14" vol="67" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Head / brass horizon II" pos="768" len="768" steps="64" muted="0">
+          <note pos="168" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="264" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="552" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="648" key="75" len="14" vol="67" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply I" pos="1536" len="768" steps="64" muted="0">
+          <note pos="168" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="264" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="360" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="552" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="648" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="744" key="75" len="14" vol="67" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply II" pos="2304" len="768" steps="64" muted="0">
+          <note pos="168" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="264" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="360" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="552" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="648" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="744" key="75" len="14" vol="67" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water II" pos="3840" len="768" steps="64" muted="0">
+          <note pos="168" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="264" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="552" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="648" key="75" len="14" vol="67" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread I" pos="4608" len="768" steps="64" muted="0">
+          <note pos="168" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="264" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="552" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="648" key="75" len="14" vol="67" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread II" pos="5376" len="768" steps="64" muted="0">
+          <note pos="168" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="264" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="552" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="648" key="75" len="14" vol="67" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail I" pos="6144" len="768" steps="64" muted="0">
+          <note pos="168" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="264" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="360" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="552" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="648" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="744" key="75" len="14" vol="67" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail II" pos="6912" len="768" steps="64" muted="0">
+          <note pos="168" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="264" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="360" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="552" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="648" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="744" key="75" len="14" vol="67" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn I" pos="7680" len="768" steps="64" muted="0">
+          <note pos="168" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="264" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="552" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="648" key="75" len="14" vol="67" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn II" pos="8448" len="768" steps="64" muted="0">
+          <note pos="168" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="264" key="75" len="14" vol="67" pan="0" pitch="0" />
+          <note pos="552" key="75" len="14" vol="67" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="07  Treadle | wooden rim" muted="0" solo="0">
+        <instrumenttrack vol="28" pan="-42" fxch="2" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="1" vol0="52" coarse0="0" finel0="0" finer0="0" pan0="0" phoffset0="0" stphdetun0="0" wavetype1="0" vol1="32" coarse1="19" finel1="0" finer1="0" pan1="0" phoffset1="0" stphdetun1="0" wavetype2="3" vol2="16" coarse2="23" finel2="0" finer2="0" pan2="0" phoffset2="0" stphdetun2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="2" fcut="1290" fres="0.82">
+            <elvol amt="1" pdel="0" att="0.001" hold="0" dec="0.082" sustain="0.03" rel="0.042" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Head / brass horizon I" pos="0" len="768" steps="64" muted="0">
+          <note pos="38" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="134" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="278" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="350" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="422" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="518" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="662" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="734" key="69" len="10" vol="64" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Head / brass horizon II" pos="768" len="768" steps="64" muted="0">
+          <note pos="38" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="134" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="278" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="350" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="422" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="518" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="662" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="734" key="69" len="10" vol="64" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply I" pos="1536" len="768" steps="64" muted="0">
+          <note pos="38" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="134" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="278" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="350" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="422" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="518" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="662" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="734" key="69" len="10" vol="64" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply II" pos="2304" len="768" steps="64" muted="0">
+          <note pos="38" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="134" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="278" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="350" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="422" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="518" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="662" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="734" key="69" len="10" vol="64" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water I" pos="3072" len="768" steps="64" muted="0">
+          <note pos="326" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="710" key="69" len="10" vol="64" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water II" pos="3840" len="768" steps="64" muted="0">
+          <note pos="38" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="134" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="278" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="350" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="422" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="518" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="662" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="734" key="69" len="10" vol="64" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread I" pos="4608" len="768" steps="64" muted="0">
+          <note pos="38" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="134" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="278" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="350" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="422" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="518" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="662" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="734" key="69" len="10" vol="64" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread II" pos="5376" len="768" steps="64" muted="0">
+          <note pos="38" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="134" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="278" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="350" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="422" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="518" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="662" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="734" key="69" len="10" vol="64" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail I" pos="6144" len="768" steps="64" muted="0">
+          <note pos="38" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="134" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="278" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="350" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="422" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="518" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="662" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="734" key="69" len="10" vol="64" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail II" pos="6912" len="768" steps="64" muted="0">
+          <note pos="38" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="134" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="278" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="350" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="422" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="518" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="662" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="734" key="69" len="10" vol="64" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn I" pos="7680" len="768" steps="64" muted="0">
+          <note pos="38" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="134" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="278" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="350" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="422" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="518" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="662" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="734" key="69" len="10" vol="64" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn II" pos="8448" len="768" steps="64" muted="0">
+          <note pos="38" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="134" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="278" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="350" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="422" key="64" len="10" vol="53" pan="0" pitch="0" />
+          <note pos="518" key="69" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="662" key="64" len="10" vol="64" pan="0" pitch="0" />
+          <note pos="734" key="69" len="10" vol="64" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="08  Spar | mono sub bass" muted="0" solo="0">
+        <instrumenttrack vol="53" pan="0" fxch="3" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="0" vol0="71" coarse0="0" finel0="0" finer0="0" pan0="0" phoffset0="0" stphdetun0="0" wavetype1="1" vol1="24" coarse1="12" finel1="0" finer1="0" pan1="0" phoffset1="0" stphdetun1="0" wavetype2="4" vol2="5" coarse2="24" finel2="0" finer2="0" pan2="0" phoffset2="0" stphdetun2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="0" fcut="550" fres="0.71">
+            <elvol amt="1" pdel="0" att="0.009" hold="0" dec="0.21" sustain="0.67" rel="0.058" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Head / brass horizon I" pos="0" len="768" steps="64" muted="0">
+          <note pos="24" key="14" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="86" key="21" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="110" key="26" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="144" key="14" len="24" vol="83" pan="0" pitch="0" />
+          <note pos="182" key="24" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="19" len="34" vol="96" pan="0" pitch="0" />
+          <note pos="254" key="31" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="288" key="19" len="38" vol="83" pan="0" pitch="0" />
+          <note pos="350" key="26" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="374" key="31" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="16" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="456" key="23" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="494" key="16" len="10" vol="83" pan="0" pitch="0" />
+          <note pos="528" key="28" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="590" key="21" len="48" vol="96" pan="0" pitch="0" />
+          <note pos="672" key="28" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="710" key="33" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="744" key="21" len="24" vol="83" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Head / brass horizon II" pos="768" len="768" steps="64" muted="0">
+          <note pos="24" key="14" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="86" key="21" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="110" key="26" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="144" key="14" len="24" vol="83" pan="0" pitch="0" />
+          <note pos="182" key="24" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="19" len="34" vol="96" pan="0" pitch="0" />
+          <note pos="254" key="31" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="288" key="19" len="38" vol="83" pan="0" pitch="0" />
+          <note pos="350" key="26" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="374" key="31" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="24" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="456" key="31" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="494" key="24" len="10" vol="83" pan="0" pitch="0" />
+          <note pos="528" key="36" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="590" key="17" len="48" vol="96" pan="0" pitch="0" />
+          <note pos="672" key="24" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="710" key="29" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="744" key="17" len="14" vol="83" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply I" pos="1536" len="768" steps="64" muted="0">
+          <note pos="24" key="14" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="86" key="21" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="110" key="26" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="144" key="14" len="24" vol="83" pan="0" pitch="0" />
+          <note pos="182" key="24" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="19" len="34" vol="96" pan="0" pitch="0" />
+          <note pos="254" key="31" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="288" key="19" len="38" vol="83" pan="0" pitch="0" />
+          <note pos="350" key="26" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="374" key="31" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="16" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="456" key="23" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="494" key="16" len="10" vol="83" pan="0" pitch="0" />
+          <note pos="528" key="28" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="590" key="21" len="48" vol="96" pan="0" pitch="0" />
+          <note pos="672" key="28" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="710" key="33" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="744" key="21" len="24" vol="83" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply II" pos="2304" len="768" steps="64" muted="0">
+          <note pos="24" key="23" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="86" key="29" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="110" key="35" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="144" key="23" len="24" vol="83" pan="0" pitch="0" />
+          <note pos="182" key="33" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="22" len="34" vol="96" pan="0" pitch="0" />
+          <note pos="254" key="34" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="288" key="22" len="38" vol="83" pan="0" pitch="0" />
+          <note pos="350" key="29" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="374" key="34" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="16" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="456" key="22" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="494" key="16" len="10" vol="83" pan="0" pitch="0" />
+          <note pos="528" key="28" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="590" key="21" len="48" vol="96" pan="0" pitch="0" />
+          <note pos="672" key="28" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="710" key="33" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="744" key="21" len="14" vol="83" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water I" pos="3072" len="768" steps="64" muted="0">
+          <note pos="24" key="22" len="62" vol="86" pan="0" pitch="0" />
+          <note pos="120" key="34" len="38" vol="62" pan="0" pitch="0" />
+          <note pos="216" key="22" len="62" vol="86" pan="0" pitch="0" />
+          <note pos="312" key="34" len="38" vol="62" pan="0" pitch="0" />
+          <note pos="408" key="21" len="62" vol="86" pan="0" pitch="0" />
+          <note pos="504" key="33" len="38" vol="62" pan="0" pitch="0" />
+          <note pos="600" key="21" len="62" vol="86" pan="0" pitch="0" />
+          <note pos="696" key="33" len="38" vol="62" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water II" pos="3840" len="768" steps="64" muted="0">
+          <note pos="24" key="19" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="86" key="26" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="110" key="31" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="144" key="19" len="24" vol="83" pan="0" pitch="0" />
+          <note pos="182" key="29" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="24" len="34" vol="96" pan="0" pitch="0" />
+          <note pos="254" key="36" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="288" key="24" len="38" vol="83" pan="0" pitch="0" />
+          <note pos="350" key="31" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="374" key="36" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="16" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="456" key="23" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="494" key="16" len="10" vol="83" pan="0" pitch="0" />
+          <note pos="528" key="28" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="590" key="21" len="48" vol="96" pan="0" pitch="0" />
+          <note pos="672" key="28" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="710" key="33" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="744" key="21" len="14" vol="83" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread I" pos="4608" len="768" steps="64" muted="0">
+          <note pos="24" key="14" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="86" key="21" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="110" key="26" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="144" key="14" len="24" vol="83" pan="0" pitch="0" />
+          <note pos="182" key="24" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="14" len="34" vol="96" pan="0" pitch="0" />
+          <note pos="254" key="26" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="288" key="14" len="38" vol="83" pan="0" pitch="0" />
+          <note pos="350" key="21" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="374" key="26" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="17" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="456" key="24" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="494" key="17" len="10" vol="83" pan="0" pitch="0" />
+          <note pos="528" key="29" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="590" key="21" len="48" vol="96" pan="0" pitch="0" />
+          <note pos="672" key="28" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="710" key="33" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="744" key="21" len="24" vol="83" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread II" pos="5376" len="768" steps="64" muted="0">
+          <note pos="24" key="22" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="86" key="29" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="110" key="34" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="144" key="22" len="24" vol="83" pan="0" pitch="0" />
+          <note pos="182" key="33" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="19" len="34" vol="96" pan="0" pitch="0" />
+          <note pos="254" key="31" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="288" key="19" len="38" vol="83" pan="0" pitch="0" />
+          <note pos="350" key="26" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="374" key="31" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="16" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="456" key="22" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="494" key="16" len="10" vol="83" pan="0" pitch="0" />
+          <note pos="528" key="28" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="590" key="21" len="48" vol="96" pan="0" pitch="0" />
+          <note pos="672" key="28" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="710" key="33" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="744" key="21" len="14" vol="83" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail I" pos="6144" len="768" steps="64" muted="0">
+          <note pos="24" key="14" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="86" key="21" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="110" key="26" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="144" key="14" len="24" vol="83" pan="0" pitch="0" />
+          <note pos="182" key="24" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="19" len="34" vol="96" pan="0" pitch="0" />
+          <note pos="254" key="31" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="288" key="19" len="38" vol="83" pan="0" pitch="0" />
+          <note pos="350" key="26" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="374" key="31" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="24" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="456" key="31" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="494" key="24" len="10" vol="83" pan="0" pitch="0" />
+          <note pos="528" key="36" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="590" key="21" len="48" vol="96" pan="0" pitch="0" />
+          <note pos="672" key="28" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="710" key="33" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="744" key="21" len="24" vol="83" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail II" pos="6912" len="768" steps="64" muted="0">
+          <note pos="24" key="14" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="86" key="21" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="110" key="26" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="144" key="14" len="24" vol="83" pan="0" pitch="0" />
+          <note pos="182" key="24" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="19" len="34" vol="96" pan="0" pitch="0" />
+          <note pos="254" key="31" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="288" key="19" len="38" vol="83" pan="0" pitch="0" />
+          <note pos="350" key="26" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="374" key="31" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="24" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="456" key="31" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="494" key="24" len="10" vol="83" pan="0" pitch="0" />
+          <note pos="528" key="36" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="590" key="17" len="48" vol="96" pan="0" pitch="0" />
+          <note pos="672" key="24" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="710" key="29" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="744" key="17" len="14" vol="83" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn I" pos="7680" len="768" steps="64" muted="0">
+          <note pos="24" key="23" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="86" key="29" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="110" key="35" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="144" key="23" len="24" vol="83" pan="0" pitch="0" />
+          <note pos="182" key="33" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="22" len="34" vol="96" pan="0" pitch="0" />
+          <note pos="254" key="34" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="288" key="22" len="38" vol="83" pan="0" pitch="0" />
+          <note pos="350" key="29" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="374" key="34" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="21" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="456" key="28" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="494" key="21" len="10" vol="83" pan="0" pitch="0" />
+          <note pos="528" key="33" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="590" key="19" len="48" vol="96" pan="0" pitch="0" />
+          <note pos="672" key="26" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="710" key="31" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="744" key="19" len="24" vol="83" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn II" pos="8448" len="768" steps="64" muted="0">
+          <note pos="24" key="14" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="86" key="21" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="110" key="26" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="144" key="14" len="24" vol="83" pan="0" pitch="0" />
+          <note pos="182" key="24" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="22" len="34" vol="96" pan="0" pitch="0" />
+          <note pos="254" key="34" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="288" key="22" len="38" vol="83" pan="0" pitch="0" />
+          <note pos="350" key="29" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="374" key="34" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="16" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="456" key="22" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="494" key="16" len="10" vol="83" pan="0" pitch="0" />
+          <note pos="528" key="28" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="600" key="21" len="38" vol="96" pan="0" pitch="0" />
+          <note pos="662" key="28" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="710" key="33" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="744" key="22" len="14" vol="72" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="09  Reed edge | upper bass" muted="0" solo="0">
+        <instrumenttrack vol="12" pan="0" fxch="3" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="1" vol0="63" coarse0="12" finel0="0" finer0="0" pan0="0" phoffset0="0" stphdetun0="0" wavetype1="2" vol1="25" coarse1="24" finel1="0" finer1="0" pan1="0" phoffset1="0" stphdetun1="0" wavetype2="0" vol2="12" coarse2="31" finel2="0" finer2="0" pan2="0" phoffset2="0" stphdetun2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="1" fcut="145" fres="0.73">
+            <elvol amt="1" pdel="0" att="0.002" hold="0" dec="0.105" sustain="0.16" rel="0.043" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Head / brass horizon I" pos="0" len="768" steps="64" muted="0">
+          <note pos="24" key="14" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="19" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="16" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="590" key="21" len="24" vol="72" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Head / brass horizon II" pos="768" len="768" steps="64" muted="0">
+          <note pos="24" key="14" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="19" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="24" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="590" key="17" len="24" vol="72" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply I" pos="1536" len="768" steps="64" muted="0">
+          <note pos="24" key="14" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="110" key="26" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="19" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="254" key="31" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="374" key="31" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="16" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="528" key="28" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="590" key="21" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="710" key="33" len="24" vol="72" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply II" pos="2304" len="768" steps="64" muted="0">
+          <note pos="24" key="23" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="110" key="35" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="22" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="254" key="34" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="374" key="34" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="16" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="528" key="28" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="590" key="21" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="710" key="33" len="24" vol="72" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water II" pos="3840" len="768" steps="64" muted="0">
+          <note pos="24" key="19" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="24" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="16" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="590" key="21" len="24" vol="72" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread I" pos="4608" len="768" steps="64" muted="0">
+          <note pos="24" key="14" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="14" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="17" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="590" key="21" len="24" vol="72" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread II" pos="5376" len="768" steps="64" muted="0">
+          <note pos="24" key="22" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="19" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="16" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="590" key="21" len="24" vol="72" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail I" pos="6144" len="768" steps="64" muted="0">
+          <note pos="24" key="14" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="110" key="26" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="19" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="254" key="31" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="374" key="31" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="24" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="528" key="36" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="590" key="21" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="710" key="33" len="24" vol="72" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail II" pos="6912" len="768" steps="64" muted="0">
+          <note pos="24" key="14" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="110" key="26" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="19" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="254" key="31" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="374" key="31" len="10" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="24" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="528" key="36" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="590" key="17" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="710" key="29" len="24" vol="72" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn I" pos="7680" len="768" steps="64" muted="0">
+          <note pos="24" key="23" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="22" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="21" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="590" key="19" len="24" vol="72" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn II" pos="8448" len="768" steps="64" muted="0">
+          <note pos="24" key="14" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="206" key="22" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="408" key="16" len="24" vol="72" pan="0" pitch="0" />
+          <note pos="600" key="21" len="24" vol="72" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="10  Ink glass | electric keys" muted="0" solo="0">
+        <instrumenttrack vol="31" pan="-16" fxch="4" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="0" vol0="57" coarse0="0" finel0="0" finer0="0" pan0="-8" phoffset0="0" stphdetun0="0" wavetype1="1" vol1="30" coarse1="12" finel1="0" finer1="0" pan1="21" phoffset1="0" stphdetun1="0" wavetype2="0" vol2="13" coarse2="19" finel2="0" finer2="0" pan2="36" phoffset2="0" stphdetun2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="0" fcut="4100" fres="0.7">
+            <elvol amt="1" pdel="0" att="0.004" hold="0" dec="0.22" sustain="0.4" rel="0.12" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Head / brass horizon I" pos="0" len="768" steps="64" muted="0">
+          <note pos="38" key="41" len="24" vol="75" pan="-10" pitch="0" />
+          <note pos="38" key="48" len="24" vol="81" pan="-16" pitch="0" />
+          <note pos="38" key="52" len="24" vol="81" pan="24" pitch="0" />
+          <note pos="38" key="57" len="24" vol="85" pan="48" pitch="0" />
+          <note pos="96" key="41" len="24" vol="54" pan="-10" pitch="0" />
+          <note pos="96" key="48" len="24" vol="60" pan="-16" pitch="0" />
+          <note pos="96" key="52" len="24" vol="60" pan="24" pitch="0" />
+          <note pos="96" key="57" len="24" vol="64" pan="48" pitch="0" />
+          <note pos="158" key="41" len="24" vol="65" pan="-10" pitch="0" />
+          <note pos="158" key="48" len="24" vol="71" pan="-16" pitch="0" />
+          <note pos="158" key="52" len="24" vol="71" pan="24" pitch="0" />
+          <note pos="158" key="57" len="24" vol="75" pan="48" pitch="0" />
+          <note pos="216" key="41" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="216" key="47" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="216" key="52" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="216" key="57" len="24" vol="79" pan="48" pitch="0" />
+          <note pos="278" key="41" len="24" vol="59" pan="-10" pitch="0" />
+          <note pos="278" key="47" len="24" vol="65" pan="-16" pitch="0" />
+          <note pos="278" key="52" len="24" vol="65" pan="24" pitch="0" />
+          <note pos="278" key="57" len="24" vol="69" pan="48" pitch="0" />
+          <note pos="326" key="41" len="34" vol="73" pan="-10" pitch="0" />
+          <note pos="326" key="47" len="34" vol="79" pan="-16" pitch="0" />
+          <note pos="326" key="52" len="34" vol="79" pan="24" pitch="0" />
+          <note pos="326" key="57" len="34" vol="83" pan="48" pitch="0" />
+          <note pos="422" key="43" len="10" vol="62" pan="-10" pitch="0" />
+          <note pos="422" key="47" len="10" vol="68" pan="-16" pitch="0" />
+          <note pos="422" key="50" len="10" vol="68" pan="24" pitch="0" />
+          <note pos="422" key="55" len="10" vol="72" pan="48" pitch="0" />
+          <note pos="456" key="43" len="38" vol="77" pan="-10" pitch="0" />
+          <note pos="456" key="47" len="38" vol="83" pan="-16" pitch="0" />
+          <note pos="456" key="50" len="38" vol="83" pan="24" pitch="0" />
+          <note pos="456" key="55" len="38" vol="87" pan="48" pitch="0" />
+          <note pos="542" key="43" len="24" vol="63" pan="-10" pitch="0" />
+          <note pos="542" key="47" len="24" vol="69" pan="-16" pitch="0" />
+          <note pos="542" key="50" len="24" vol="69" pan="24" pitch="0" />
+          <note pos="542" key="55" len="24" vol="73" pan="48" pitch="0" />
+          <note pos="600" key="43" len="24" vol="70" pan="-10" pitch="0" />
+          <note pos="600" key="49" len="24" vol="76" pan="-16" pitch="0" />
+          <note pos="600" key="53" len="24" vol="76" pan="24" pitch="0" />
+          <note pos="600" key="58" len="24" vol="80" pan="48" pitch="0" />
+          <note pos="686" key="43" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="686" key="49" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="686" key="53" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="686" key="58" len="24" vol="79" pan="48" pitch="0" />
+          <note pos="744" key="43" len="14" vol="54" pan="-10" pitch="0" />
+          <note pos="744" key="49" len="14" vol="60" pan="-16" pitch="0" />
+          <note pos="744" key="53" len="14" vol="60" pan="24" pitch="0" />
+          <note pos="744" key="58" len="14" vol="64" pan="48" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Head / brass horizon II" pos="768" len="768" steps="64" muted="0">
+          <note pos="38" key="41" len="24" vol="75" pan="-10" pitch="0" />
+          <note pos="38" key="48" len="24" vol="81" pan="-16" pitch="0" />
+          <note pos="38" key="52" len="24" vol="81" pan="24" pitch="0" />
+          <note pos="38" key="57" len="24" vol="85" pan="48" pitch="0" />
+          <note pos="96" key="41" len="24" vol="54" pan="-10" pitch="0" />
+          <note pos="96" key="48" len="24" vol="60" pan="-16" pitch="0" />
+          <note pos="96" key="52" len="24" vol="60" pan="24" pitch="0" />
+          <note pos="96" key="57" len="24" vol="64" pan="48" pitch="0" />
+          <note pos="158" key="41" len="24" vol="65" pan="-10" pitch="0" />
+          <note pos="158" key="48" len="24" vol="71" pan="-16" pitch="0" />
+          <note pos="158" key="52" len="24" vol="71" pan="24" pitch="0" />
+          <note pos="158" key="57" len="24" vol="75" pan="48" pitch="0" />
+          <note pos="216" key="41" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="216" key="46" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="216" key="50" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="216" key="57" len="24" vol="79" pan="48" pitch="0" />
+          <note pos="278" key="41" len="24" vol="59" pan="-10" pitch="0" />
+          <note pos="278" key="46" len="24" vol="65" pan="-16" pitch="0" />
+          <note pos="278" key="50" len="24" vol="65" pan="24" pitch="0" />
+          <note pos="278" key="57" len="24" vol="69" pan="48" pitch="0" />
+          <note pos="326" key="41" len="34" vol="73" pan="-10" pitch="0" />
+          <note pos="326" key="46" len="34" vol="79" pan="-16" pitch="0" />
+          <note pos="326" key="50" len="34" vol="79" pan="24" pitch="0" />
+          <note pos="326" key="57" len="34" vol="83" pan="48" pitch="0" />
+          <note pos="422" key="40" len="10" vol="62" pan="-10" pitch="0" />
+          <note pos="422" key="46" len="10" vol="68" pan="-16" pitch="0" />
+          <note pos="422" key="50" len="10" vol="68" pan="24" pitch="0" />
+          <note pos="422" key="54" len="10" vol="68" pan="48" pitch="0" />
+          <note pos="422" key="57" len="10" vol="72" pan="54" pitch="0" />
+          <note pos="456" key="40" len="38" vol="77" pan="-10" pitch="0" />
+          <note pos="456" key="46" len="38" vol="83" pan="-16" pitch="0" />
+          <note pos="456" key="50" len="38" vol="83" pan="24" pitch="0" />
+          <note pos="456" key="54" len="38" vol="83" pan="48" pitch="0" />
+          <note pos="456" key="57" len="38" vol="87" pan="54" pitch="0" />
+          <note pos="542" key="40" len="24" vol="63" pan="-10" pitch="0" />
+          <note pos="542" key="46" len="24" vol="69" pan="-16" pitch="0" />
+          <note pos="542" key="50" len="24" vol="69" pan="24" pitch="0" />
+          <note pos="542" key="54" len="24" vol="69" pan="48" pitch="0" />
+          <note pos="542" key="57" len="24" vol="73" pan="54" pitch="0" />
+          <note pos="600" key="45" len="24" vol="70" pan="-10" pitch="0" />
+          <note pos="600" key="50" len="24" vol="76" pan="-16" pitch="0" />
+          <note pos="600" key="55" len="24" vol="76" pan="24" pitch="0" />
+          <note pos="600" key="60" len="24" vol="80" pan="48" pitch="0" />
+          <note pos="686" key="45" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="686" key="50" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="686" key="55" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="686" key="60" len="24" vol="79" pan="48" pitch="0" />
+          <note pos="744" key="45" len="14" vol="54" pan="-10" pitch="0" />
+          <note pos="744" key="50" len="14" vol="60" pan="-16" pitch="0" />
+          <note pos="744" key="55" len="14" vol="60" pan="24" pitch="0" />
+          <note pos="744" key="60" len="14" vol="64" pan="48" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply I" pos="1536" len="768" steps="64" muted="0">
+          <note pos="38" key="41" len="24" vol="75" pan="-10" pitch="0" />
+          <note pos="38" key="48" len="24" vol="81" pan="-16" pitch="0" />
+          <note pos="38" key="52" len="24" vol="81" pan="24" pitch="0" />
+          <note pos="38" key="57" len="24" vol="85" pan="48" pitch="0" />
+          <note pos="96" key="41" len="24" vol="54" pan="-10" pitch="0" />
+          <note pos="96" key="48" len="24" vol="60" pan="-16" pitch="0" />
+          <note pos="96" key="52" len="24" vol="60" pan="24" pitch="0" />
+          <note pos="96" key="57" len="24" vol="64" pan="48" pitch="0" />
+          <note pos="158" key="41" len="24" vol="65" pan="-10" pitch="0" />
+          <note pos="158" key="48" len="24" vol="71" pan="-16" pitch="0" />
+          <note pos="158" key="52" len="24" vol="71" pan="24" pitch="0" />
+          <note pos="158" key="57" len="24" vol="75" pan="48" pitch="0" />
+          <note pos="216" key="41" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="216" key="47" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="216" key="52" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="216" key="57" len="24" vol="79" pan="48" pitch="0" />
+          <note pos="278" key="41" len="24" vol="59" pan="-10" pitch="0" />
+          <note pos="278" key="47" len="24" vol="65" pan="-16" pitch="0" />
+          <note pos="278" key="52" len="24" vol="65" pan="24" pitch="0" />
+          <note pos="278" key="57" len="24" vol="69" pan="48" pitch="0" />
+          <note pos="326" key="41" len="34" vol="73" pan="-10" pitch="0" />
+          <note pos="326" key="47" len="34" vol="79" pan="-16" pitch="0" />
+          <note pos="326" key="52" len="34" vol="79" pan="24" pitch="0" />
+          <note pos="326" key="57" len="34" vol="83" pan="48" pitch="0" />
+          <note pos="422" key="43" len="10" vol="62" pan="-10" pitch="0" />
+          <note pos="422" key="47" len="10" vol="68" pan="-16" pitch="0" />
+          <note pos="422" key="50" len="10" vol="68" pan="24" pitch="0" />
+          <note pos="422" key="57" len="10" vol="72" pan="48" pitch="0" />
+          <note pos="456" key="43" len="38" vol="77" pan="-10" pitch="0" />
+          <note pos="456" key="47" len="38" vol="83" pan="-16" pitch="0" />
+          <note pos="456" key="50" len="38" vol="83" pan="24" pitch="0" />
+          <note pos="456" key="57" len="38" vol="87" pan="48" pitch="0" />
+          <note pos="542" key="43" len="24" vol="63" pan="-10" pitch="0" />
+          <note pos="542" key="47" len="24" vol="69" pan="-16" pitch="0" />
+          <note pos="542" key="50" len="24" vol="69" pan="24" pitch="0" />
+          <note pos="542" key="57" len="24" vol="73" pan="48" pitch="0" />
+          <note pos="600" key="43" len="24" vol="70" pan="-10" pitch="0" />
+          <note pos="600" key="48" len="24" vol="76" pan="-16" pitch="0" />
+          <note pos="600" key="50" len="24" vol="76" pan="24" pitch="0" />
+          <note pos="600" key="59" len="24" vol="80" pan="48" pitch="0" />
+          <note pos="686" key="43" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="686" key="48" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="686" key="50" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="686" key="59" len="24" vol="79" pan="48" pitch="0" />
+          <note pos="744" key="43" len="14" vol="54" pan="-10" pitch="0" />
+          <note pos="744" key="48" len="14" vol="60" pan="-16" pitch="0" />
+          <note pos="744" key="50" len="14" vol="60" pan="24" pitch="0" />
+          <note pos="744" key="59" len="14" vol="64" pan="48" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply II" pos="2304" len="768" steps="64" muted="0">
+          <note pos="38" key="41" len="24" vol="75" pan="-10" pitch="0" />
+          <note pos="38" key="45" len="24" vol="81" pan="-16" pitch="0" />
+          <note pos="38" key="50" len="24" vol="81" pan="24" pitch="0" />
+          <note pos="38" key="52" len="24" vol="85" pan="48" pitch="0" />
+          <note pos="96" key="41" len="24" vol="54" pan="-10" pitch="0" />
+          <note pos="96" key="45" len="24" vol="60" pan="-16" pitch="0" />
+          <note pos="96" key="50" len="24" vol="60" pan="24" pitch="0" />
+          <note pos="96" key="52" len="24" vol="64" pan="48" pitch="0" />
+          <note pos="158" key="41" len="24" vol="65" pan="-10" pitch="0" />
+          <note pos="158" key="45" len="24" vol="71" pan="-16" pitch="0" />
+          <note pos="158" key="50" len="24" vol="71" pan="24" pitch="0" />
+          <note pos="158" key="52" len="24" vol="75" pan="48" pitch="0" />
+          <note pos="216" key="41" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="216" key="45" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="216" key="50" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="216" key="52" len="24" vol="75" pan="48" pitch="0" />
+          <note pos="216" key="60" len="24" vol="79" pan="54" pitch="0" />
+          <note pos="278" key="41" len="24" vol="59" pan="-10" pitch="0" />
+          <note pos="278" key="45" len="24" vol="65" pan="-16" pitch="0" />
+          <note pos="278" key="50" len="24" vol="65" pan="24" pitch="0" />
+          <note pos="278" key="52" len="24" vol="65" pan="48" pitch="0" />
+          <note pos="278" key="60" len="24" vol="69" pan="54" pitch="0" />
+          <note pos="326" key="41" len="34" vol="73" pan="-10" pitch="0" />
+          <note pos="326" key="45" len="34" vol="79" pan="-16" pitch="0" />
+          <note pos="326" key="50" len="34" vol="79" pan="24" pitch="0" />
+          <note pos="326" key="52" len="34" vol="79" pan="48" pitch="0" />
+          <note pos="326" key="60" len="34" vol="83" pan="54" pitch="0" />
+          <note pos="422" key="43" len="10" vol="62" pan="-10" pitch="0" />
+          <note pos="422" key="46" len="10" vol="68" pan="-16" pitch="0" />
+          <note pos="422" key="50" len="10" vol="68" pan="24" pitch="0" />
+          <note pos="422" key="57" len="10" vol="72" pan="48" pitch="0" />
+          <note pos="456" key="43" len="38" vol="77" pan="-10" pitch="0" />
+          <note pos="456" key="46" len="38" vol="83" pan="-16" pitch="0" />
+          <note pos="456" key="50" len="38" vol="83" pan="24" pitch="0" />
+          <note pos="456" key="57" len="38" vol="87" pan="48" pitch="0" />
+          <note pos="542" key="43" len="24" vol="63" pan="-10" pitch="0" />
+          <note pos="542" key="46" len="24" vol="69" pan="-16" pitch="0" />
+          <note pos="542" key="50" len="24" vol="69" pan="24" pitch="0" />
+          <note pos="542" key="57" len="24" vol="73" pan="48" pitch="0" />
+          <note pos="600" key="43" len="24" vol="70" pan="-10" pitch="0" />
+          <note pos="600" key="49" len="24" vol="76" pan="-16" pitch="0" />
+          <note pos="600" key="53" len="24" vol="76" pan="24" pitch="0" />
+          <note pos="600" key="58" len="24" vol="80" pan="48" pitch="0" />
+          <note pos="686" key="43" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="686" key="49" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="686" key="53" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="686" key="58" len="24" vol="79" pan="48" pitch="0" />
+          <note pos="744" key="43" len="14" vol="54" pan="-10" pitch="0" />
+          <note pos="744" key="49" len="14" vol="60" pan="-16" pitch="0" />
+          <note pos="744" key="53" len="14" vol="60" pan="24" pitch="0" />
+          <note pos="744" key="58" len="14" vol="64" pan="48" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water I" pos="3072" len="768" steps="64" muted="0">
+          <note pos="0" key="41" len="72" vol="62" pan="-10" pitch="0" />
+          <note pos="0" key="45" len="72" vol="68" pan="-16" pitch="0" />
+          <note pos="0" key="50" len="72" vol="68" pan="24" pitch="0" />
+          <note pos="0" key="52" len="72" vol="68" pan="48" pitch="0" />
+          <note pos="0" key="60" len="72" vol="72" pan="54" pitch="0" />
+          <note pos="120" key="41" len="38" vol="47" pan="-10" pitch="0" />
+          <note pos="120" key="45" len="38" vol="53" pan="-16" pitch="0" />
+          <note pos="120" key="50" len="38" vol="53" pan="24" pitch="0" />
+          <note pos="120" key="52" len="38" vol="53" pan="48" pitch="0" />
+          <note pos="120" key="60" len="38" vol="57" pan="54" pitch="0" />
+          <note pos="192" key="41" len="72" vol="62" pan="-10" pitch="0" />
+          <note pos="192" key="45" len="72" vol="68" pan="-16" pitch="0" />
+          <note pos="192" key="50" len="72" vol="68" pan="24" pitch="0" />
+          <note pos="192" key="52" len="72" vol="68" pan="48" pitch="0" />
+          <note pos="192" key="60" len="72" vol="72" pan="54" pitch="0" />
+          <note pos="312" key="41" len="38" vol="47" pan="-10" pitch="0" />
+          <note pos="312" key="45" len="38" vol="53" pan="-16" pitch="0" />
+          <note pos="312" key="50" len="38" vol="53" pan="24" pitch="0" />
+          <note pos="312" key="52" len="38" vol="53" pan="48" pitch="0" />
+          <note pos="312" key="60" len="38" vol="57" pan="54" pitch="0" />
+          <note pos="384" key="41" len="72" vol="62" pan="-10" pitch="0" />
+          <note pos="384" key="48" len="72" vol="68" pan="-16" pitch="0" />
+          <note pos="384" key="52" len="72" vol="68" pan="24" pitch="0" />
+          <note pos="384" key="55" len="72" vol="72" pan="48" pitch="0" />
+          <note pos="504" key="41" len="38" vol="47" pan="-10" pitch="0" />
+          <note pos="504" key="48" len="38" vol="53" pan="-16" pitch="0" />
+          <note pos="504" key="52" len="38" vol="53" pan="24" pitch="0" />
+          <note pos="504" key="55" len="38" vol="57" pan="48" pitch="0" />
+          <note pos="576" key="41" len="72" vol="62" pan="-10" pitch="0" />
+          <note pos="576" key="48" len="72" vol="68" pan="-16" pitch="0" />
+          <note pos="576" key="52" len="72" vol="68" pan="24" pitch="0" />
+          <note pos="576" key="55" len="72" vol="72" pan="48" pitch="0" />
+          <note pos="696" key="41" len="38" vol="47" pan="-10" pitch="0" />
+          <note pos="696" key="48" len="38" vol="53" pan="-16" pitch="0" />
+          <note pos="696" key="52" len="38" vol="53" pan="24" pitch="0" />
+          <note pos="696" key="55" len="38" vol="57" pan="48" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water II" pos="3840" len="768" steps="64" muted="0">
+          <note pos="38" key="41" len="24" vol="75" pan="-10" pitch="0" />
+          <note pos="38" key="46" len="24" vol="81" pan="-16" pitch="0" />
+          <note pos="38" key="50" len="24" vol="81" pan="24" pitch="0" />
+          <note pos="38" key="57" len="24" vol="85" pan="48" pitch="0" />
+          <note pos="96" key="41" len="24" vol="54" pan="-10" pitch="0" />
+          <note pos="96" key="46" len="24" vol="60" pan="-16" pitch="0" />
+          <note pos="96" key="50" len="24" vol="60" pan="24" pitch="0" />
+          <note pos="96" key="57" len="24" vol="64" pan="48" pitch="0" />
+          <note pos="158" key="41" len="24" vol="65" pan="-10" pitch="0" />
+          <note pos="158" key="46" len="24" vol="71" pan="-16" pitch="0" />
+          <note pos="158" key="50" len="24" vol="71" pan="24" pitch="0" />
+          <note pos="158" key="57" len="24" vol="75" pan="48" pitch="0" />
+          <note pos="216" key="40" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="216" key="46" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="216" key="50" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="216" key="54" len="24" vol="75" pan="48" pitch="0" />
+          <note pos="216" key="57" len="24" vol="79" pan="54" pitch="0" />
+          <note pos="278" key="40" len="24" vol="59" pan="-10" pitch="0" />
+          <note pos="278" key="46" len="24" vol="65" pan="-16" pitch="0" />
+          <note pos="278" key="50" len="24" vol="65" pan="24" pitch="0" />
+          <note pos="278" key="54" len="24" vol="65" pan="48" pitch="0" />
+          <note pos="278" key="57" len="24" vol="69" pan="54" pitch="0" />
+          <note pos="326" key="40" len="34" vol="73" pan="-10" pitch="0" />
+          <note pos="326" key="46" len="34" vol="79" pan="-16" pitch="0" />
+          <note pos="326" key="50" len="34" vol="79" pan="24" pitch="0" />
+          <note pos="326" key="54" len="34" vol="79" pan="48" pitch="0" />
+          <note pos="326" key="57" len="34" vol="83" pan="54" pitch="0" />
+          <note pos="422" key="43" len="10" vol="62" pan="-10" pitch="0" />
+          <note pos="422" key="47" len="10" vol="68" pan="-16" pitch="0" />
+          <note pos="422" key="50" len="10" vol="68" pan="24" pitch="0" />
+          <note pos="422" key="57" len="10" vol="72" pan="48" pitch="0" />
+          <note pos="456" key="43" len="38" vol="77" pan="-10" pitch="0" />
+          <note pos="456" key="47" len="38" vol="83" pan="-16" pitch="0" />
+          <note pos="456" key="50" len="38" vol="83" pan="24" pitch="0" />
+          <note pos="456" key="57" len="38" vol="87" pan="48" pitch="0" />
+          <note pos="542" key="43" len="24" vol="63" pan="-10" pitch="0" />
+          <note pos="542" key="47" len="24" vol="69" pan="-16" pitch="0" />
+          <note pos="542" key="50" len="24" vol="69" pan="24" pitch="0" />
+          <note pos="542" key="57" len="24" vol="73" pan="48" pitch="0" />
+          <note pos="600" key="43" len="24" vol="70" pan="-10" pitch="0" />
+          <note pos="600" key="47" len="24" vol="76" pan="-16" pitch="0" />
+          <note pos="600" key="50" len="24" vol="76" pan="24" pitch="0" />
+          <note pos="600" key="52" len="24" vol="80" pan="48" pitch="0" />
+          <note pos="686" key="43" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="686" key="47" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="686" key="50" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="686" key="52" len="24" vol="79" pan="48" pitch="0" />
+          <note pos="744" key="43" len="14" vol="54" pan="-10" pitch="0" />
+          <note pos="744" key="47" len="14" vol="60" pan="-16" pitch="0" />
+          <note pos="744" key="50" len="14" vol="60" pan="24" pitch="0" />
+          <note pos="744" key="52" len="14" vol="64" pan="48" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread I" pos="4608" len="768" steps="64" muted="0">
+          <note pos="38" key="41" len="24" vol="75" pan="-10" pitch="0" />
+          <note pos="38" key="48" len="24" vol="81" pan="-16" pitch="0" />
+          <note pos="38" key="52" len="24" vol="81" pan="24" pitch="0" />
+          <note pos="38" key="57" len="24" vol="85" pan="48" pitch="0" />
+          <note pos="96" key="41" len="24" vol="54" pan="-10" pitch="0" />
+          <note pos="96" key="48" len="24" vol="60" pan="-16" pitch="0" />
+          <note pos="96" key="52" len="24" vol="60" pan="24" pitch="0" />
+          <note pos="96" key="57" len="24" vol="64" pan="48" pitch="0" />
+          <note pos="158" key="41" len="24" vol="65" pan="-10" pitch="0" />
+          <note pos="158" key="48" len="24" vol="71" pan="-16" pitch="0" />
+          <note pos="158" key="52" len="24" vol="71" pan="24" pitch="0" />
+          <note pos="158" key="57" len="24" vol="75" pan="48" pitch="0" />
+          <note pos="216" key="43" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="216" key="47" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="216" key="52" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="216" key="57" len="24" vol="79" pan="48" pitch="0" />
+          <note pos="278" key="43" len="24" vol="59" pan="-10" pitch="0" />
+          <note pos="278" key="47" len="24" vol="65" pan="-16" pitch="0" />
+          <note pos="278" key="52" len="24" vol="65" pan="24" pitch="0" />
+          <note pos="278" key="57" len="24" vol="69" pan="48" pitch="0" />
+          <note pos="326" key="43" len="34" vol="73" pan="-10" pitch="0" />
+          <note pos="326" key="47" len="34" vol="79" pan="-16" pitch="0" />
+          <note pos="326" key="52" len="34" vol="79" pan="24" pitch="0" />
+          <note pos="326" key="57" len="34" vol="83" pan="48" pitch="0" />
+          <note pos="422" key="45" len="10" vol="62" pan="-10" pitch="0" />
+          <note pos="422" key="50" len="10" vol="68" pan="-16" pitch="0" />
+          <note pos="422" key="55" len="10" vol="68" pan="24" pitch="0" />
+          <note pos="422" key="60" len="10" vol="72" pan="48" pitch="0" />
+          <note pos="456" key="45" len="38" vol="77" pan="-10" pitch="0" />
+          <note pos="456" key="50" len="38" vol="83" pan="-16" pitch="0" />
+          <note pos="456" key="55" len="38" vol="83" pan="24" pitch="0" />
+          <note pos="456" key="60" len="38" vol="87" pan="48" pitch="0" />
+          <note pos="542" key="45" len="24" vol="63" pan="-10" pitch="0" />
+          <note pos="542" key="50" len="24" vol="69" pan="-16" pitch="0" />
+          <note pos="542" key="55" len="24" vol="69" pan="24" pitch="0" />
+          <note pos="542" key="60" len="24" vol="73" pan="48" pitch="0" />
+          <note pos="600" key="43" len="24" vol="70" pan="-10" pitch="0" />
+          <note pos="600" key="49" len="24" vol="76" pan="-16" pitch="0" />
+          <note pos="600" key="54" len="24" vol="76" pan="24" pitch="0" />
+          <note pos="600" key="59" len="24" vol="80" pan="48" pitch="0" />
+          <note pos="686" key="43" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="686" key="49" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="686" key="54" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="686" key="59" len="24" vol="79" pan="48" pitch="0" />
+          <note pos="744" key="43" len="14" vol="54" pan="-10" pitch="0" />
+          <note pos="744" key="49" len="14" vol="60" pan="-16" pitch="0" />
+          <note pos="744" key="54" len="14" vol="60" pan="24" pitch="0" />
+          <note pos="744" key="59" len="14" vol="64" pan="48" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread II" pos="5376" len="768" steps="64" muted="0">
+          <note pos="38" key="41" len="24" vol="75" pan="-10" pitch="0" />
+          <note pos="38" key="45" len="24" vol="81" pan="-16" pitch="0" />
+          <note pos="38" key="50" len="24" vol="81" pan="24" pitch="0" />
+          <note pos="38" key="52" len="24" vol="81" pan="48" pitch="0" />
+          <note pos="38" key="60" len="24" vol="85" pan="54" pitch="0" />
+          <note pos="96" key="41" len="24" vol="54" pan="-10" pitch="0" />
+          <note pos="96" key="45" len="24" vol="60" pan="-16" pitch="0" />
+          <note pos="96" key="50" len="24" vol="60" pan="24" pitch="0" />
+          <note pos="96" key="52" len="24" vol="60" pan="48" pitch="0" />
+          <note pos="96" key="60" len="24" vol="64" pan="54" pitch="0" />
+          <note pos="158" key="41" len="24" vol="65" pan="-10" pitch="0" />
+          <note pos="158" key="45" len="24" vol="71" pan="-16" pitch="0" />
+          <note pos="158" key="50" len="24" vol="71" pan="24" pitch="0" />
+          <note pos="158" key="52" len="24" vol="71" pan="48" pitch="0" />
+          <note pos="158" key="60" len="24" vol="75" pan="54" pitch="0" />
+          <note pos="216" key="41" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="216" key="47" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="216" key="52" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="216" key="57" len="24" vol="79" pan="48" pitch="0" />
+          <note pos="278" key="41" len="24" vol="59" pan="-10" pitch="0" />
+          <note pos="278" key="47" len="24" vol="65" pan="-16" pitch="0" />
+          <note pos="278" key="52" len="24" vol="65" pan="24" pitch="0" />
+          <note pos="278" key="57" len="24" vol="69" pan="48" pitch="0" />
+          <note pos="326" key="41" len="34" vol="73" pan="-10" pitch="0" />
+          <note pos="326" key="47" len="34" vol="79" pan="-16" pitch="0" />
+          <note pos="326" key="52" len="34" vol="79" pan="24" pitch="0" />
+          <note pos="326" key="57" len="34" vol="83" pan="48" pitch="0" />
+          <note pos="422" key="43" len="10" vol="62" pan="-10" pitch="0" />
+          <note pos="422" key="46" len="10" vol="68" pan="-16" pitch="0" />
+          <note pos="422" key="50" len="10" vol="68" pan="24" pitch="0" />
+          <note pos="422" key="57" len="10" vol="72" pan="48" pitch="0" />
+          <note pos="456" key="43" len="38" vol="77" pan="-10" pitch="0" />
+          <note pos="456" key="46" len="38" vol="83" pan="-16" pitch="0" />
+          <note pos="456" key="50" len="38" vol="83" pan="24" pitch="0" />
+          <note pos="456" key="57" len="38" vol="87" pan="48" pitch="0" />
+          <note pos="542" key="43" len="24" vol="63" pan="-10" pitch="0" />
+          <note pos="542" key="46" len="24" vol="69" pan="-16" pitch="0" />
+          <note pos="542" key="50" len="24" vol="69" pan="24" pitch="0" />
+          <note pos="542" key="57" len="24" vol="73" pan="48" pitch="0" />
+          <note pos="600" key="43" len="24" vol="70" pan="-10" pitch="0" />
+          <note pos="600" key="49" len="24" vol="76" pan="-16" pitch="0" />
+          <note pos="600" key="53" len="24" vol="76" pan="24" pitch="0" />
+          <note pos="600" key="58" len="24" vol="80" pan="48" pitch="0" />
+          <note pos="686" key="43" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="686" key="49" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="686" key="53" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="686" key="58" len="24" vol="79" pan="48" pitch="0" />
+          <note pos="744" key="43" len="14" vol="54" pan="-10" pitch="0" />
+          <note pos="744" key="49" len="14" vol="60" pan="-16" pitch="0" />
+          <note pos="744" key="53" len="14" vol="60" pan="24" pitch="0" />
+          <note pos="744" key="58" len="14" vol="64" pan="48" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail I" pos="6144" len="768" steps="64" muted="0">
+          <note pos="38" key="45" len="24" vol="75" pan="-10" pitch="0" />
+          <note pos="38" key="48" len="24" vol="81" pan="-16" pitch="0" />
+          <note pos="38" key="52" len="24" vol="81" pan="24" pitch="0" />
+          <note pos="38" key="65" len="24" vol="85" pan="48" pitch="0" />
+          <note pos="96" key="45" len="24" vol="54" pan="-10" pitch="0" />
+          <note pos="96" key="48" len="24" vol="60" pan="-16" pitch="0" />
+          <note pos="96" key="52" len="24" vol="60" pan="24" pitch="0" />
+          <note pos="96" key="65" len="24" vol="64" pan="48" pitch="0" />
+          <note pos="158" key="45" len="24" vol="65" pan="-10" pitch="0" />
+          <note pos="158" key="48" len="24" vol="71" pan="-16" pitch="0" />
+          <note pos="158" key="52" len="24" vol="71" pan="24" pitch="0" />
+          <note pos="158" key="65" len="24" vol="75" pan="48" pitch="0" />
+          <note pos="216" key="47" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="216" key="52" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="216" key="57" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="216" key="65" len="24" vol="79" pan="48" pitch="0" />
+          <note pos="278" key="47" len="24" vol="59" pan="-10" pitch="0" />
+          <note pos="278" key="52" len="24" vol="65" pan="-16" pitch="0" />
+          <note pos="278" key="57" len="24" vol="65" pan="24" pitch="0" />
+          <note pos="278" key="65" len="24" vol="69" pan="48" pitch="0" />
+          <note pos="326" key="47" len="34" vol="73" pan="-10" pitch="0" />
+          <note pos="326" key="52" len="34" vol="79" pan="-16" pitch="0" />
+          <note pos="326" key="57" len="34" vol="79" pan="24" pitch="0" />
+          <note pos="326" key="65" len="34" vol="83" pan="48" pitch="0" />
+          <note pos="422" key="45" len="10" vol="62" pan="-10" pitch="0" />
+          <note pos="422" key="50" len="10" vol="68" pan="-16" pitch="0" />
+          <note pos="422" key="52" len="10" vol="68" pan="24" pitch="0" />
+          <note pos="422" key="55" len="10" vol="72" pan="48" pitch="0" />
+          <note pos="456" key="45" len="38" vol="77" pan="-10" pitch="0" />
+          <note pos="456" key="50" len="38" vol="83" pan="-16" pitch="0" />
+          <note pos="456" key="52" len="38" vol="83" pan="24" pitch="0" />
+          <note pos="456" key="55" len="38" vol="87" pan="48" pitch="0" />
+          <note pos="542" key="45" len="24" vol="63" pan="-10" pitch="0" />
+          <note pos="542" key="50" len="24" vol="69" pan="-16" pitch="0" />
+          <note pos="542" key="52" len="24" vol="69" pan="24" pitch="0" />
+          <note pos="542" key="55" len="24" vol="73" pan="48" pitch="0" />
+          <note pos="600" key="49" len="24" vol="70" pan="-10" pitch="0" />
+          <note pos="600" key="53" len="24" vol="76" pan="-16" pitch="0" />
+          <note pos="600" key="58" len="24" vol="76" pan="24" pitch="0" />
+          <note pos="600" key="67" len="24" vol="80" pan="48" pitch="0" />
+          <note pos="686" key="49" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="686" key="53" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="686" key="58" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="686" key="67" len="24" vol="79" pan="48" pitch="0" />
+          <note pos="744" key="49" len="14" vol="54" pan="-10" pitch="0" />
+          <note pos="744" key="53" len="14" vol="60" pan="-16" pitch="0" />
+          <note pos="744" key="58" len="14" vol="60" pan="24" pitch="0" />
+          <note pos="744" key="67" len="14" vol="64" pan="48" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail II" pos="6912" len="768" steps="64" muted="0">
+          <note pos="38" key="45" len="24" vol="75" pan="-10" pitch="0" />
+          <note pos="38" key="48" len="24" vol="81" pan="-16" pitch="0" />
+          <note pos="38" key="52" len="24" vol="81" pan="24" pitch="0" />
+          <note pos="38" key="65" len="24" vol="85" pan="48" pitch="0" />
+          <note pos="96" key="45" len="24" vol="54" pan="-10" pitch="0" />
+          <note pos="96" key="48" len="24" vol="60" pan="-16" pitch="0" />
+          <note pos="96" key="52" len="24" vol="60" pan="24" pitch="0" />
+          <note pos="96" key="65" len="24" vol="64" pan="48" pitch="0" />
+          <note pos="158" key="45" len="24" vol="65" pan="-10" pitch="0" />
+          <note pos="158" key="48" len="24" vol="71" pan="-16" pitch="0" />
+          <note pos="158" key="52" len="24" vol="71" pan="24" pitch="0" />
+          <note pos="158" key="65" len="24" vol="75" pan="48" pitch="0" />
+          <note pos="216" key="41" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="216" key="46" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="216" key="50" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="216" key="57" len="24" vol="79" pan="48" pitch="0" />
+          <note pos="278" key="41" len="24" vol="59" pan="-10" pitch="0" />
+          <note pos="278" key="46" len="24" vol="65" pan="-16" pitch="0" />
+          <note pos="278" key="50" len="24" vol="65" pan="24" pitch="0" />
+          <note pos="278" key="57" len="24" vol="69" pan="48" pitch="0" />
+          <note pos="326" key="41" len="34" vol="73" pan="-10" pitch="0" />
+          <note pos="326" key="46" len="34" vol="79" pan="-16" pitch="0" />
+          <note pos="326" key="50" len="34" vol="79" pan="24" pitch="0" />
+          <note pos="326" key="57" len="34" vol="83" pan="48" pitch="0" />
+          <note pos="422" key="40" len="10" vol="62" pan="-10" pitch="0" />
+          <note pos="422" key="46" len="10" vol="68" pan="-16" pitch="0" />
+          <note pos="422" key="50" len="10" vol="68" pan="24" pitch="0" />
+          <note pos="422" key="54" len="10" vol="68" pan="48" pitch="0" />
+          <note pos="422" key="57" len="10" vol="72" pan="54" pitch="0" />
+          <note pos="456" key="40" len="38" vol="77" pan="-10" pitch="0" />
+          <note pos="456" key="46" len="38" vol="83" pan="-16" pitch="0" />
+          <note pos="456" key="50" len="38" vol="83" pan="24" pitch="0" />
+          <note pos="456" key="54" len="38" vol="83" pan="48" pitch="0" />
+          <note pos="456" key="57" len="38" vol="87" pan="54" pitch="0" />
+          <note pos="542" key="40" len="24" vol="63" pan="-10" pitch="0" />
+          <note pos="542" key="46" len="24" vol="69" pan="-16" pitch="0" />
+          <note pos="542" key="50" len="24" vol="69" pan="24" pitch="0" />
+          <note pos="542" key="54" len="24" vol="69" pan="48" pitch="0" />
+          <note pos="542" key="57" len="24" vol="73" pan="54" pitch="0" />
+          <note pos="600" key="45" len="24" vol="70" pan="-10" pitch="0" />
+          <note pos="600" key="50" len="24" vol="76" pan="-16" pitch="0" />
+          <note pos="600" key="55" len="24" vol="76" pan="24" pitch="0" />
+          <note pos="600" key="60" len="24" vol="80" pan="48" pitch="0" />
+          <note pos="686" key="45" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="686" key="50" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="686" key="55" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="686" key="60" len="24" vol="79" pan="48" pitch="0" />
+          <note pos="744" key="45" len="14" vol="54" pan="-10" pitch="0" />
+          <note pos="744" key="50" len="14" vol="60" pan="-16" pitch="0" />
+          <note pos="744" key="55" len="14" vol="60" pan="24" pitch="0" />
+          <note pos="744" key="60" len="14" vol="64" pan="48" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn I" pos="7680" len="768" steps="64" muted="0">
+          <note pos="38" key="41" len="24" vol="75" pan="-10" pitch="0" />
+          <note pos="38" key="45" len="24" vol="81" pan="-16" pitch="0" />
+          <note pos="38" key="50" len="24" vol="81" pan="24" pitch="0" />
+          <note pos="38" key="52" len="24" vol="85" pan="48" pitch="0" />
+          <note pos="96" key="41" len="24" vol="54" pan="-10" pitch="0" />
+          <note pos="96" key="45" len="24" vol="60" pan="-16" pitch="0" />
+          <note pos="96" key="50" len="24" vol="60" pan="24" pitch="0" />
+          <note pos="96" key="52" len="24" vol="64" pan="48" pitch="0" />
+          <note pos="158" key="41" len="24" vol="65" pan="-10" pitch="0" />
+          <note pos="158" key="45" len="24" vol="71" pan="-16" pitch="0" />
+          <note pos="158" key="50" len="24" vol="71" pan="24" pitch="0" />
+          <note pos="158" key="52" len="24" vol="75" pan="48" pitch="0" />
+          <note pos="216" key="44" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="216" key="50" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="216" key="52" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="216" key="55" len="24" vol="79" pan="48" pitch="0" />
+          <note pos="278" key="44" len="24" vol="59" pan="-10" pitch="0" />
+          <note pos="278" key="50" len="24" vol="65" pan="-16" pitch="0" />
+          <note pos="278" key="52" len="24" vol="65" pan="24" pitch="0" />
+          <note pos="278" key="55" len="24" vol="69" pan="48" pitch="0" />
+          <note pos="326" key="44" len="34" vol="73" pan="-10" pitch="0" />
+          <note pos="326" key="50" len="34" vol="79" pan="-16" pitch="0" />
+          <note pos="326" key="52" len="34" vol="79" pan="24" pitch="0" />
+          <note pos="326" key="55" len="34" vol="83" pan="48" pitch="0" />
+          <note pos="422" key="41" len="10" vol="62" pan="-10" pitch="0" />
+          <note pos="422" key="48" len="10" vol="68" pan="-16" pitch="0" />
+          <note pos="422" key="52" len="10" vol="68" pan="24" pitch="0" />
+          <note pos="422" key="55" len="10" vol="72" pan="48" pitch="0" />
+          <note pos="456" key="41" len="38" vol="77" pan="-10" pitch="0" />
+          <note pos="456" key="48" len="38" vol="83" pan="-16" pitch="0" />
+          <note pos="456" key="52" len="38" vol="83" pan="24" pitch="0" />
+          <note pos="456" key="55" len="38" vol="87" pan="48" pitch="0" />
+          <note pos="542" key="41" len="24" vol="63" pan="-10" pitch="0" />
+          <note pos="542" key="48" len="24" vol="69" pan="-16" pitch="0" />
+          <note pos="542" key="52" len="24" vol="69" pan="24" pitch="0" />
+          <note pos="542" key="55" len="24" vol="73" pan="48" pitch="0" />
+          <note pos="600" key="41" len="24" vol="70" pan="-10" pitch="0" />
+          <note pos="600" key="47" len="24" vol="76" pan="-16" pitch="0" />
+          <note pos="600" key="52" len="24" vol="76" pan="24" pitch="0" />
+          <note pos="600" key="57" len="24" vol="80" pan="48" pitch="0" />
+          <note pos="686" key="41" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="686" key="47" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="686" key="52" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="686" key="57" len="24" vol="79" pan="48" pitch="0" />
+          <note pos="744" key="41" len="14" vol="54" pan="-10" pitch="0" />
+          <note pos="744" key="47" len="14" vol="60" pan="-16" pitch="0" />
+          <note pos="744" key="52" len="14" vol="60" pan="24" pitch="0" />
+          <note pos="744" key="57" len="14" vol="64" pan="48" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn II" pos="8448" len="768" steps="64" muted="0">
+          <note pos="38" key="41" len="24" vol="75" pan="-10" pitch="0" />
+          <note pos="38" key="48" len="24" vol="81" pan="-16" pitch="0" />
+          <note pos="38" key="52" len="24" vol="81" pan="24" pitch="0" />
+          <note pos="38" key="57" len="24" vol="85" pan="48" pitch="0" />
+          <note pos="96" key="41" len="24" vol="54" pan="-10" pitch="0" />
+          <note pos="96" key="48" len="24" vol="60" pan="-16" pitch="0" />
+          <note pos="96" key="52" len="24" vol="60" pan="24" pitch="0" />
+          <note pos="96" key="57" len="24" vol="64" pan="48" pitch="0" />
+          <note pos="158" key="41" len="24" vol="65" pan="-10" pitch="0" />
+          <note pos="158" key="48" len="24" vol="71" pan="-16" pitch="0" />
+          <note pos="158" key="52" len="24" vol="71" pan="24" pitch="0" />
+          <note pos="158" key="57" len="24" vol="75" pan="48" pitch="0" />
+          <note pos="216" key="41" len="24" vol="69" pan="-10" pitch="0" />
+          <note pos="216" key="45" len="24" vol="75" pan="-16" pitch="0" />
+          <note pos="216" key="50" len="24" vol="75" pan="24" pitch="0" />
+          <note pos="216" key="52" len="24" vol="75" pan="48" pitch="0" />
+          <note pos="216" key="60" len="24" vol="79" pan="54" pitch="0" />
+          <note pos="278" key="41" len="24" vol="59" pan="-10" pitch="0" />
+          <note pos="278" key="45" len="24" vol="65" pan="-16" pitch="0" />
+          <note pos="278" key="50" len="24" vol="65" pan="24" pitch="0" />
+          <note pos="278" key="52" len="24" vol="65" pan="48" pitch="0" />
+          <note pos="278" key="60" len="24" vol="69" pan="54" pitch="0" />
+          <note pos="326" key="41" len="34" vol="73" pan="-10" pitch="0" />
+          <note pos="326" key="45" len="34" vol="79" pan="-16" pitch="0" />
+          <note pos="326" key="50" len="34" vol="79" pan="24" pitch="0" />
+          <note pos="326" key="52" len="34" vol="79" pan="48" pitch="0" />
+          <note pos="326" key="60" len="34" vol="83" pan="54" pitch="0" />
+          <note pos="422" key="43" len="10" vol="62" pan="-10" pitch="0" />
+          <note pos="422" key="46" len="10" vol="68" pan="-16" pitch="0" />
+          <note pos="422" key="50" len="10" vol="68" pan="24" pitch="0" />
+          <note pos="422" key="57" len="10" vol="72" pan="48" pitch="0" />
+          <note pos="456" key="43" len="38" vol="77" pan="-10" pitch="0" />
+          <note pos="456" key="46" len="38" vol="83" pan="-16" pitch="0" />
+          <note pos="456" key="50" len="38" vol="83" pan="24" pitch="0" />
+          <note pos="456" key="57" len="38" vol="87" pan="48" pitch="0" />
+          <note pos="542" key="43" len="24" vol="63" pan="-10" pitch="0" />
+          <note pos="542" key="46" len="24" vol="69" pan="-16" pitch="0" />
+          <note pos="542" key="50" len="24" vol="69" pan="24" pitch="0" />
+          <note pos="542" key="57" len="24" vol="73" pan="48" pitch="0" />
+          <note pos="576" key="43" len="38" vol="64" pan="-10" pitch="0" />
+          <note pos="576" key="47" len="38" vol="70" pan="-16" pitch="0" />
+          <note pos="576" key="50" len="38" vol="70" pan="24" pitch="0" />
+          <note pos="576" key="52" len="38" vol="74" pan="48" pitch="0" />
+          <note pos="648" key="43" len="24" vol="58" pan="-10" pitch="0" />
+          <note pos="648" key="47" len="24" vol="64" pan="-16" pitch="0" />
+          <note pos="648" key="50" len="24" vol="64" pan="24" pitch="0" />
+          <note pos="648" key="52" len="24" vol="68" pan="48" pitch="0" />
+          <note pos="696" key="43" len="38" vol="74" pan="-10" pitch="0" />
+          <note pos="696" key="49" len="38" vol="80" pan="-16" pitch="0" />
+          <note pos="696" key="53" len="38" vol="80" pan="24" pitch="0" />
+          <note pos="696" key="58" len="38" vol="84" pan="48" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="11  Selvedge | split drawbars" muted="0" solo="0">
+        <instrumenttrack vol="20" pan="42" fxch="4" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="0" vol0="51" coarse0="0" finel0="0" finer0="0" pan0="0" phoffset0="0" stphdetun0="0" wavetype1="0" vol1="32" coarse1="12" finel1="0" finer1="0" pan1="0" phoffset1="0" stphdetun1="0" wavetype2="0" vol2="17" coarse2="19" finel2="0" finer2="0" pan2="0" phoffset2="0" stphdetun2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="0" fcut="3300" fres="0.71">
+            <elvol amt="1" pdel="0" att="0.009" hold="0" dec="0.2" sustain="0.54" rel="0.079" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Traverse / low reply I" pos="1536" len="768" steps="64" muted="0">
+          <note pos="254" key="57" len="24" vol="57" pan="0" pitch="0" />
+          <note pos="254" key="52" len="24" vol="48" pan="0" pitch="0" />
+          <note pos="336" key="69" len="14" vol="39" pan="0" pitch="0" />
+          <note pos="638" key="59" len="24" vol="57" pan="0" pitch="0" />
+          <note pos="638" key="50" len="24" vol="48" pan="0" pitch="0" />
+          <note pos="720" key="71" len="14" vol="39" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply II" pos="2304" len="768" steps="64" muted="0">
+          <note pos="254" key="60" len="24" vol="57" pan="0" pitch="0" />
+          <note pos="254" key="52" len="24" vol="48" pan="0" pitch="0" />
+          <note pos="336" key="72" len="14" vol="39" pan="0" pitch="0" />
+          <note pos="638" key="58" len="24" vol="57" pan="0" pitch="0" />
+          <note pos="638" key="53" len="24" vol="48" pan="0" pitch="0" />
+          <note pos="720" key="70" len="14" vol="39" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread I" pos="4608" len="768" steps="64" muted="0">
+          <note pos="254" key="57" len="24" vol="57" pan="0" pitch="0" />
+          <note pos="254" key="52" len="24" vol="48" pan="0" pitch="0" />
+          <note pos="336" key="69" len="14" vol="39" pan="0" pitch="0" />
+          <note pos="638" key="59" len="24" vol="57" pan="0" pitch="0" />
+          <note pos="638" key="54" len="24" vol="48" pan="0" pitch="0" />
+          <note pos="720" key="71" len="14" vol="39" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread II" pos="5376" len="768" steps="64" muted="0">
+          <note pos="254" key="57" len="24" vol="57" pan="0" pitch="0" />
+          <note pos="254" key="52" len="24" vol="48" pan="0" pitch="0" />
+          <note pos="336" key="69" len="14" vol="39" pan="0" pitch="0" />
+          <note pos="638" key="58" len="24" vol="57" pan="0" pitch="0" />
+          <note pos="638" key="53" len="24" vol="48" pan="0" pitch="0" />
+          <note pos="720" key="70" len="14" vol="39" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail I" pos="6144" len="768" steps="64" muted="0">
+          <note pos="254" key="65" len="24" vol="57" pan="0" pitch="0" />
+          <note pos="254" key="57" len="24" vol="48" pan="0" pitch="0" />
+          <note pos="336" key="77" len="14" vol="39" pan="0" pitch="0" />
+          <note pos="638" key="67" len="24" vol="57" pan="0" pitch="0" />
+          <note pos="638" key="58" len="24" vol="48" pan="0" pitch="0" />
+          <note pos="720" key="79" len="14" vol="39" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail II" pos="6912" len="768" steps="64" muted="0">
+          <note pos="254" key="57" len="24" vol="57" pan="0" pitch="0" />
+          <note pos="254" key="50" len="24" vol="48" pan="0" pitch="0" />
+          <note pos="336" key="69" len="14" vol="39" pan="0" pitch="0" />
+          <note pos="638" key="60" len="24" vol="57" pan="0" pitch="0" />
+          <note pos="638" key="55" len="24" vol="48" pan="0" pitch="0" />
+          <note pos="720" key="72" len="14" vol="39" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="12  Latitude | round reed call" muted="0" solo="0">
+        <instrumenttrack vol="55" pan="-26" fxch="5" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="1" vol0="58" coarse0="0" finel0="0" finer0="0" pan0="0" phoffset0="0" stphdetun0="0" wavetype1="4" vol1="28" coarse1="0" finel1="0" finer1="0" pan1="0" phoffset1="0" stphdetun1="0" wavetype2="0" vol2="14" coarse2="12" finel2="0" finer2="0" pan2="0" phoffset2="0" stphdetun2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="0" fcut="2790" fres="0.78">
+            <elvol amt="1" pdel="0" att="0.012" hold="0" dec="0.17" sustain="0.47" rel="0.081" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Head / brass horizon I" pos="0" len="768" steps="64" muted="0">
+          <note pos="24" key="57" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="62" key="60" len="10" vol="71" pan="0" pitch="0" />
+          <note pos="86" key="59" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="120" key="64" len="38" vol="71" pan="0" pitch="0" />
+          <note pos="168" key="62" len="14" vol="71" pan="0" pitch="0" />
+          <note pos="398" key="64" len="58" vol="88" pan="0" pitch="0" />
+          <note pos="480" key="60" len="48" vol="71" pan="0" pitch="0" />
+          <note pos="552" key="57" len="24" vol="79" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Head / brass horizon II" pos="768" len="768" steps="64" muted="0">
+          <note pos="24" key="57" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="62" key="60" len="10" vol="71" pan="0" pitch="0" />
+          <note pos="86" key="59" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="120" key="65" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="158" key="64" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="384" key="60" len="48" vol="88" pan="0" pitch="0" />
+          <note pos="456" key="64" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="494" key="65" len="10" vol="79" pan="0" pitch="0" />
+          <note pos="518" key="67" len="34" vol="71" pan="0" pitch="0" />
+          <note pos="566" key="64" len="10" vol="71" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply I" pos="1536" len="768" steps="64" muted="0">
+          <note pos="206" key="62" len="34" vol="88" pan="0" pitch="0" />
+          <note pos="264" key="59" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="302" key="57" len="10" vol="79" pan="0" pitch="0" />
+          <note pos="336" key="55" len="38" vol="71" pan="0" pitch="0" />
+          <note pos="600" key="57" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="662" key="60" len="10" vol="71" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply II" pos="2304" len="768" steps="64" muted="0">
+          <note pos="216" key="57" len="72" vol="88" pan="0" pitch="0" />
+          <note pos="336" key="60" len="38" vol="71" pan="0" pitch="0" />
+          <note pos="590" key="58" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="638" key="55" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="686" key="53" len="10" vol="79" pan="0" pitch="0" />
+          <note pos="710" key="49" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="744" key="52" len="24" vol="71" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water I" pos="3072" len="768" steps="64" muted="0">
+          <note pos="24" key="57" len="72" vol="79" pan="0" pitch="0" />
+          <note pos="144" key="60" len="38" vol="62" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water II" pos="3840" len="768" steps="64" muted="0">
+          <note pos="14" key="64" len="58" vol="88" pan="0" pitch="0" />
+          <note pos="96" key="60" len="48" vol="71" pan="0" pitch="0" />
+          <note pos="168" key="57" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="408" key="57" len="38" vol="88" pan="0" pitch="0" />
+          <note pos="470" key="60" len="10" vol="71" pan="0" pitch="0" />
+          <note pos="494" key="62" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="528" key="65" len="24" vol="71" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread I" pos="4608" len="768" steps="64" muted="0">
+          <note pos="216" key="52" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="254" key="55" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="302" key="57" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="350" key="55" len="10" vol="71" pan="0" pitch="0" />
+          <note pos="590" key="62" len="34" vol="88" pan="0" pitch="0" />
+          <note pos="648" key="59" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="686" key="57" len="10" vol="79" pan="0" pitch="0" />
+          <note pos="720" key="55" len="38" vol="71" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread II" pos="5376" len="768" steps="64" muted="0">
+          <note pos="216" key="57" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="278" key="60" len="10" vol="71" pan="0" pitch="0" />
+          <note pos="590" key="58" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="638" key="55" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="686" key="53" len="10" vol="79" pan="0" pitch="0" />
+          <note pos="710" key="49" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="744" key="52" len="24" vol="71" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail I" pos="6144" len="768" steps="64" muted="0">
+          <note pos="0" key="57" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="38" key="60" len="10" vol="71" pan="0" pitch="0" />
+          <note pos="72" key="64" len="38" vol="79" pan="0" pitch="0" />
+          <note pos="120" key="67" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="158" key="64" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="384" key="69" len="62" vol="88" pan="0" pitch="0" />
+          <note pos="480" key="67" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="528" key="64" len="38" vol="79" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail II" pos="6912" len="768" steps="64" muted="0">
+          <note pos="24" key="57" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="62" key="60" len="10" vol="71" pan="0" pitch="0" />
+          <note pos="86" key="59" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="120" key="65" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="158" key="64" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="384" key="60" len="48" vol="88" pan="0" pitch="0" />
+          <note pos="456" key="64" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="494" key="65" len="10" vol="79" pan="0" pitch="0" />
+          <note pos="518" key="67" len="34" vol="71" pan="0" pitch="0" />
+          <note pos="566" key="64" len="10" vol="71" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn I" pos="7680" len="768" steps="64" muted="0">
+          <note pos="192" key="64" len="62" vol="88" pan="0" pitch="0" />
+          <note pos="302" key="62" len="58" vol="71" pan="0" pitch="0" />
+          <note pos="590" key="62" len="34" vol="88" pan="0" pitch="0" />
+          <note pos="648" key="59" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="686" key="57" len="10" vol="79" pan="0" pitch="0" />
+          <note pos="720" key="55" len="38" vol="71" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn II" pos="8448" len="768" steps="64" muted="0">
+          <note pos="24" key="57" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="62" key="60" len="10" vol="71" pan="0" pitch="0" />
+          <note pos="86" key="59" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="120" key="64" len="38" vol="71" pan="0" pitch="0" />
+          <note pos="168" key="62" len="14" vol="71" pan="0" pitch="0" />
+          <note pos="384" key="62" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="432" key="60" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="480" key="57" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="528" key="55" len="24" vol="71" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="13  Longitude | tine answer" muted="0" solo="0">
+        <instrumenttrack vol="47" pan="43" fxch="6" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="0" vol0="66" coarse0="0" finel0="0" finer0="0" pan0="0" phoffset0="0" stphdetun0="0" wavetype1="1" vol1="22" coarse1="12" finel1="0" finer1="0" pan1="0" phoffset1="0" stphdetun1="0" wavetype2="0" vol2="12" coarse2="24" finel2="0" finer2="0" pan2="0" phoffset2="0" stphdetun2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="0" fcut="5420" fres="0.69">
+            <elvol amt="1" pdel="0" att="0.002" hold="0" dec="0.185" sustain="0.18" rel="0.097" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Head / brass horizon I" pos="0" len="768" steps="64" muted="0">
+          <note pos="206" key="62" len="34" vol="88" pan="0" pitch="0" />
+          <note pos="264" key="59" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="302" key="57" len="10" vol="79" pan="0" pitch="0" />
+          <note pos="336" key="55" len="38" vol="71" pan="0" pitch="0" />
+          <note pos="590" key="58" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="638" key="55" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="686" key="53" len="10" vol="79" pan="0" pitch="0" />
+          <note pos="710" key="49" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="744" key="52" len="24" vol="71" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Head / brass horizon II" pos="768" len="768" steps="64" muted="0">
+          <note pos="216" key="57" len="38" vol="88" pan="0" pitch="0" />
+          <note pos="278" key="60" len="10" vol="71" pan="0" pitch="0" />
+          <note pos="302" key="62" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="336" key="65" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="600" key="52" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="638" key="55" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="686" key="57" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="734" key="55" len="10" vol="71" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply I" pos="1536" len="768" steps="64" muted="0">
+          <note pos="0" key="57" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="38" key="60" len="10" vol="71" pan="0" pitch="0" />
+          <note pos="72" key="64" len="38" vol="79" pan="0" pitch="0" />
+          <note pos="120" key="67" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="158" key="64" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="398" key="64" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="432" key="67" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="494" key="69" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="542" key="67" len="24" vol="71" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Traverse / low reply II" pos="2304" len="768" steps="64" muted="0">
+          <note pos="24" key="64" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="62" key="60" len="10" vol="71" pan="0" pitch="0" />
+          <note pos="86" key="62" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="120" key="57" len="38" vol="71" pan="0" pitch="0" />
+          <note pos="168" key="59" len="14" vol="71" pan="0" pitch="0" />
+          <note pos="408" key="57" len="38" vol="88" pan="0" pitch="0" />
+          <note pos="470" key="60" len="10" vol="71" pan="0" pitch="0" />
+          <note pos="494" key="62" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="528" key="65" len="24" vol="71" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water I" pos="3072" len="768" steps="64" muted="0">
+          <note pos="384" key="64" len="62" vol="79" pan="0" pitch="0" />
+          <note pos="494" key="62" len="58" vol="62" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water II" pos="3840" len="768" steps="64" muted="0">
+          <note pos="216" key="52" len="14" vol="88" pan="0" pitch="0" />
+          <note pos="254" key="55" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="302" key="57" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="350" key="55" len="10" vol="71" pan="0" pitch="0" />
+          <note pos="576" key="62" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="624" key="60" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="672" key="57" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="720" key="55" len="24" vol="71" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread I" pos="4608" len="768" steps="64" muted="0">
+          <note pos="24" key="64" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="62" key="60" len="10" vol="71" pan="0" pitch="0" />
+          <note pos="86" key="62" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="120" key="57" len="38" vol="71" pan="0" pitch="0" />
+          <note pos="168" key="59" len="14" vol="71" pan="0" pitch="0" />
+          <note pos="384" key="60" len="38" vol="88" pan="0" pitch="0" />
+          <note pos="446" key="62" len="10" vol="71" pan="0" pitch="0" />
+          <note pos="470" key="65" len="10" vol="79" pan="0" pitch="0" />
+          <note pos="504" key="69" len="48" vol="71" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Exchange / cross-thread II" pos="5376" len="768" steps="64" muted="0">
+          <note pos="14" key="64" len="58" vol="88" pan="0" pitch="0" />
+          <note pos="96" key="60" len="48" vol="71" pan="0" pitch="0" />
+          <note pos="168" key="57" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="408" key="57" len="38" vol="88" pan="0" pitch="0" />
+          <note pos="470" key="60" len="10" vol="71" pan="0" pitch="0" />
+          <note pos="494" key="62" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="528" key="65" len="24" vol="71" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail I" pos="6144" len="768" steps="64" muted="0">
+          <note pos="206" key="64" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="240" key="67" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="302" key="69" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="350" key="67" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="590" key="58" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="638" key="55" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="686" key="53" len="10" vol="79" pan="0" pitch="0" />
+          <note pos="710" key="49" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="744" key="52" len="24" vol="71" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail II" pos="6912" len="768" steps="64" muted="0">
+          <note pos="216" key="57" len="38" vol="88" pan="0" pitch="0" />
+          <note pos="278" key="60" len="10" vol="71" pan="0" pitch="0" />
+          <note pos="302" key="62" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="336" key="65" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="590" key="64" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="624" key="67" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="686" key="69" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="734" key="67" len="24" vol="71" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn I" pos="7680" len="768" steps="64" muted="0">
+          <note pos="24" key="64" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="62" key="60" len="10" vol="71" pan="0" pitch="0" />
+          <note pos="86" key="62" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="120" key="57" len="38" vol="71" pan="0" pitch="0" />
+          <note pos="168" key="59" len="14" vol="71" pan="0" pitch="0" />
+          <note pos="398" key="64" len="58" vol="88" pan="0" pitch="0" />
+          <note pos="480" key="60" len="48" vol="71" pan="0" pitch="0" />
+          <note pos="552" key="57" len="24" vol="79" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Homeward / turn II" pos="8448" len="768" steps="64" muted="0">
+          <note pos="216" key="57" len="38" vol="88" pan="0" pitch="0" />
+          <note pos="278" key="60" len="10" vol="71" pan="0" pitch="0" />
+          <note pos="302" key="62" len="24" vol="79" pan="0" pitch="0" />
+          <note pos="336" key="65" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="600" key="59" len="24" vol="88" pan="0" pitch="0" />
+          <note pos="648" key="57" len="24" vol="71" pan="0" pitch="0" />
+          <note pos="696" key="52" len="24" vol="79" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="14  Altitudes | high sustained thread" muted="0" solo="0">
+        <instrumenttrack vol="13" pan="-34" fxch="6" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="1" vol0="62" coarse0="0" finel0="0" finer0="0" pan0="0" phoffset0="0" stphdetun0="0" wavetype1="0" vol1="27" coarse1="12" finel1="0" finer1="0" pan1="0" phoffset1="0" stphdetun1="0" wavetype2="1" vol2="11" coarse2="7" finel2="0" finer2="0" pan2="0" phoffset2="0" stphdetun2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="0" fcut="2750" fres="0.69">
+            <elvol amt="1" pdel="0" att="0.073" hold="0" dec="0.16" sustain="0.47" rel="0.115" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Lee / open water I" pos="3072" len="768" steps="64" muted="0">
+          <note pos="216" key="72" len="86" vol="58" pan="0" pitch="0" />
+          <note pos="326" key="64" len="34" vol="49" pan="0" pitch="0" />
+          <note pos="600" key="67" len="86" vol="58" pan="0" pitch="0" />
+          <note pos="710" key="64" len="34" vol="49" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lee / open water II" pos="3840" len="768" steps="64" muted="0">
+          <note pos="408" key="69" len="86" vol="58" pan="0" pitch="0" />
+          <note pos="518" key="62" len="34" vol="49" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail I" pos="6144" len="768" steps="64" muted="0">
+          <note pos="216" key="77" len="86" vol="66" pan="0" pitch="0" />
+          <note pos="326" key="69" len="34" vol="49" pan="0" pitch="0" />
+          <note pos="600" key="79" len="86" vol="66" pan="0" pitch="0" />
+          <note pos="710" key="70" len="34" vol="49" pan="0" pitch="0" />
+        </pattern>
+        <pattern type="1" name="Lift / full sail II" pos="6912" len="768" steps="64" muted="0">
+          <note pos="216" key="69" len="86" vol="66" pan="0" pitch="0" />
+          <note pos="326" key="62" len="34" vol="49" pan="0" pitch="0" />
+          <note pos="600" key="72" len="86" vol="66" pan="0" pitch="0" />
+          <note pos="710" key="67" len="34" vol="49" pan="0" pitch="0" />
+        </pattern>
+      </track>
+    </trackcontainer>
+    <fxmixer visible="1">
+      <fxchannel num="0" name="Master" volume="0.9" muted="0" soloed="0">
+        <fxchain enabled="0" numofeffects="0" />
+      </fxchannel>
+      <fxchannel num="1" name="Center / kick and clap" volume="0.78" muted="0" soloed="0">
+        <fxchain enabled="1" numofeffects="1">
+          <effect name="stereomatrix" on="1" wet="1" gate="0" autoquit="1200">
+            <stereomatrixcontrols l-l="0.5" l-r="0.5" r-l="0.5" r-r="0.5" />
+            <key />
+          </effect>
+        </fxchain>
+        <send channel="0" amount="1" />
+      </fxchannel>
+      <fxchannel num="2" name="Air / dry percussion" volume="0.73" muted="0" soloed="0">
+        <fxchain enabled="0" numofeffects="0" />
+        <send channel="0" amount="1" />
+      </fxchannel>
+      <fxchannel num="3" name="Keel / mono bass and edge" volume="0.91" muted="0" soloed="0">
+        <fxchain enabled="0" numofeffects="0" />
+        <send channel="0" amount="1" />
+      </fxchannel>
+      <fxchannel num="4" name="Left keys / right drawbars" volume="0.85" muted="0" soloed="0">
+        <fxchain enabled="0" numofeffects="0" />
+        <send channel="0" amount="1" />
+      </fxchannel>
+      <fxchannel num="5" name="Reed / center-left" volume="0.97" muted="0" soloed="0">
+        <fxchain enabled="0" numofeffects="0" />
+        <send channel="0" amount="1" />
+      </fxchannel>
+      <fxchannel num="6" name="Tines and air / short return" volume="0.94" muted="0" soloed="0">
+        <fxchain enabled="1" numofeffects="1">
+          <effect name="delay" on="1" wet="0.18" gate="0" autoquit="1200">
+            <Delay DelayTimeSamples="0.227273" FeebackAmount="0.155" LfoFrequency="0.5" LfoAmount="0" OutGain="0" />
+            <key />
+          </effect>
+        </fxchain>
+        <send channel="0" amount="1" />
+      </fxchannel>
+    </fxmixer>
+    <projectnotes visible="0">Pressure Map — 48 measures, 132 BPM. 4/4. One shared sixteenth swing: 14 + 10 ticks per eighth. Keep the dry center section separate from the high return. Head / Traverse / Lee / Exchange / Lift / Homeward.</projectnotes>
+  </song>
+</lmms-project>

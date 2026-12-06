@@ -25,7 +25,7 @@ Link **three or more tiles of the same kind** by their sides. An L shape counts;
 - **Fold** adds guard, up to 8. Neri's **Bias Cut** also strikes for twice the wave number if Fold clears on the pair when the enemy is about to attack.
 - **Bloom** mends Neri, up to 28 HP. Health carries forward, so a heal before a finishing blow can help in the next fight.
 
-The enemy forecast counts **pairs locked**, not seconds or music beats. An empty lock advances that forecast but deals **no** damage. Move and flip while looking for a guard or an interrupt. Your taps do not speed up gravity. Hold a direction to repeat; the next pair gets a fresh start rather than inheriting buffered moves. A defeated enemy cannot counterattack.
+The enemy forecast counts **pairs locked**, not seconds or music beats. When it reaches the last pair, a short two-note warning and the enemy’s held preparation tell you to plan your response **before you lock**. Steering, flipping and waiting do not repeat that warning. The intent display also works with the sound off. An empty lock advances that forecast but deals **no** damage. Move and flip while looking for a guard or an interrupt. Your taps do not speed up gravity. Hold a direction to repeat; the next pair gets a fresh start rather than inheriting buffered moves. A defeated enemy cannot counterattack.
 
 ### Bank a corner, parry a strike
 
@@ -45,7 +45,7 @@ Neri can hold one Catch. A Catch first earned on an attack lock cannot parry tha
 
 The starting deck contains **six pairs**. Each entry is drawn once per shuffled bag, including entries with identical tile patterns; when a bag runs out it is refilled from the deck. The preview is a real draw, not a promise of a particular random color.
 
-After each victory before the Mantle Front, pick one of the edits on offer:
+After a finishing hit, watch the foe’s sails, feathers or mantle come apart. Neri celebrates; the choices appear as the fanfare rings out. After each victory before the Mantle Front, pick one of the edits on offer:
 
 - **Razor Pleat** adds a Cut/Cut pair. More attack, but another entry before the bag cycles.
 - **Travel Light** removes the indicated entry. The remaining pairs recur more often; check what healing you are giving up.

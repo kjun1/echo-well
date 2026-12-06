@@ -7,3 +7,6 @@ reward 5 0.69
 flip 6 0.22
 bank 7 0.35
 parry 8 0.49
+warning 9 0.52
+defeat 10 0.59
+victory 11 1.58

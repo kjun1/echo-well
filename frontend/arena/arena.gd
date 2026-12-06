@@ -1,6 +1,7 @@
 extends Control
 
 signal cue(key: String)
+signal finish_revealed
 var pending: Array[Dictionary] = []
 var caption_tween: Tween
 var popup_tween: Tween
@@ -8,10 +9,27 @@ var stitch_tween: Tween
 var accent_playing := false
 var state := {}
 var pose_errors: Array[String] = []
+var warned_lock := ""
+var terminal_seen := false
 
-func reset(next: Dictionary) -> void:
+func ending() -> bool:
+	return %Finish.running
+
+func cancel_ending() -> void:
+	%Finish.cancel()
 	pending.clear()
 	%Cadence.stop()
+	%Slash.hide()
+	%Popup.hide()
+	_hide_stitches()
+
+
+func reset(next: Dictionary) -> void:
+	cancel_ending()
+	warned_lock=""
+	terminal_seen=false
+	if popup_tween: popup_tween.kill()
+	if caption_tween: caption_tween.kill()
 	%Sky.stage_key=str(next.stage_id)
 	%Sky.palette=Color(str(next.enemy_tint)).lerp(Color("#719395"),.67)
 	if not %Hero.equip(next.hero_actor,Color(str(next.hero_tint))) or not %Enemy.equip(next.enemy_actor,Color(str(next.enemy_tint))):
@@ -26,17 +44,49 @@ func reset(next: Dictionary) -> void:
 	_hide_stitches()
 	accent_playing=false
 
-func observe(s: Dictionary, events: Array, reset_view: bool) -> void:
+func observe(s: Dictionary, events: Array, reset_view: bool, reconnecting:=false) -> void:
 	var previous := state
+	var key:="%s:%d:%s" % [s.stage_id,s.placed,s.intent.id]
+	# A reconnect can redisplay the very same open decision, even from a fresh socket.
+	var carry_warning:bool=reconnecting and warned_lock==key and not previous.is_empty() and previous.phase=="playing" and previous.intent.in_pairs==1 and previous.placed==s.placed
 	var intent := str(previous.get("intent",{}).get("name","Attack"))
 	if reset_view or previous.is_empty() or s.stage_id!=previous.stage_id:
 		reset(s)
 	state=s
+	var final_hit := {}
+	var battle_end := {}
+	for event in events:
+		if event.type=="effect" and event.kind=="damage" and event.target=="enemy":
+			final_hit=event
+		elif event.type=="battle_end":
+			battle_end=event
+	if not battle_end.is_empty():
+		if terminal_seen: return
+		terminal_seen=true
+		cancel_ending()
+		if caption_tween: caption_tween.kill()
+		if popup_tween: popup_tween.kill()
+		if battle_end.won:
+			%Finish.start(final_hit,s.enemy)
+			return
+	# Opening a terminal snapshot (e.g. a reward preview) must not reconstruct a kill or replay music.
+	if s.phase!="playing" and battle_end.is_empty():
+		if not terminal_seen:
+			terminal_seen=true
+			%Hero.act("lose" if s.phase=="lost" else "win",true)
+			%Enemy.act("win" if s.phase=="lost" else "knockout",true)
+			%EnemyMotion.modulate.a=1.0 if s.phase=="lost" else 0.0
+		return
+	var is_due:bool=s.phase=="playing" and s.intent.in_pairs==1
+	if carry_warning and is_due: warned_lock=key
+	var new_warning:=is_due and key!=warned_lock
+	if new_warning:
+		warned_lock=key
+		cue.emit("warning")
 	for event in events:
 		match event.type:
 			"locked":
 				cue.emit("lock")
-				# A new placement need not wait for obsolete hit labels. Keep earned signature reactions.
 				pending = pending.filter(func(c): return c.type=="cascade" or c.get("kind") in ["prime","parry","interrupt"])
 				if not accent_playing: %Cadence.stop()
 			"clear":
@@ -46,14 +96,15 @@ func observe(s: Dictionary, events: Array, reset_view: bool) -> void:
 				var e: Dictionary=event.duplicate()
 				if e.get("source")=="intent": e["cause"]=intent
 				pending.append(e)
-	var advanced: bool=reset_view or previous.is_empty() or previous.get("placed")!=s.placed or previous.get("stage_id")!=s.stage_id
-	if advanced and s.phase=="playing":
-		if s.intent.in_pairs==1 and %Enemy.sprite_frames.has_animation("tell"):
-			pending.append({"type":"tell","placed":s.placed})
-		elif %Enemy.animation==&"tell":
-			%Enemy.act("idle")
+	if not is_due and %Enemy.animation==&"tell":
+		%Enemy.act("idle")
 	if %Cadence.is_stopped():
 		_present()
+	# The signal and first pose belong to the new decision, not to an old effect queue.
+	if (new_warning or (carry_warning and is_due)) and %Enemy.sprite_frames.has_animation("tell"):
+		%Enemy.act("tell",true)
+		if not pending.is_empty():
+			pending.append({"type":"tell","placed":s.placed})
 
 func _hide_stitches() -> void:
 	if stitch_tween: stitch_tween.kill()
@@ -82,6 +133,9 @@ func _ready() -> void:
 	resized.connect(_fit_performers)
 	_fit_performers()
 	%Cadence.timeout.connect(_present)
+	%Finish.cue.connect(cue.emit)
+	%Finish.caption.connect(_caption)
+	%Finish.reveal.connect(finish_revealed.emit)
 
 func _present() -> void:
 	accent_playing=false
@@ -89,7 +143,7 @@ func _present() -> void:
 		return
 	var e:=pending.pop_front() as Dictionary
 	if e.type=="tell":
-		if state.phase=="playing" and state.placed==e.placed and state.intent.in_pairs==1:
+		if state.phase=="playing" and state.placed==e.placed and state.intent.in_pairs==1 and %Enemy.animation!=&"tell":
 			%Enemy.act("tell",true)
 		if not pending.is_empty(): %Cadence.start(.01)
 		return

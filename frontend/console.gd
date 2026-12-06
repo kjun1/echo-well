@@ -7,6 +7,8 @@ extends Control
 var prefs:=ConfigFile.new()
 var ticket:=""
 var queued_new:=false
+var run_seed: int = -1
+var reconnecting := false
 var actions:Array[Dictionary]=[]
 var elapsed := 0.0
 var held := {}
@@ -28,13 +30,17 @@ func _ready() -> void:
 	link.observed.connect(_observation)
 	link.disconnected.connect(_offline)
 	get_window().focus_exited.connect(_unfocus)
-	get_window().focus_entered.connect(func(): window_active=true)
+	get_window().focus_entered.connect(_focus_returned)
 	link.connect_local()
 	_refresh()
 
 func _refresh() -> void:
-	audio.mix(panel.muted,panel.paused or panel.phase()!="playing",not panel.fresh)
+	audio.mix(panel.muted or not window_active,panel.paused or panel.phase()!="playing",not panel.fresh)
 	panel.refresh_menu()
+
+func _focus_returned() -> void:
+	window_active=true
+	_refresh()
 
 func _unfocus() -> void:
 	window_active=false
@@ -46,6 +52,8 @@ func _unfocus() -> void:
 	_refresh()
 
 func _offline(reason:String) -> void:
+	panel.arena.cancel_ending()
+	audio.cancel_cues()
 	panel.offline=reason
 	panel.paused=true
 	queued_new=false
@@ -68,8 +76,13 @@ func _observation(message:Dictionary) -> void:
 		return
 	var previous:String=panel.phase()
 	var old_piece:Variant=panel.state.get("active")
+	var new_context:bool=ticket in ["new","choose_reward"] or run_seed!=int(message.seed)
+	run_seed=int(message.seed)
+	if ticket=="choose_reward": audio.leave_camp()
+	elif new_context: audio.cancel_cues()
 	audio.cue_map = s.cues
-	panel.observe(s,message.legal,message.events,ticket in ["new","choose_reward"])
+	panel.observe(s,message.legal,message.events,new_context,reconnecting)
+	reconnecting=false
 	if previous=="reward" and panel.phase()=="playing":
 		audio.cue("reward")
 	if panel.phase()!="playing" or old_piece==null or s.active==null or old_piece.id!=s.active.id or ticket in ["new","choose_reward"]:
@@ -79,7 +92,7 @@ func _observation(message:Dictionary) -> void:
 	ticket=""
 	_send_restart()
 	_dispatch()
-	audio.mix(panel.muted,panel.paused or panel.phase()!="playing",not panel.fresh)
+	audio.mix(panel.muted or not window_active,panel.paused or panel.phase()!="playing",not panel.fresh)
 
 func _clear_input() -> void:
 	actions.clear()
@@ -180,10 +193,12 @@ func _choose(action:String) -> void:
 			panel.fresh=true
 			panel.paused=true
 			panel.state={}
+			reconnecting=true
 			link.connect_local()
 			_refresh()
 		return
 	if panel.state.is_empty(): return
+	if panel.arena.ending() and action!="new": return
 	if action=="new" or action=="primary" and panel.phase() in ["won","lost"]:
 		_clear_input()
 		queued_new=true
@@ -213,6 +228,8 @@ func _choose(action:String) -> void:
 
 func _send_restart() -> void:
 	if window_active and queued_new and link.request({"op":"new"}):
+		panel.arena.cancel_ending()
+		audio.cancel_cues()
 		ticket="new"
 		queued_new=false
 		panel.paused=false

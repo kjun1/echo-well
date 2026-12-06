@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://audio/soundscape.gd" id="script"]
 [ext_resource type="AudioStream" path="res://assets/audio/battle.ogg" id="music"]
@@ -9,10 +9,11 @@
 [ext_resource type="AudioStream" path="res://assets/audio/lock.wav" id="lock"]
 [ext_resource type="AudioStream" path="res://assets/audio/reward.wav" id="reward"]
 [ext_resource type="AudioStream" path="res://assets/audio/flip.wav" id="flip"]
-
 [ext_resource type="AudioStream" path="res://assets/audio/bank.wav" id="bank"]
-
 [ext_resource type="AudioStream" path="res://assets/audio/parry.wav" id="parry"]
+[ext_resource type="AudioStream" path="res://assets/audio/warning.wav" id="warning"]
+[ext_resource type="AudioStream" path="res://assets/audio/defeat.wav" id="defeat"]
+[ext_resource type="AudioStream" path="res://assets/audio/victory.wav" id="victory"]
 
 [node name="Soundscape" type="Node"]
 script = ExtResource("script")
@@ -25,45 +26,57 @@ bus = &"Music"
 
 [node name="cut" type="AudioStreamPlayer" parent="Effects"]
 stream = ExtResource("cut")
-bus = &"Effects"
+bus = &"Combat SFX"
 max_polyphony = 2
 
 [node name="fold" type="AudioStreamPlayer" parent="Effects"]
 stream = ExtResource("fold")
-bus = &"Effects"
+bus = &"Combat SFX"
 max_polyphony = 2
 
 [node name="bloom" type="AudioStreamPlayer" parent="Effects"]
 stream = ExtResource("bloom")
-bus = &"Effects"
+bus = &"Combat SFX"
 max_polyphony = 2
 
 [node name="hit" type="AudioStreamPlayer" parent="Effects"]
 stream = ExtResource("hit")
-bus = &"Effects"
+bus = &"Combat SFX"
 max_polyphony = 2
 
 [node name="lock" type="AudioStreamPlayer" parent="Effects"]
 stream = ExtResource("lock")
-bus = &"Effects"
+bus = &"Puzzle SFX"
 max_polyphony = 2
 
 [node name="reward" type="AudioStreamPlayer" parent="Effects"]
 stream = ExtResource("reward")
-bus = &"Effects"
+bus = &"Warning UI"
 max_polyphony = 2
 
 [node name="flip" type="AudioStreamPlayer" parent="Effects"]
 stream = ExtResource("flip")
-bus = &"Effects"
+bus = &"Puzzle SFX"
 max_polyphony = 2
 
 [node name="bank" type="AudioStreamPlayer" parent="Effects"]
 stream = ExtResource("bank")
-bus = &"Effects"
+bus = &"Combat SFX"
 max_polyphony = 2
 
 [node name="parry" type="AudioStreamPlayer" parent="Effects"]
 stream = ExtResource("parry")
-bus = &"Effects"
+bus = &"Combat SFX"
 max_polyphony = 2
+
+[node name="warning" type="AudioStreamPlayer" parent="Effects"]
+stream = ExtResource("warning")
+bus = &"Warning UI"
+
+[node name="defeat" type="AudioStreamPlayer" parent="Effects"]
+stream = ExtResource("defeat")
+bus = &"Combat SFX"
+
+[node name="victory" type="AudioStreamPlayer" parent="Effects"]
+stream = ExtResource("victory")
+bus = &"Victory Jingle"
