@@ -3,21 +3,21 @@
 use serde::Serialize;
 use serde_json::{Value, json};
 
-use crate::model::{Action, Board, Event, HEIGHT, Piece, SPAWN_X, Snapshot, WIDTH};
+use crate::model::{Action, Board, Event, HEIGHT, LabBuild, Piece, SPAWN_X, Snapshot, WIDTH};
 use crate::runtime::Game;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Strategy {
+pub(crate) enum Strategy {
     Random,
     Heuristic,
     Search,
 }
 
 /// SplitMix64 for decisions; search never reads the stone generator.
-struct Decisions(u64);
+pub(crate) struct Decisions(pub(crate) u64);
 
 impl Decisions {
-    fn pick(&mut self, count: usize) -> usize {
+    pub(crate) fn pick(&mut self, count: usize) -> usize {
         self.0 = self.0.wrapping_add(0x9e3779b97f4a7c15);
         let mut word = self.0;
         word = (word ^ (word >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
@@ -34,9 +34,9 @@ fn visible_board(snapshot: &Snapshot) -> Board {
     board
 }
 
-struct Placement {
-    piece: Piece,
-    commands: Vec<Action>,
+pub(crate) struct Placement {
+    pub(crate) piece: Piece,
+    pub(crate) commands: Vec<Action>,
 }
 
 /// Take the shortest path to the column, flip if needed, and stop if gravity locks the pair.
@@ -99,10 +99,10 @@ fn choices(board: &Board, piece: Piece, gravity: u32, interval: u32) -> Vec<Plac
 }
 
 /// Predict locks and clears on a local copy using the game's board rules.
-fn try_placement(board: &Board, piece: Piece) -> (Board, i64) {
+fn try_placement(board: &Board, piece: Piece, build: LabBuild) -> (Board, i64) {
     let mut after = Board(board.0);
     after.lock(piece);
-    let points = after.resolve(&mut Vec::new());
+    let points = after.resolve_with(build, &mut Vec::new());
     (after, points as i64)
 }
 
@@ -122,53 +122,76 @@ fn shape_value(board: &Board) -> i64 {
     -cost
 }
 
-fn choose(
-    placements: &[Placement],
-    strategy: Strategy,
-    board: &Board,
+/// Evaluate legal destinations from the public snapshot, never from future draws.
+pub(crate) fn ranked_placements(
     snapshot: &Snapshot,
+    strategy: Strategy,
+    build: LabBuild,
+) -> Result<Vec<(Placement, i64)>, String> {
+    let board = visible_board(snapshot);
+    let piece = snapshot.active.ok_or("no active pair to place")?;
+    let mut scored = Vec::new();
+    for placement in choices(&board, piece, snapshot.gravity_in, snapshot.interval) {
+        let value = if strategy == Strategy::Random {
+            0
+        } else {
+            let (after, points) = try_placement(&board, placement.piece, build);
+            let continuation = if strategy == Strategy::Search && after.fits(SPAWN_X, 0) {
+                let next = Piece {
+                    id: 0,
+                    x: SPAWN_X,
+                    y: 0,
+                    stones: snapshot.next,
+                };
+                let interval = crate::model::gravity_interval(snapshot.placed + 1);
+                choices(&after, next, interval, interval)
+                    .iter()
+                    .map(|reply| {
+                        let (result, additional) = try_placement(&after, reply.piece, build);
+                        4 * additional + shape_value(&result)
+                    })
+                    .max()
+                    .expect("a spawned pair can always drop straight down")
+            } else {
+                shape_value(&after)
+            };
+            4 * points + continuation
+        };
+        scored.push((placement, value));
+    }
+    if scored.is_empty() {
+        return Err("running game has no legal landing".into());
+    }
+    Ok(scored)
+}
+
+pub(crate) fn plan(
+    snapshot: &Snapshot,
+    strategy: Strategy,
+    build: LabBuild,
     rng: &mut Decisions,
-) -> usize {
+) -> Result<(Placement, usize), String> {
+    let mut scored = ranked_placements(snapshot, strategy, build)?;
+    let count = scored.len();
     if strategy == Strategy::Random {
-        return rng.pick(placements.len());
+        return Ok((scored.swap_remove(rng.pick(count)).0, count));
     }
     let mut best_value = i64::MIN;
     let mut best = 0;
     let mut ties = 0;
-    for (index, placement) in placements.iter().enumerate() {
-        let (after, points) = try_placement(board, placement.piece);
-        let mut value = shape_value(&after) + 4 * points;
-        if strategy == Strategy::Search && after.fits(SPAWN_X, 0) {
-            let next = Piece {
-                id: 0,
-                x: SPAWN_X,
-                y: 0,
-                stones: snapshot.next,
-            };
-            let interval = crate::model::gravity_interval(snapshot.placed + 1);
-            let replies = choices(&after, next, interval, interval);
-            let future = replies
-                .iter()
-                .map(|reply| {
-                    let (result, additional) = try_placement(&after, reply.piece);
-                    4 * additional + shape_value(&result)
-                })
-                .max()
-                .expect("a spawned pair can always drop straight down");
-            value = 4 * points + future;
-        }
-        if value > best_value {
-            best_value = value;
+    for (index, (_, value)) in scored.iter().enumerate() {
+        if *value > best_value {
+            best_value = *value;
             best = index;
             ties = 1;
-        } else if value == best_value {
+        } else if *value == best_value {
             ties += 1;
             if rng.pick(ties) == 0 {
                 best = index;
             }
         }
     }
-    best
+    Ok((scored.swap_remove(best).0, count))
 }
 
 #[derive(Default, Serialize)]
@@ -203,18 +226,9 @@ fn play(strategy: Strategy, seed: u64, cap: u32, colors: u8) -> Result<Run, Stri
             run.top_out = snapshot.over;
             return Ok(run);
         }
-        let board = visible_board(&snapshot);
-        let piece = snapshot.active.ok_or("running game has no active pair")?;
-        let placements = choices(&board, piece, snapshot.gravity_in, snapshot.interval);
-        if placements.is_empty() {
-            return Err(format!(
-                "no legal landing for seed={seed} piece={}",
-                piece.id
-            ));
-        }
-        run.choices_total += placements.len() as u64;
-        run.distinct_targets_min = run.distinct_targets_min.min(placements.len());
-        let plan = &placements[choose(&placements, strategy, &board, &snapshot, &mut rng)];
+        let (plan, count) = plan(&snapshot, strategy, LabBuild::default(), &mut rng)?;
+        run.choices_total += count as u64;
+        run.distinct_targets_min = run.distinct_targets_min.min(count);
         let mut locked = false;
         for action in &plan.commands {
             if locked {
@@ -224,7 +238,7 @@ fn play(strategy: Strategy, seed: u64, cap: u32, colors: u8) -> Result<Run, Stri
                 match event {
                     Event::Locked { id, x, y, stones } => {
                         if (id, x, y, stones)
-                            != (piece.id, plan.piece.x, plan.piece.y, plan.piece.stones)
+                            != (plan.piece.id, plan.piece.x, plan.piece.y, plan.piece.stones)
                         {
                             return Err(format!(
                                 "placement prediction mismatch at seed={seed} tick={}",

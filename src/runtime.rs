@@ -2,7 +2,7 @@
 
 use bevy_ecs::{prelude::*, schedule::ExecutorKind};
 
-use crate::model::{Action, Board, Event, Piece, SPAWN_X, Snapshot, gravity_interval};
+use crate::model::{Action, Board, Event, LabBuild, Piece, SPAWN_X, Snapshot, gravity_interval};
 
 #[derive(Component)]
 struct Chute(Option<Piece>);
@@ -17,6 +17,7 @@ struct Run {
     placed: u64,
     gravity_in: u32,
     colors: u8,
+    build: LabBuild,
     next: [u8; 2],
     random: StoneGenerator,
 }
@@ -39,8 +40,19 @@ impl StoneGenerator {
         (((n ^ (n >> 31)) % u64::from(colors)) + 1) as u8
     }
 
-    fn pair(&mut self, colors: u8) -> [u8; 2] {
-        [self.draw(colors), self.draw(colors)]
+    /// Pair IDs are one-based. Spool modifies pairs 3, 6, ... after drawing
+    /// both symbols, including when the pair is first shown in the preview.
+    fn pair(&mut self, colors: u8, id: u64, spool: bool) -> [u8; 2] {
+        let top = self.draw(colors);
+        let bottom = self.draw(colors);
+        [
+            top,
+            if spool && id.is_multiple_of(3) {
+                top
+            } else {
+                bottom
+            },
+        ]
     }
 }
 
@@ -59,6 +71,12 @@ pub struct Game {
 
 impl Game {
     pub fn new(seed: u64, colors: u8) -> Result<Self, String> {
+        Self::with_build(seed, colors, LabBuild::default())
+    }
+
+    /// Start a local puzzle with explicit rule modifiers. No flags are encoded
+    /// into the version-one journal or its public snapshot.
+    pub fn with_build(seed: u64, colors: u8, build: LabBuild) -> Result<Self, String> {
         if !(2..=4).contains(&colors) {
             return Err("colors must be 2, 3, or 4".into());
         }
@@ -67,9 +85,9 @@ impl Game {
             id: 1,
             x: SPAWN_X,
             y: 0,
-            stones: random.pair(colors),
+            stones: random.pair(colors, 1, build.spool),
         };
-        let next = random.pair(colors);
+        let next = random.pair(colors, 2, build.spool);
         let mut world = World::new();
         let chute = world.spawn(Chute(Some(piece))).id();
         world.insert_resource(Well::default());
@@ -79,6 +97,7 @@ impl Game {
             placed: 0,
             gravity_in: gravity_interval(0),
             colors,
+            build,
             next,
             random,
         });
@@ -195,15 +214,8 @@ fn settle(
     }
     turn.lock = false;
     let piece = chute.0.take().expect("only active pieces lock");
-    well.0.lock(piece);
     run.placed += 1;
-    turn.events.push(Event::Locked {
-        id: piece.id,
-        x: piece.x,
-        y: piece.y,
-        stones: piece.stones,
-    });
-    run.score += well.0.resolve(&mut turn.events);
+    run.score += well.0.lock_and_resolve(piece, run.build, &mut turn.events);
     if well.0.fits(SPAWN_X, 0) {
         let piece = Piece {
             id: run.placed + 1,
@@ -212,7 +224,8 @@ fn settle(
             stones: run.next,
         };
         let colors = run.colors;
-        run.next = run.random.pair(colors);
+        let spool = run.build.spool;
+        run.next = run.random.pair(colors, piece.id + 1, spool);
         chute.0 = Some(piece);
         run.gravity_in = run.interval();
         turn.events.push(Event::Spawned { id: piece.id });
@@ -225,7 +238,97 @@ fn settle(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::{HEIGHT, WIDTH};
+    use crate::model::{HEIGHT, WIDTH, predict_landing};
+
+    #[test]
+    fn spool_edits_every_third_preview_without_shifting_later_draws() {
+        let mut changed = false;
+        for seed in 0..8 {
+            let mut plain = Game::new(seed, 3).unwrap();
+            let mut lab = Game::with_build(
+                seed,
+                3,
+                LabBuild {
+                    spool: true,
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            for id in 1u64..=12 {
+                let reference = plain.snapshot();
+                let spool = lab.snapshot();
+                for (n, raw, effective) in [
+                    (
+                        id,
+                        reference.active.unwrap().stones,
+                        spool.active.unwrap().stones,
+                    ),
+                    (id + 1, reference.next, spool.next),
+                ] {
+                    let expected = if n.is_multiple_of(3) {
+                        [raw[0]; 2]
+                    } else {
+                        raw
+                    };
+                    assert_eq!(effective, expected);
+                    changed |= raw != effective;
+                }
+                let column = ((id - 1) % WIDTH as u64) as i32;
+                for game in [&mut plain, &mut lab] {
+                    for _ in 0..column.abs_diff(SPAWN_X) {
+                        game.step(if column < SPAWN_X {
+                            Action::Left
+                        } else {
+                            Action::Right
+                        })
+                        .unwrap();
+                    }
+                    game.step(Action::HardDrop).unwrap();
+                }
+                assert_eq!(lab.snapshot().active.unwrap().stones, spool.next);
+            }
+        }
+        assert!(changed, "the test must include a non-double third raw draw");
+    }
+
+    #[test]
+    fn build_predictions_match_live_outcomes_and_resolve_within_the_stone_budget() {
+        for flags in 0..8 {
+            let build = LabBuild {
+                seams: flags & 1 != 0,
+                triads: flags & 2 != 0,
+                spool: flags & 4 != 0,
+            };
+            let mut game = Game::with_build(71, 3, build).unwrap();
+            for turn in 0..64 {
+                if game.snapshot().over {
+                    break;
+                }
+                let side = if turn % 3 == 0 {
+                    Action::Left
+                } else {
+                    Action::Right
+                };
+                if game.legal().contains(&side) {
+                    game.step(side).unwrap();
+                }
+                let before = game.snapshot();
+                let piece = before.active.unwrap();
+                let stones = 2 + before.board.iter().flatten().filter(|&&s| s != 0).count();
+                let expected = predict_landing(&before, piece, build).unwrap();
+                assert_eq!(game.snapshot(), before);
+                let actual = game.step(Action::HardDrop).unwrap();
+                assert_eq!(expected.events, actual[..actual.len() - 1]);
+                assert_eq!(expected.board, game.snapshot().board);
+                assert_eq!(expected.points, game.snapshot().score - before.score);
+                assert!(expected.events.len() - 1 <= stones / 3);
+                assert!(matches!(
+                    actual.last(),
+                    Some(Event::Spawned { .. } | Event::GameOver)
+                ));
+            }
+        }
+    }
 
     #[test]
     fn invalid_inputs_never_change_state_or_time() {
