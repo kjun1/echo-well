@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://actors/performer.gd" id="script"]
+[ext_resource type="SpriteFrames" path="res://actors/frames/neri.tres" id="frames"]
+
+[node name="Performer" type="AnimatedSprite2D"]
+texture_filter = 1
+sprite_frames = ExtResource("frames")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0,-51)
+script = ExtResource("script")

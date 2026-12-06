@@ -9,6 +9,7 @@ var pending := false
 var active := false
 var opened := false
 var timeout := 0.0
+var endpoint := ""
 
 func connect_local() -> void:
 	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
@@ -18,7 +19,7 @@ func connect_local() -> void:
 	pending = false
 	active = true
 	timeout = 5.0
-	var url := OS.get_environment("PLEATWAKE_URL")
+	var url := endpoint if not endpoint.is_empty() else OS.get_environment("PLEATWAKE_URL")
 	if socket.connect_to_url(url if not url.is_empty() else "ws://127.0.0.1:8765") != OK:
 		_fail("Invalid local server address.")
 

@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/offer.gd" id="s"]
+[ext_resource type="Script" path="res://ui/chips.gd" id="chips"]
+
+[node name="Offer" type="Button"]
+script = ExtResource("s")
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0,186)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 13
+theme_override_constants/margin_right = 13
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Details" type="VBoxContainer" parent="Margin"]
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Index" type="Label" parent="Margin/Details"]
+mouse_filter = 2
+unique_name_in_owner = true
+theme_type_variation = &"KickerLight"
+text = "[1]  ADD"
+
+[node name="Name" type="Label" parent="Margin/Details"]
+mouse_filter = 2
+unique_name_in_owner = true
+theme_type_variation = &"OnDark"
+text = "Deck edit"
+theme_override_font_sizes/font_size = 21
+
+[node name="Description" type="Label" parent="Margin/Details"]
+mouse_filter = 2
+unique_name_in_owner = true
+theme_type_variation = &"OnDark"
+text = "Add a new pattern."
+autowrap_mode = 3
+size_flags_vertical = 3
+
+[node name="Change" type="HBoxContainer" parent="Margin/Details"]
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="From" type="VBoxContainer" parent="Margin/Details/Change"]
+mouse_filter = 2
+theme_override_constants/separation = 3
+size_flags_horizontal = 3
+
+[node name="BeforeText" type="Label" parent="Margin/Details/Change/From"]
+mouse_filter = 2
+theme_type_variation = &"KickerLight"
+text = "BEFORE"
+
+[node name="Before" type="Control" parent="Margin/Details/Change/From"]
+mouse_filter = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40,23)
+script = ExtResource("chips")
+
+[node name="To" type="VBoxContainer" parent="Margin/Details/Change"]
+mouse_filter = 2
+theme_override_constants/separation = 3
+size_flags_horizontal = 3
+
+[node name="AfterText" type="Label" parent="Margin/Details/Change/To"]
+mouse_filter = 2
+theme_type_variation = &"KickerLight"
+text = "AFTER"
+
+[node name="After" type="Control" parent="Margin/Details/Change/To"]
+mouse_filter = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40,23)
+script = ExtResource("chips")
+
+[node name="Count" type="Label" parent="Margin/Details"]
+mouse_filter = 2
+unique_name_in_owner = true
+theme_type_variation = &"OnDark"
+text = "— → — entries"

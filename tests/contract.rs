@@ -54,3 +54,33 @@ fn an_early_deck_edit_leaves_the_fight_unchanged() {
     );
     assert_eq!(session.handle(observe), before);
 }
+
+#[test]
+fn preview_socket_loads_authored_sources_and_preserves_its_camp_on_restart() {
+    let content_dir = concat!(env!("CARGO_MANIFEST_DIR"), "/content");
+    let mut server = Server(
+        Command::new(env!("CARGO_BIN_EXE_pleatwake"))
+            .env("PLEATWAKE_CONTENT_DIR", content_dir)
+            .args(["preview", "reef_mite", "cutting", "0", "--reward"])
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap(),
+    );
+    let mut address = String::new();
+    BufReader::new(server.0.stdout.take().unwrap())
+        .read_line(&mut address)
+        .unwrap();
+    let mut socket = tungstenite::connect(address.trim()).unwrap().0;
+    for request in [json!({"op":"snapshot"}), json!({"op":"new","seed":80})] {
+        socket
+            .send(tungstenite::Message::text(request.to_string()))
+            .unwrap();
+        let response: Value =
+            serde_json::from_str(socket.read().unwrap().to_text().unwrap()).unwrap();
+        assert_eq!(response["ok"], true);
+        assert_eq!(response["snapshot"]["stage_id"], "reef");
+        assert_eq!(response["snapshot"]["phase"], "reward");
+        assert_eq!(response["snapshot"]["deck_id"], "cutting");
+        assert_eq!(response["snapshot"]["offers"][0]["id"], "sun_patch");
+    }
+}

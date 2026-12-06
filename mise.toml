@@ -1,0 +1,4 @@
+min_version = "2026.12.3"
+
+[tools]
+just = "1.59.0"

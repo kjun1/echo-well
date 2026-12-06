@@ -47,9 +47,10 @@ jobs:
             flags+=(--prerelease --latest=false)
           fi
           cat > "$RUNNER_TEMP/notes.md" <<EOF_NOTES
-          Guide Neri and the migrating cloth flock through three fronts. Build connected groups of Cut, Fold and Bloom tiles to strike, guard and heal, then tailor the pattern deck between fights.
+          Guide Neri and the migrating cloth flock through four fronts, including the Breakwater Reef encounter. Build connected groups of Cut, Fold and Bloom tiles to strike, guard and heal, then tailor the pattern deck between fights.
 
-          **Linux x86_64:** Download the archive and its checksum. Run \`sha256sum -c $archive.sha256\`, extract the archive and run \`./play.sh\`. Godot and the headless battle runtime are included. See the [player guide](https://github.com/$GH_REPO/blob/$RELEASE_TAG/docs/PLAY.md) for controls and system requirements.
+          **Linux x86_64:** Download the archive and its checksum. Run \`sha256sum -c $archive.sha256\`, extract the archive and run \`./play.sh\`. The standalone Godot Linux player, resource pack and Rust battle runtime are included; no editor or authoring applications are needed. See the [player guide](https://github.com/$GH_REPO/blob/$RELEASE_TAG/docs/PLAY.md) for controls and system requirements.
+          This edition adds the Reef Mite and a Bloom pair reward, layered pixel animation with signature techniques, and the new *Crossgrain Air* two-step arrangement. The [production guide](https://github.com/$GH_REPO/blob/$RELEASE_TAG/docs/production.md) covers the editable LibreSprite and LMMS projects. Windows and macOS are not packaged.
           EOF_NOTES
           gh release create "$RELEASE_TAG" "$archive" "$archive.sha256" \
             --repo "$GH_REPO" --verify-tag --title "Pleatwake $RELEASE_TAG" \

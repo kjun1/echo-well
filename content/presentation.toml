@@ -1,0 +1,29 @@
+#:schema ./schemas/presentation.schema.json
+[actors]
+neri = { rig = "neri", tint = "#ffffff" }
+kite_mite = { rig = "mite", tint = "#ffffff" }
+hem_heron = { rig = "heron", tint = "#ffffff" }
+reef_mite = { rig = "mite", tint = "#78d8ca" }
+long_mantle = { rig = "mantle", tint = "#ffffff" }
+
+[tiles]
+cut = { icon = "slash", color = "#fd886c" }
+fold = { icon = "chevron", color = "#cced75" }
+bloom = { icon = "rosette", color = "#c8b7ea" }
+
+[rewards]
+add_cut = "add"
+remove_entry = "remove"
+rebind_fold = "rebind"
+sun_patch = "add"
+
+[cues]
+cut = "cut"
+fold = "fold"
+bloom = "bloom"
+hit = "hit"
+lock = "lock"
+reward = "reward"
+flip = "flip"
+technique = "cut"
+interrupt = "cut"

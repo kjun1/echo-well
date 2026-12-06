@@ -1,0 +1,8 @@
+{
+  "name": "Pleatwake headless studio",
+  "build": {"dockerfile": "Dockerfile"},
+  "remoteUser": "maker",
+  "containerEnv": {"CARGO_TARGET_DIR": "/home/maker/target"},
+  "updateRemoteUserUID": true,
+  "postCreateCommand": "mise trust mise.toml && mise install && mise exec -- just setup"
+}

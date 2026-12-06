@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://arena/arena.gd" id="script"]
+[ext_resource type="Script" path="res://arena/sky.gd" id="sky"]
+[ext_resource type="PackedScene" path="res://actors/performer.tscn" id="actor"]
+[ext_resource type="SpriteFrames" path="res://actors/frames/mite.tres" id="foe"]
+
+[node name="Arena" type="Control"]
+clip_contents = true
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Sky" type="Control" parent="."]
+layout_mode = 1
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("sky")
+
+[node name="HeroMark" type="Control" parent="."]
+layout_mode = 1
+unique_name_in_owner = true
+anchor_left = 0.25
+anchor_top = 0.94
+anchor_right = 0.25
+anchor_bottom = 0.94
+mouse_filter = 2
+
+[node name="Drift" type="Polygon2D" parent="HeroMark"]
+polygon = PackedVector2Array(-200,6,-67,-6,71,-4,156,11,78,21,-97,28)
+color = Color(0.66,0.72,0.62,1)
+
+[node name="Weft" type="Line2D" parent="HeroMark"]
+points = PackedVector2Array(-180,15,-62,3,66,4)
+width = 2.0
+default_color = Color(0.85,0.87,0.76,1)
+
+[node name="Hero" parent="HeroMark" instance=ExtResource("actor")]
+unique_name_in_owner = true
+scale = Vector2(2.55,2.55)
+
+[node name="EnemyMark" type="Control" parent="."]
+layout_mode = 1
+unique_name_in_owner = true
+anchor_left = 0.755
+anchor_top = 0.925
+anchor_right = 0.755
+anchor_bottom = 0.925
+mouse_filter = 2
+
+[node name="Drift" type="Polygon2D" parent="EnemyMark"]
+polygon = PackedVector2Array(-200,6,-67,-6,71,-4,156,11,78,21,-97,28)
+color = Color(0.66,0.72,0.62,1)
+
+[node name="Weft" type="Line2D" parent="EnemyMark"]
+points = PackedVector2Array(-180,15,-62,3,66,4)
+width = 2.0
+default_color = Color(0.85,0.87,0.76,1)
+
+[node name="Enemy" parent="EnemyMark" instance=ExtResource("actor")]
+unique_name_in_owner = true
+scale = Vector2(2.55,2.55)
+sprite_frames = ExtResource("foe")
+
+[node name="Slash" type="Line2D" parent="."]
+unique_name_in_owner = true
+visible = false
+width = 3.0
+points = PackedVector2Array(-29,18,39,-20)
+default_color = Color(0.9,0.45,0.35,1)
+
+[node name="Popup" type="Label" parent="."]
+unique_name_in_owner = true
+theme_type_variation = &"Subtitle"
+text = "−4"
+theme_override_constants/outline_size = 4
+theme_override_colors/font_outline_color = Color(0.96,0.94,0.86,0.95)
+visible = false
+mouse_filter = 2
+
+[node name="CaptionBar" type="PanelContainer" parent="."]
+layout_mode = 1
+theme_type_variation = &"InkPanel"
+unique_name_in_owner = true
+visible = false
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -34.0
+offset_right = 305.0
+offset_bottom = -7.0
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="CaptionBar"]
+theme_override_constants/margin_left = 9
+theme_override_constants/margin_right = 9
+theme_override_constants/margin_top = 1
+theme_override_constants/margin_bottom = 1
+
+[node name="Caption" type="Label" parent="CaptionBar/Margin"]
+unique_name_in_owner = true
+theme_type_variation = &"OnDark"
+text = "Cut / 4 damage"
+theme_override_font_sizes/font_size = 13
+
+[node name="Cadence" type="Timer" parent="."]
+unique_name_in_owner = true
+one_shot = true
+wait_time = 0.25

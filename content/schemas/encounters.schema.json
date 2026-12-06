@@ -1,0 +1,103 @@
+{
+  "$defs": {
+    "Attack": {
+      "additionalProperties": false,
+      "properties": {
+        "cut_interrupt": {
+          "default": false,
+          "type": "boolean"
+        },
+        "damage": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "delay": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "damage",
+        "delay"
+      ],
+      "type": "object"
+    },
+    "Enemy": {
+      "additionalProperties": false,
+      "properties": {
+        "hp": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "intents": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "hp",
+        "intents"
+      ],
+      "type": "object"
+    },
+    "Stage": {
+      "additionalProperties": false,
+      "properties": {
+        "enemy": {
+          "type": "string"
+        },
+        "gravity": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rewards": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "enemy",
+        "gravity",
+        "rewards"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "enemies": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Enemy"
+      },
+      "type": "object"
+    },
+    "intents": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Attack"
+      },
+      "type": "object"
+    },
+    "stages": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Stage"
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "stages",
+    "enemies",
+    "intents"
+  ],
+  "title": "Encounters",
+  "type": "object"
+}

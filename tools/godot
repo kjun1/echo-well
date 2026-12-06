@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Editor for development and export, never included in the game.
+set -euo pipefail
+cached="${XDG_CACHE_HOME:-$HOME/.cache}/pleatwake-tools/4.5.1/Godot_v4.5.1-stable_linux.x86_64"
+if [[ -n "${GODOT:-}" ]]; then
+    editor=$GODOT
+elif [[ -x "$cached" ]]; then
+    editor=$cached
+else
+    editor=$(type -P godot4 || type -P godot || true)
+fi
+if [[ -z "$editor" ]] || ! exe=$(type -P -- "$editor") || [[ ! -x "$exe" ]]; then
+    echo "Cannot run Godot 4.5.1. Use just setup-player or set GODOT to an executable." >&2
+    exit 1
+fi
+exec "$exe" "$@"

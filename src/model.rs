@@ -5,9 +5,6 @@ use serde::{Deserialize, Serialize};
 pub const WIDTH: usize = 6;
 pub const HEIGHT: usize = 12;
 pub const SPAWN_X: i32 = 2;
-pub const CUT: u8 = 1;
-pub const FOLD: u8 = 2;
-pub const BLOOM: u8 = 3;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -59,6 +56,7 @@ pub struct Piece {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Intent {
+    pub id: String,
     pub name: String,
     pub damage: u32,
     pub cut_interrupt: bool,
@@ -67,6 +65,7 @@ pub struct Intent {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Offer {
+    pub icon: String,
     pub id: String,
     pub name: String,
     pub description: String,
@@ -83,7 +82,39 @@ pub struct FightResult {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AbilityView {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TileView {
+    pub id: String,
+    pub code: u8,
+    pub name: String,
+    pub verb: String,
+    pub icon: String,
+    pub color: String,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Snapshot {
+    pub run_id: String,
+    pub run_name: String,
+    pub deck_name: String,
+    pub hero_tint: String,
+    pub deck_id: String,
+    pub front_count: u8,
+    pub stage_id: String,
+    pub stage_name: String,
+    pub hero_id: String,
+    pub hero_name: String,
+    pub hero_actor: String,
+    pub enemy_id: String,
+    pub enemy_actor: String,
+    pub enemy_tint: String,
+    pub tiles: Vec<TileView>,
+    pub abilities: Vec<AbilityView>,
+    pub cues: std::collections::BTreeMap<String, String>,
     pub board: Vec<Vec<u8>>,
     pub active: Option<Piece>,
     pub next: Option<Entry>,

@@ -1,55 +1,31 @@
 //! The caravan's route, combat resolution, and finite supply deck.
 
-use crate::model::{BLOOM, Board, CUT, Entry, Event, FOLD, Intent, Offer, Piece};
-
-pub const MAX_HP: u32 = 24;
-pub const GUARD_CAP: u32 = 8;
-
-pub(crate) struct Enemy {
-    pub name: &'static str,
-    pub hp: u32,
-    // Name, damage, delay in pairs, and whether Cut can interrupt the strike.
-    attacks: &'static [(&'static str, u32, u32, bool)],
-}
-
-pub(crate) const ROUTE: [Enemy; 3] = [
-    Enemy {
-        name: "Kite Mite",
-        hp: 15,
-        attacks: &[("Wing Prick", 4, 4, false), ("Crosswind", 5, 3, false)],
-    },
-    Enemy {
-        name: "Hem Heron",
-        hp: 24,
-        attacks: &[("Needle Peck", 4, 2, false), ("Long Lunge", 8, 4, true)],
-    },
-    Enemy {
-        name: "The Long Mantle",
-        hp: 28,
-        attacks: &[
-            ("Trailing Edge", 4, 2, false),
-            ("Sail Sweep", 6, 3, false),
-            ("Full Unfurl", 9, 4, false),
-        ],
-    },
-];
+use crate::content::{Content, Edit, Enemy, TileEffect, Trigger};
+use crate::model::{Board, Entry, Event, Intent, Offer, Piece};
 
 impl Enemy {
-    pub fn intent(&self, placed: u64) -> Intent {
-        let cycle: u64 = self.attacks.iter().map(|p| u64::from(p.2)).sum();
-        let mut beat = (placed % cycle) as u32;
-        for &(name, damage, delay, cut_interrupt) in self.attacks {
-            if beat < delay {
+    pub(crate) fn intent(&self, placed: u64, content: &Content) -> Intent {
+        let intents = &content.encounters.intents;
+        let cycle: u64 = self
+            .intents
+            .iter()
+            .map(|id| u64::from(intents[id].delay))
+            .sum();
+        let mut beat = placed % cycle;
+        for id in &self.intents {
+            let attack = &intents[id];
+            if beat < u64::from(attack.delay) {
                 return Intent {
-                    name: name.into(),
-                    damage,
-                    cut_interrupt,
-                    in_pairs: delay - beat,
+                    id: id.clone(),
+                    name: content.text("intent", id).into(),
+                    damage: attack.damage,
+                    cut_interrupt: attack.cut_interrupt,
+                    in_pairs: attack.delay - beat as u32,
                 };
             }
-            beat -= delay;
+            beat -= u64::from(attack.delay);
         }
-        unreachable!("each attack cycle has nonzero length")
+        unreachable!("validated nonempty, positive intent cycle")
     }
 }
 
@@ -86,6 +62,7 @@ impl Health {
         board: &mut Board,
         piece: Piece,
         intent: &Intent,
+        content: &Content,
         events: &mut Vec<Event>,
     ) {
         board.lock(piece);
@@ -96,6 +73,18 @@ impl Health {
             y: piece.y,
             tiles: piece.tiles,
         });
+        let tile_source = |effect| {
+            content
+                .rules
+                .tiles
+                .iter()
+                .find(|(_, t)| t.effect == effect)
+                .expect("validated tile effect")
+        };
+        let (cut_id, cut) = tile_source(TileEffect::Strike);
+        let (fold_id, fold) = tile_source(TileEffect::Guard);
+        let (bloom_id, bloom) = tile_source(TileEffect::Heal);
+        let hero = content.hero();
         let mut cut_wave = None;
         for wave in 1.. {
             let Some((cells, tiles)) = board.clear_wave() else {
@@ -106,26 +95,36 @@ impl Health {
                 totals[usize::from(tile)] += wave;
             }
             events.push(Event::Clear { wave, cells, tiles });
-            self.strike(events, "cut", wave, totals[CUT as usize]);
-            if totals[CUT as usize] > 0 && cut_wave.is_none() {
+            self.strike(events, cut_id, wave, totals[cut.code as usize]);
+            if totals[cut.code as usize] > 0 && cut_wave.is_none() {
                 cut_wave = Some(wave);
             }
-            let gained = totals[FOLD as usize].min(GUARD_CAP - self.guard);
+            let gained = totals[fold.code as usize].min(hero.guard_cap - self.guard);
             self.guard += gained;
-            effect(events, "fold", "hero", "guard", wave, gained);
-            let healed = totals[BLOOM as usize].min(self.max_hp - self.hp);
+            effect(events, fold_id, "hero", "guard", wave, gained);
+            let healed = totals[bloom.code as usize].min(self.max_hp - self.hp);
             self.hp += healed;
-            effect(events, "bloom", "hero", "heal", wave, healed);
-            if totals[FOLD as usize] > 0 && intent.in_pairs == 1 {
-                self.strike(events, "bias_cut", wave, 2 * wave);
+            effect(events, bloom_id, "hero", "heal", wave, healed);
+            if totals[fold.code as usize] > 0 && intent.in_pairs == 1 {
+                for id in &hero.abilities {
+                    let ability = &content.rules.abilities[id];
+                    if ability.trigger == Trigger::FoldOnDueIntent {
+                        self.strike(events, id, wave, ability.power * wave);
+                    }
+                }
             }
         }
-        self.strike(events, "scout_strike", 0, 1);
+        for id in &hero.abilities {
+            let ability = &content.rules.abilities[id];
+            if ability.trigger == Trigger::AfterLock {
+                self.strike(events, id, 0, ability.power);
+            }
+        }
         if self.enemy_hp > 0 && intent.in_pairs == 1 {
             if intent.cut_interrupt
                 && let Some(wave) = cut_wave
             {
-                effect(events, "cut", "enemy", "interrupt", wave, intent.damage);
+                effect(events, cut_id, "enemy", "interrupt", wave, intent.damage);
                 return;
             }
             let block = intent.damage.min(self.guard);
@@ -152,24 +151,6 @@ fn mix(mut n: u64) -> u64 {
 }
 
 impl Supply {
-    pub fn starter() -> Vec<Entry> {
-        [
-            [CUT, FOLD],
-            [FOLD, BLOOM],
-            [BLOOM, CUT],
-            [CUT, CUT],
-            [FOLD, FOLD],
-            [BLOOM, BLOOM],
-        ]
-        .into_iter()
-        .enumerate()
-        .map(|(i, tiles)| Entry {
-            id: i as u32 + 1,
-            tiles,
-        })
-        .collect()
-    }
-
     pub fn new(entries: Vec<Entry>, seed: u64, battle: u8) -> Self {
         let random = mix(seed ^ (u64::from(battle).wrapping_mul(0xd1b5_4a32_d192_ed03)));
         Self {
@@ -195,64 +176,84 @@ impl Supply {
         self.bag.len() as u32
     }
 
-    pub fn offers(&self, battle: u8) -> Vec<Offer> {
-        let make = |id: &str, name: &str, description: String, deck_after| Offer {
-            id: id.into(),
-            name: name.into(),
-            description,
-            deck_after,
-        };
-        let mut add = self.entries.clone();
-        // Earned IDs depend on the reward boundary, not on whether an earlier ID was removed.
-        let new_id = 6 + u32::from(battle);
-        add.push(Entry {
-            id: new_id,
-            tiles: [CUT, CUT],
-        });
-        let mut thin = self.entries.clone();
-        let remove = thin
+    pub fn offers(
+        &self,
+        battle: u8,
+        first_new_id: u32,
+        stage: &crate::content::Stage,
+        content: &Content,
+    ) -> Vec<Offer> {
+        stage
+            .rewards
             .iter()
-            .position(|e| e.tiles == [BLOOM, BLOOM])
-            .or_else(|| thin.iter().position(|e| e.tiles.contains(&BLOOM)))
-            .unwrap_or(0);
-        let removed = thin.remove(remove);
-        let mut rebound = self.entries.clone();
-        let entry = rebound
-            .iter_mut()
-            .find(|e| e.tiles.contains(&CUT))
-            .expect("two reward boundaries cannot exhaust all cut entries");
-        let rebound_id = entry.id;
-        entry.tiles = [FOLD, FOLD];
-        vec![
-            make(
-                "add_cut",
-                "Razor Pleat",
-                format!("Add Cut / Cut as entry #{new_id}."),
-                add,
-            ),
-            make(
-                "remove_entry",
-                "Travel Light",
-                format!("Remove entry #{} from every bag.", removed.id),
-                thin,
-            ),
-            make(
-                "rebind_fold",
-                "Cross Stitch",
-                format!("Rebind entry #{rebound_id} to Fold / Fold."),
-                rebound,
-            ),
-        ]
+            .filter_map(|id| {
+                let mut after = self.entries.clone();
+                let (entry_id, pair) = match &content.rules.rewards[id] {
+                    Edit::Add { pair } => {
+                        let entry_id = first_new_id + u32::from(battle) - 1;
+                        after.push(Entry {
+                            id: entry_id,
+                            tiles: content.pair(pair),
+                        });
+                        (entry_id, Some(pair))
+                    }
+                    Edit::Remove { prefer } => {
+                        if after.len() < 2 {
+                            return None;
+                        }
+                        let code = content.rules.tiles[prefer].code;
+                        let i = after
+                            .iter()
+                            .position(|e| e.tiles == [code; 2])
+                            .or_else(|| after.iter().position(|e| e.tiles.contains(&code)))?;
+                        (after.remove(i).id, None)
+                    }
+                    Edit::Rebind { prefer, pair } => {
+                        let code = content.rules.tiles[prefer].code;
+                        let replacement = content.pair(pair);
+                        let entry = after
+                            .iter_mut()
+                            .find(|e| e.tiles.contains(&code) && e.tiles != replacement)?;
+                        entry.tiles = replacement;
+                        (entry.id, Some(pair))
+                    }
+                };
+                let mut description = content
+                    .text("reward", &format!("{id}.description"))
+                    .replace("{entry}", &entry_id.to_string());
+                if let Some(ids) = pair {
+                    description = description.replace(
+                        "{pair}",
+                        &format!(
+                            "{} / {}",
+                            content.text("tile", &ids[0]),
+                            content.text("tile", &ids[1])
+                        ),
+                    );
+                }
+                Some(Offer {
+                    id: id.clone(),
+                    name: content.text("reward", id).into(),
+                    icon: content.presentation.rewards[id].clone(),
+                    description,
+                    deck_after: after,
+                })
+            })
+            .collect()
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::content::BUNDLED;
+    const CUT: u8 = 1;
+    const FOLD: u8 = 2;
+    const BLOOM: u8 = 3; // Fixed input fixture codes from the bundled campaign.
     #[test]
     fn each_bag_contains_each_owned_id_once_and_edits_persist() {
-        let supply = Supply::new(Supply::starter(), 4, 1);
-        for offer in supply.offers(1) {
+        let supply = Supply::new(BUNDLED.entries("migration"), 4, 1);
+        for offer in supply.offers(1, 7, &BUNDLED.encounters.stages["shoal"], &BUNDLED) {
             let entries = offer.deck_after;
             let mut bag = Supply::new(entries.clone(), 4, 2);
             let mut target: Vec<_> = entries.iter().map(|e| e.id).collect();
@@ -293,11 +294,13 @@ mod tests {
                 tiles: [CUT, FOLD],
             },
             &Intent {
+                id: "test".into(),
                 name: "test".into(),
                 cut_interrupt: false,
                 damage: 12,
                 in_pairs: 1,
             },
+            &BUNDLED,
             &mut events,
         );
         assert_eq!((hp.hp, hp.guard, hp.enemy_hp), (0, 0, 17));
@@ -340,7 +343,7 @@ mod tests {
             guard: 2,
             enemy_hp: 24,
         };
-        let intent = ROUTE[1].intent(5);
+        let intent = BUNDLED.encounters.enemies["hem_heron"].intent(5, &BUNDLED);
         assert_eq!(
             (
                 intent.name.as_str(),
@@ -361,6 +364,7 @@ mod tests {
                 tiles: [CUT, BLOOM],
             },
             &intent,
+            &BUNDLED,
             &mut events,
         );
         assert_eq!((hp.hp, hp.guard, hp.enemy_hp), (24, 2, 17));
@@ -407,11 +411,13 @@ mod tests {
                 tiles: [BLOOM, CUT],
             },
             &Intent {
+                id: "test".into(),
                 name: "test".into(),
                 cut_interrupt: false,
                 damage: 12,
                 in_pairs: 1,
             },
+            &BUNDLED,
             &mut events,
         );
         assert_eq!((hp.hp, hp.enemy_hp), (1, 0));

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Bundle the official Godot binary so players need neither Rust nor a separate Godot install.
+# Export a standalone Godot player and pair it with its headless battle runtime.
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 [[ "$(uname -sm)" == 'Linux x86_64' ]] || { echo 'Linux x86_64 required' >&2; exit 1; }
+tools/setup-host.sh export
 # Keep useful panic locations without embedding the builder's local directories.
 # The last matching remap wins, so list the more specific paths last.
 project="$(pwd -P)"
@@ -16,29 +17,22 @@ remaps=(
 printf -v CARGO_ENCODED_RUSTFLAGS '%s\x1f' "${remaps[@]}"
 export CARGO_ENCODED_RUSTFLAGS="${CARGO_ENCODED_RUSTFLAGS%$'\x1f'}"
 cargo build --release --locked --target-dir target
-cache="${XDG_CACHE_HOME:-$HOME/.cache}/pleatwake-tools/4.5.1"
-mkdir -p "$cache" dist
+mkdir -p dist
 stage="$(mktemp -d)"
 trap 'rm -rf -- "$stage"' EXIT
 version=$(cargo metadata --locked --format-version 1 --no-deps |
     python3 -c 'import json, sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"] == "pleatwake"))')
 name="pleatwake-$version-linux-x86_64"
 pkg="$stage/$name"
-mkdir -p "$pkg/bin" "$pkg/licenses" "$pkg/frontend"
-zip_path="$cache/godot.zip"
-if [[ ! -f "$zip_path" ]]; then
-    curl -fL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -o "$stage/godot.zip"
-    cp "$stage/godot.zip" "$zip_path"
-fi
-# Digest from the official 4.5.1 SHA512-SUMS.txt.
-digest='5bccbed65a94b82c7c319fdb15719ee8113a6e503976cc54e16f1c61fe95f3d74e5e40b8449b5bb89ff7f424574c20af01a4f5ef08b389e4dc338b245185b0b9'
-echo "$digest  $zip_path" | sha512sum --check --status
-unzip -p "$zip_path" Godot_v4.5.1-stable_linux.x86_64 >"$pkg/bin/godot"
-chmod 755 "$pkg/bin/godot"
+mkdir -p "$pkg/bin" "$pkg/licenses" "$pkg/tools"
+tools/godot --headless --path frontend --import
+tools/godot --headless --path frontend --export-release Linux "$pkg/bin/pleatwake-player"
+test -x "$pkg/bin/pleatwake-player"
+test -s "$pkg/bin/pleatwake-player.pck"
 cp target/release/pleatwake "$pkg/bin/"
 cp LICENSE play.sh "$pkg/"
+cp tools/session.sh "$pkg/tools/"
 cp docs/PLAY.md "$pkg/README.md"
-(cd frontend && tar --exclude='.godot' --exclude='__pycache__' --exclude='*.py' -cf - .) | tar -xf - -C "$pkg/frontend"
 python3 scripts/notices.py "$pkg/licenses/rust"
 # The standard library is statically linked and needs notices beyond the Cargo.lock packages.
 stdlib="$pkg/licenses/rust-stdlib"

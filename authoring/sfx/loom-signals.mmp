@@ -1,0 +1,114 @@
+<?xml version="1.0"?>
+<!DOCTYPE lmms-project>
+<lmms-project type="song" version="1.0" creator="LMMS" creatorversion="1.2.2">
+  <head bpm="120" mastervol="85" masterpitch="0" timesig_numerator="4" timesig_denominator="4" />
+  <song>
+    <trackcontainer type="song" visible="1">
+      <track type="0" name="Cut" muted="0" solo="0">
+        <instrumenttrack vol="48" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="2" vol0="74" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="1" vol1="23" coarse1="0" finel1="0" finer1="3" pan1="0" wavetype2="0" vol2="3" coarse2="12" finel2="0" finer2="0" pan2="0" />
+          </instrument>
+          <eldata fwet="0" ftype="0" fcut="14000" fres="0.7">
+            <elvol amt="1" pdel="0" att="0.002" hold="0" dec="0.105" sustain="0.24" rel="0.095" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Cut" pos="0" len="192" steps="16" muted="0">
+          <note pos="0" key="68" len="6" vol="85" pan="0" pitch="0" />
+          <note pos="3" key="80" len="6" vol="85" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="Fold" muted="0" solo="0">
+        <instrumenttrack vol="48" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="1" vol0="74" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="0" vol1="23" coarse1="0" finel1="0" finer1="3" pan1="0" wavetype2="0" vol2="3" coarse2="12" finel2="0" finer2="0" pan2="0" />
+          </instrument>
+          <eldata fwet="0" ftype="0" fcut="14000" fres="0.7">
+            <elvol amt="1" pdel="0" att="0.002" hold="0" dec="0.105" sustain="0.24" rel="0.095" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Fold" pos="192" len="192" steps="16" muted="0">
+          <note pos="0" key="41" len="13" vol="85" pan="0" pitch="0" />
+          <note pos="4" key="48" len="12" vol="85" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="Bloom" muted="0" solo="0">
+        <instrumenttrack vol="48" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="0" vol0="74" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="1" vol1="23" coarse1="0" finel1="0" finer1="3" pan1="0" wavetype2="0" vol2="3" coarse2="12" finel2="0" finer2="0" pan2="0" />
+          </instrument>
+          <eldata fwet="0" ftype="0" fcut="14000" fres="0.7">
+            <elvol amt="1" pdel="0" att="0.002" hold="0" dec="0.105" sustain="0.24" rel="0.095" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Bloom" pos="384" len="192" steps="16" muted="0">
+          <note pos="0" key="57" len="10" vol="85" pan="0" pitch="0" />
+          <note pos="4" key="61" len="10" vol="85" pan="0" pitch="0" />
+          <note pos="9" key="64" len="13" vol="85" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="Hit" muted="0" solo="0">
+        <instrumenttrack vol="48" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="6" vol0="74" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="1" vol1="23" coarse1="0" finel1="0" finer1="3" pan1="0" wavetype2="0" vol2="3" coarse2="12" finel2="0" finer2="0" pan2="0" />
+          </instrument>
+          <eldata fwet="0" ftype="0" fcut="14000" fres="0.7">
+            <elvol amt="1" pdel="0" att="0.002" hold="0" dec="0.105" sustain="0.24" rel="0.095" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Hit" pos="576" len="192" steps="16" muted="0">
+          <note pos="0" key="31" len="8" vol="85" pan="0" pitch="0" />
+          <note pos="3" key="22" len="14" vol="85" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="Lock" muted="0" solo="0">
+        <instrumenttrack vol="48" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="1" vol0="74" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="6" vol1="23" coarse1="0" finel1="0" finer1="3" pan1="0" wavetype2="0" vol2="3" coarse2="12" finel2="0" finer2="0" pan2="0" />
+          </instrument>
+          <eldata fwet="0" ftype="0" fcut="14000" fres="0.7">
+            <elvol amt="1" pdel="0" att="0.002" hold="0" dec="0.105" sustain="0.24" rel="0.095" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Lock" pos="768" len="192" steps="16" muted="0">
+          <note pos="0" key="38" len="5" vol="85" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="Reward" muted="0" solo="0">
+        <instrumenttrack vol="48" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="0" vol0="74" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="1" vol1="23" coarse1="0" finel1="0" finer1="3" pan1="0" wavetype2="0" vol2="3" coarse2="12" finel2="0" finer2="0" pan2="0" />
+          </instrument>
+          <eldata fwet="0" ftype="0" fcut="14000" fres="0.7">
+            <elvol amt="1" pdel="0" att="0.002" hold="0" dec="0.105" sustain="0.24" rel="0.095" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Reward" pos="960" len="192" steps="16" muted="0">
+          <note pos="0" key="53" len="10" vol="85" pan="0" pitch="0" />
+          <note pos="6" key="57" len="10" vol="85" pan="0" pitch="0" />
+          <note pos="12" key="60" len="10" vol="85" pan="0" pitch="0" />
+          <note pos="18" key="67" len="20" vol="85" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="Flip" muted="0" solo="0">
+        <instrumenttrack vol="48" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="0" vol0="74" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="1" vol1="23" coarse1="0" finel1="0" finer1="3" pan1="0" wavetype2="0" vol2="3" coarse2="12" finel2="0" finer2="0" pan2="0" />
+          </instrument>
+          <eldata fwet="0" ftype="0" fcut="14000" fres="0.7">
+            <elvol amt="1" pdel="0" att="0.002" hold="0" dec="0.105" sustain="0.24" rel="0.095" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Flip" pos="1152" len="192" steps="16" muted="0">
+          <note pos="0" key="65" len="4" vol="85" pan="0" pitch="0" />
+          <note pos="3" key="69" len="5" vol="85" pan="0" pitch="0" />
+        </pattern>
+      </track>
+    </trackcontainer>
+    <fxmixer visible="0">
+      <fxchannel num="0" name="Master" volume="0.84" muted="0" soloed="0">
+        <fxchain enabled="0" numofeffects="0" />
+      </fxchannel>
+    </fxmixer>
+  </song>
+</lmms-project>

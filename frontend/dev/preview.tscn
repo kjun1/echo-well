@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/preview.gd" id="script"]
+[ext_resource type="PackedScene" path="res://actors/performer.tscn" id="actor"]
+[ext_resource type="Theme" path="res://ui/game_theme.tres" id="theme"]
+[ext_resource type="AudioStream" path="res://assets/audio/battle.ogg" id="score"]
+
+[node name="Preview" type="Control"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+script = ExtResource("script")
+theme = ExtResource("theme")
+
+[node name="Layout" type="PanelContainer" parent="."]
+layout_mode = 1
+unique_name_in_owner = true
+anchor_right = 1
+anchor_bottom = 1
+theme_type_variation = &"PaperPanel"
+
+[node name="Margin" type="MarginContainer" parent="Layout"]
+theme_override_constants/margin_left = 42
+theme_override_constants/margin_right = 42
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_bottom = 25
+
+[node name="Studio" type="VBoxContainer" parent="Layout/Margin"]
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Layout/Margin/Studio"]
+unique_name_in_owner = true
+theme_type_variation = &"Title"
+text = "Character preview"
+
+[node name="Subtitle" type="Label" parent="Layout/Margin/Studio"]
+unique_name_in_owner = true
+theme_type_variation = &"Dim"
+
+[node name="Stage" type="Control" parent="Layout/Margin/Studio"]
+unique_name_in_owner = true
+visible = false
+size_flags_vertical = 3
+
+[node name="Anchor" type="Control" parent="Layout/Margin/Studio/Stage"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.9
+anchor_right = 0.5
+anchor_bottom = 0.9
+
+[node name="Performer" parent="Layout/Margin/Studio/Stage/Anchor" instance=ExtResource("actor")]
+unique_name_in_owner = true
+scale = Vector2(3.8,3.8)
+
+[node name="Listen" type="VBoxContainer" parent="Layout/Margin/Studio"]
+unique_name_in_owner = true
+visible = false
+size_flags_vertical = 6
+
+[node name="Time" type="Label" parent="Layout/Margin/Studio/Listen"]
+unique_name_in_owner = true
+theme_type_variation = &"Numbers"
+text = "00:00"
+
+[node name="Playhead" type="ProgressBar" parent="Layout/Margin/Studio/Listen"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300,16)
+show_percentage = false
+
+[node name="Controls" type="HBoxContainer" parent="Layout/Margin/Studio"]
+
+[node name="Animations" type="OptionButton" parent="Layout/Margin/Studio/Controls"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(165,39)
+
+[node name="Pause" type="Button" parent="Layout/Margin/Studio/Controls"]
+unique_name_in_owner = true
+text = "Pause"
+
+[node name="Score" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("score")
+bus = &"Music"

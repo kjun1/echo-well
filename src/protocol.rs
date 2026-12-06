@@ -1,4 +1,5 @@
 //! The CLI and game window talk to the same battle through JSON requests.
+use crate::content::{BUNDLED, Launch};
 use crate::{model::Action, runtime::Game};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -14,15 +15,20 @@ enum Request {
 }
 
 pub struct Session {
+    launch: Launch,
     seed: u64,
     game: Game,
 }
 
 impl Session {
     pub fn new(seed: u64) -> Self {
+        Self::start(seed, Launch::normal(BUNDLED.clone()))
+    }
+    pub fn start(seed: u64, launch: Launch) -> Self {
         Self {
             seed,
-            game: Game::new(seed),
+            game: Game::start(seed, &launch),
+            launch,
         }
     }
 
@@ -44,7 +50,8 @@ impl Session {
                         .as_nanos() as u64
                         & ((1 << 52) - 1)
                 });
-                *self = Self::new(seed);
+                self.seed = seed;
+                self.game = Game::start(seed, &self.launch);
                 Vec::new()
             }
             Request::Snapshot => Vec::new(),

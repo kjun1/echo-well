@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="492" height="132" viewBox="0 0 492 132">
+  <title>Pleatwake</title>
+  <g transform="translate(0,-2)">
+    <path fill="#9ab6a3" d="m7 76 46-29-23 28zm12 9 35-12-21 15z"/>
+    <path fill="#183733" d="m39 66 22-35 60-17-22 62-40 19 11-31z"/>
+    <path fill="#e96147" d="m39 66 22-35 60-17-51 44z"/>
+    <path fill="#548779" d="m70 58 51-44-22 62-20-13-20 32z"/>
+    <path fill="#183733" d="m70 58 51-44-42 49-20 32z"/>
+    <path fill="#d7e977" d="m79 63 14 6-3 3-12-6z"/>
+  </g>
+  <!-- Original cut-letter wordmark; no fonts are needed to reproduce it. -->
+  <g transform="translate(150,49) skewX(-10)" fill="#183733" fill-rule="evenodd">
+    <path d="M0 0h20l6 6v10l-6 6H7v11H0zm7 6v10h10l3-3V9l-3-3z"/>
+    <path d="M32 0h7v27h16v6H32z"/>
+    <path d="M61 0h24v6H68v7h14v6H68v8h17v6H61z"/>
+    <path d="M100 0h8l13 33h-8l-3-8H98l-3 8h-8zm4 8-4 11h8z"/>
+    <path d="M120 0h29v6h-11v27h-7V6h-11z"/>
+    <path d="M153 0h7l3 22 9-19h6l4 19 8-22h8l-13 33h-7l-4-19-9 19h-7z"/>
+    <path d="M208 0h8l13 33h-8l-3-8h-12l-3 8h-8zm4 8-4 11h8z"/>
+    <path d="M234 0h7v14l14-14h10l-16 16 12 17h-9l-10-13-1 1v12h-7z"/>
+    <path d="M268 0h24v6h-17v7h14v6h-14v8h17v6h-24z"/>
+  </g>
+  <path fill="none" stroke="#aec0ae" stroke-width="1" d="M25 107h425"/>
+  <path fill="#df6049" d="m449 103 8 4-8 4-7-4z"/>
+</svg>
