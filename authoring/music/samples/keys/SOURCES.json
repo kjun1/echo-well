@@ -1,0 +1,263 @@
+[
+  {
+    "id": "sullivan-ep200",
+    "file": "sullivan-ep200.sf2",
+    "sha256": "9e47a84f4229f30441e19697b43d33b275e4bfd3cbd599625f893e3932494996",
+    "credit": "Wurlitzer EP200 Electric Piano v1.1 (16 May 1999) by Greg Sullivan. SFZ mapping, FLAC conversion and corrections by kinwie.",
+    "license": "CC-BY-3.0",
+    "source_repository": "https://github.com/sfzinstruments/GregSullivan.E-Pianos",
+    "source_commit": "8c3e581acda3594b553948ff0222d4f84a698376",
+    "source_page": "https://github.com/sfzinstruments/GregSullivan.E-Pianos/blob/8c3e581acda3594b553948ff0222d4f84a698376/README.md",
+    "source_download": "https://github.com/sfzinstruments/GregSullivan.E-Pianos/tree/8c3e581acda3594b553948ff0222d4f84a698376/Wurlitzer%20EP200/Samples",
+    "source_license": "https://github.com/sfzinstruments/GregSullivan.E-Pianos/blob/8c3e581acda3594b553948ff0222d4f84a698376/LICENSE",
+    "license_declaration": "https://github.com/sfzinstruments/GregSullivan.E-Pianos/blob/8c3e581acda3594b553948ff0222d4f84a698376/README.md",
+    "role": "Recorded electric reed piano for the chord voicings, with distinct samples for three strike strengths in four pitch zones.",
+    "preparation": {
+      "retained_sources": [
+        {
+          "source_path": "Wurlitzer EP200/Samples/ab3pp.flac",
+          "source_sha256": "14ec83ed9ad6a7a929a6bb52403be33adf49706a1af1175c97d1693247c1151e",
+          "key_range_midi": [
+            0,
+            58
+          ],
+          "velocity_range_midi": [
+            1,
+            53
+          ],
+          "root_midi": 56,
+          "fine_tune_cents": -12,
+          "trim_db": -5.5
+        },
+        {
+          "source_path": "Wurlitzer EP200/Samples/db4pp.flac",
+          "source_sha256": "f18d11e9a17da0daadd5aebe50b12b9451c4143c896629363710ac7f051b78fe",
+          "key_range_midi": [
+            59,
+            63
+          ],
+          "velocity_range_midi": [
+            1,
+            53
+          ],
+          "root_midi": 61,
+          "fine_tune_cents": -2,
+          "trim_db": -5.2
+        },
+        {
+          "source_path": "Wurlitzer EP200/Samples/g4pp.flac",
+          "source_sha256": "7de4fe0e5d63482b5235613ee6dafd9978ea655cfa323a8e981cb67bd418039d",
+          "key_range_midi": [
+            64,
+            70
+          ],
+          "velocity_range_midi": [
+            1,
+            53
+          ],
+          "root_midi": 67,
+          "fine_tune_cents": -2,
+          "trim_db": -5.2
+        },
+        {
+          "source_path": "Wurlitzer EP200/Samples/db5pp.flac",
+          "source_sha256": "b37310aa149fbfe8f04c5054d0cf501fa09bec51c43614cdf8389bf99aaf629a",
+          "key_range_midi": [
+            71,
+            127
+          ],
+          "velocity_range_midi": [
+            1,
+            53
+          ],
+          "root_midi": 73,
+          "fine_tune_cents": -5,
+          "trim_db": -5.4
+        },
+        {
+          "source_path": "Wurlitzer EP200/Samples/ab3mp.flac",
+          "source_sha256": "874fd338ca6c0a0b51ff48dbcd6b1d627c598dcea1a1ae7190e0194fd144cb5f",
+          "key_range_midi": [
+            0,
+            58
+          ],
+          "velocity_range_midi": [
+            54,
+            92
+          ],
+          "root_midi": 56,
+          "fine_tune_cents": -8,
+          "trim_db": -5.3
+        },
+        {
+          "source_path": "Wurlitzer EP200/Samples/db4mp.flac",
+          "source_sha256": "fcf29c1dc18cf813ebb67252bdcfe899001895161c0658c534e533c013fe1765",
+          "key_range_midi": [
+            59,
+            63
+          ],
+          "velocity_range_midi": [
+            54,
+            92
+          ],
+          "root_midi": 61,
+          "fine_tune_cents": 4,
+          "trim_db": -5.3
+        },
+        {
+          "source_path": "Wurlitzer EP200/Samples/gb4mp.flac",
+          "source_sha256": "8b9c4492d59e5fc1d6276b780698201b748763ba94b1b7837436c3e0f53f4831",
+          "key_range_midi": [
+            64,
+            70
+          ],
+          "velocity_range_midi": [
+            54,
+            92
+          ],
+          "root_midi": 66,
+          "fine_tune_cents": 7,
+          "trim_db": -5.4
+        },
+        {
+          "source_path": "Wurlitzer EP200/Samples/db5mp.flac",
+          "source_sha256": "16aa12a25614b4ca6585634fd08a1cff9916f07d7a365095dda71422a37e05b6",
+          "key_range_midi": [
+            71,
+            127
+          ],
+          "velocity_range_midi": [
+            54,
+            92
+          ],
+          "root_midi": 73,
+          "fine_tune_cents": 3,
+          "trim_db": -5.4
+        },
+        {
+          "source_path": "Wurlitzer EP200/Samples/ab3f.flac",
+          "source_sha256": "0abe94b5e160be20501e99a0816d14d384d5c414e02a29af4c95cf47b9cd0d89",
+          "key_range_midi": [
+            0,
+            58
+          ],
+          "velocity_range_midi": [
+            93,
+            127
+          ],
+          "root_midi": 56,
+          "fine_tune_cents": -11,
+          "trim_db": -4.8
+        },
+        {
+          "source_path": "Wurlitzer EP200/Samples/db4f.flac",
+          "source_sha256": "ee85bf0a9ae66b56e523cca6823f0246fb83d841c4aa84b0ffa0fd8b294f705c",
+          "key_range_midi": [
+            59,
+            63
+          ],
+          "velocity_range_midi": [
+            93,
+            127
+          ],
+          "root_midi": 61,
+          "fine_tune_cents": -2,
+          "trim_db": -4.8
+        },
+        {
+          "source_path": "Wurlitzer EP200/Samples/ab4f.flac",
+          "source_sha256": "eddec48948d58040c634c8755b2c1c07cb47b25b2b3ed639d64a7880f4cde630",
+          "key_range_midi": [
+            64,
+            70
+          ],
+          "velocity_range_midi": [
+            93,
+            127
+          ],
+          "root_midi": 68,
+          "fine_tune_cents": 0,
+          "trim_db": -5.0
+        },
+        {
+          "source_path": "Wurlitzer EP200/Samples/db5f.flac",
+          "source_sha256": "ea800df4e60ec214d53ec3034b72284a70cb6293784bea2f0a62be8892d7c2da",
+          "key_range_midi": [
+            71,
+            127
+          ],
+          "velocity_range_midi": [
+            93,
+            127
+          ],
+          "root_midi": 73,
+          "fine_tune_cents": 3,
+          "trim_db": -6.0
+        }
+      ],
+      "conversion": "Decode original mono 44.1 kHz / 16-bit FLAC with FFmpeg to 16-bit WAV, retaining full length. Preserve source SFZ per-root tuning and attenuation. Select pp/mp/f group by velocity, extend key ranges to nearest retained note, set 2 ms attack and 220 ms note-off release; no sample loops. Convert SFZ to one native SF2 preset, bank 0 / program 0, with Polyphone 2.7.3."
+    }
+  },
+  {
+    "id": "freepats-organ-c4",
+    "file": "freepats-organ-c4.wav",
+    "sha256": "ac0bead5cbadb1015db15744ca947963775c9d6645b2b934e6cc0bfd4482d5bc",
+    "credit": "Percussive organ emulation by Strix SoundFont Team, modified by Roberto for FreePats. Recorded with setBfree.",
+    "license": "CC0-1.0",
+    "source_page": "https://freepats.zenvoid.org/Organ/electric-organ.html#PercussiveOrganEmulation",
+    "source_download": "https://freepats.zenvoid.org/Organ/PercussiveOrganEmulation/PercussiveOrganEmulation-SFZ-20190715.tar.xz",
+    "source_archive_sha256": "c4841f2e7f352692cf14a85a96bd1f40a9ea7a9e2a9ce3512606885d000978c8",
+    "source_license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "license_declaration": "Upstream PercussiveOrganEmulation-SFZ-20190715/readme.txt and the stated instrument page.",
+    "role": "Short C4 drawbar-organ stabs with a percussive onset.",
+    "preparation": {
+      "sources": [
+        {
+          "path": "PercussiveOrganEmulation-SFZ-20190715/samples/C4L.wav",
+          "sha256": "4cb447660ec31f09065fed95f92c086c93a46ba19f8f73019bf36f7100c05268"
+        },
+        {
+          "path": "PercussiveOrganEmulation-SFZ-20190715/samples/C4R.wav",
+          "sha256": "7f49f94641e56ffce9f33fe9f7e6ad3a01fa9db4e8b9d217a03d97be0df1fbc8"
+        }
+      ],
+      "center_midi": 60,
+      "lmms_afp_basenote": 48,
+      "downmix_left_right": [
+        0.6,
+        0.4
+      ],
+      "duration_seconds": 1.4,
+      "end_fade_seconds": 0.05,
+      "conversion": "FFmpeg downmix, trim, end fade and encode mono PCM16 at original 44.1 kHz. Sustain loop removed."
+    }
+  },
+  {
+    "id": "freepats-bowed-air-c4",
+    "file": "freepats-bowed-air-c4.wav",
+    "sha256": "12c694afd4c969358d0b49353be4e83389b512096d500cbe24ead3a071348212",
+    "credit": "Synth Pad Bowed by Strix SoundFont Team. ZynAddSubFX/Yoshimi instrument adapted by Roberto for FreePats.",
+    "license": "CC0-1.0",
+    "source_page": "https://freepats.zenvoid.org/Synthesizer/synth-pad.html#Bowed",
+    "source_download": "https://github.com/freepats/synth-pad-bowed/releases/download/2019-07-19/SynthPadBowed-SFZ+FLAC-20190719.7z",
+    "source_archive_sha256": "6e746986d3dbdcddd2f4ce711882fde1fa16de5a59902b3aec530302281b328c",
+    "source_license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "license_declaration": "README.txt and LICENSE.txt in the original bank, and its instrument page.",
+    "role": "Stereo bowed-synth air to sustain an upper common tone without adding a bass layer.",
+    "preparation": {
+      "sources": [
+        {
+          "path": "SynthPadBowed SFZ+FLAC-20190719/samples/C4L.flac",
+          "sha256": "09ab847aa6a09e05d1288c6fe68a86e1e76bffd2eed3eed8ff13a9a3a05b2a8e"
+        },
+        {
+          "path": "SynthPadBowed SFZ+FLAC-20190719/samples/C4R.flac",
+          "sha256": "cd0fb13b1481dc3a8273c60025f582bb0a4c102bb8ce094865e0dd771ee47c37"
+        }
+      ],
+      "center_midi": 60,
+      "lmms_afp_basenote": 48,
+      "conversion": "Decode left and right FLAC notes and join in the original stereo order. Apply a 180 Hz high-pass, retain 4.50 seconds of the onset and sustain and fade the last 160 ms. Write 44.1 kHz 16-bit stereo PCM, unlooped."
+    }
+  }
+]

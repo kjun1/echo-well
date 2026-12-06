@@ -53,3 +53,5 @@ After a finishing hit, watch the foe’s sails, feathers or mantle come apart. N
 - **Dawn Patch**, offered at Breakwater Reef, adds a Bloom/Bloom entry for more opportunities to mend.
 
 The next fight starts with an empty loom and a freshly shuffled copy of the edited deck. Bring down **The Long Mantle** to complete the crossing. A new run starts with the original deck.
+
+Music sample attributions and applicable terms are included under `licenses/music/` in the Linux package.

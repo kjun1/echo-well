@@ -67,6 +67,7 @@ jobs:
           cd "$RUNNER_TEMP/$PACKAGE_NAME"
           test -x bin/pleatwake-player && test -s bin/pleatwake-player.pck
           test ! -e frontend && test ! -e authoring && test ! -e bin/godot
+          test -s licenses/music/CREDITS.txt && test -s licenses/music/CC-BY-3.0.txt && test -s licenses/music/CC0-1.0.txt
           xvfb-run -a -s '-screen 0 1440x900x24' "$GITHUB_WORKSPACE/tools/smoke-export.sh" "$PWD"
       - name: Hand verified assets to the release job
         if: inputs.release_tag != ''

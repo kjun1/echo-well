@@ -1,0 +1,156 @@
+[
+  {
+    "id": "loom-kick",
+    "file": "loom-kick.wav",
+    "sha256": "599d1bc9c311c42262ff12513d5131cbd8d7fe9e043f220cb948e54a7d422e22",
+    "credit": "Roberto (FreePats)",
+    "license": "CC0-1.0",
+    "source_repository": "https://github.com/freepats/synthesizer-percussion",
+    "source_commit": "39bbabce8e0e10aa259d5d94fca329f668733185",
+    "source_path": "samples/Kick04.flac",
+    "source_page": "https://github.com/freepats/synthesizer-percussion/blob/39bbabce8e0e10aa259d5d94fca329f668733185/samples/Kick04.flac",
+    "source_download": "https://raw.githubusercontent.com/freepats/synthesizer-percussion/39bbabce8e0e10aa259d5d94fca329f668733185/samples/Kick04.flac",
+    "source_sha256": "b034f40d172ba5b51297e42957a88c0d09b7df5e6214afcb33fe7ac67b2b1725",
+    "source_license": "https://github.com/freepats/synthesizer-percussion/blob/39bbabce8e0e10aa259d5d94fca329f668733185/LICENSE",
+    "license_declaration": "https://github.com/freepats/synthesizer-percussion/blob/39bbabce8e0e10aa259d5d94fca329f668733185/README.md",
+    "role": "FreePats kick 04: short, rounded attack; tail sweeps near 85 Hz.",
+    "preparation": {
+      "start_seconds": 0,
+      "duration_seconds": 0.22499,
+      "tail_fade_seconds": 0.008,
+      "target_peak_dbfs": -3.5
+    }
+  },
+  {
+    "id": "seam-snare",
+    "file": "seam-snare.wav",
+    "sha256": "775725ef4e226280a15e43413f4cdb33348f79a350905b76e41234c3760c76fb",
+    "credit": "Roberto (FreePats)",
+    "license": "CC0-1.0",
+    "source_repository": "https://github.com/freepats/synthesizer-percussion",
+    "source_commit": "39bbabce8e0e10aa259d5d94fca329f668733185",
+    "source_path": "samples/Snare09.flac",
+    "source_page": "https://github.com/freepats/synthesizer-percussion/blob/39bbabce8e0e10aa259d5d94fca329f668733185/samples/Snare09.flac",
+    "source_download": "https://raw.githubusercontent.com/freepats/synthesizer-percussion/39bbabce8e0e10aa259d5d94fca329f668733185/samples/Snare09.flac",
+    "source_sha256": "569a80d3f996085384762b1c1123d1543b4a10e3b3a18e1101d4b3229f193a2c",
+    "source_license": "https://github.com/freepats/synthesizer-percussion/blob/39bbabce8e0e10aa259d5d94fca329f668733185/LICENSE",
+    "license_declaration": "https://github.com/freepats/synthesizer-percussion/blob/39bbabce8e0e10aa259d5d94fca329f668733185/README.md",
+    "role": "Dry snare center with a brief midrange tail; primary backbeat.",
+    "preparation": {
+      "start_seconds": 0,
+      "duration_seconds": 0.21501,
+      "tail_fade_seconds": 0.01,
+      "target_peak_dbfs": -3.5
+    }
+  },
+  {
+    "id": "split-clap",
+    "file": "split-clap.wav",
+    "sha256": "342eb5286ecd7c39e707f81627d55bcda28dd0226fab1065e0031092481183af",
+    "credit": "Roberto (FreePats)",
+    "license": "CC0-1.0",
+    "source_repository": "https://github.com/freepats/synthesizer-percussion",
+    "source_commit": "39bbabce8e0e10aa259d5d94fca329f668733185",
+    "source_path": "samples/Clap01.flac",
+    "source_page": "https://github.com/freepats/synthesizer-percussion/blob/39bbabce8e0e10aa259d5d94fca329f668733185/samples/Clap01.flac",
+    "source_download": "https://raw.githubusercontent.com/freepats/synthesizer-percussion/39bbabce8e0e10aa259d5d94fca329f668733185/samples/Clap01.flac",
+    "source_sha256": "813df4de97a5f956a8dbaacbbac6ce0847e74eabc9cfcae4792894514fadf697",
+    "source_license": "https://github.com/freepats/synthesizer-percussion/blob/39bbabce8e0e10aa259d5d94fca329f668733185/LICENSE",
+    "license_declaration": "https://github.com/freepats/synthesizer-percussion/blob/39bbabce8e0e10aa259d5d94fca329f668733185/README.md",
+    "role": "Clustered clap with a softer noise finish; offset/layer below main snare.",
+    "preparation": {
+      "start_seconds": 0,
+      "duration_seconds": 0.39501,
+      "tail_fade_seconds": 0.023,
+      "target_peak_dbfs": -4
+    }
+  },
+  {
+    "id": "hat-tip",
+    "file": "hat-tip.wav",
+    "sha256": "e0ced2a059d08714f058317c1ebaa7937d8f46621bd886bcc6e783055b1c9c08",
+    "credit": "Versilian Studios LLC and VCSL contributors",
+    "license": "CC0-1.0",
+    "source_repository": "https://github.com/sgossner/VCSL",
+    "source_commit": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+    "source_path": "Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v2_rr1_Mid.wav",
+    "source_page": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Hi-Hat%20Cymbal/HiHat_HitC_v2_rr1_Mid.wav",
+    "source_download": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Hi-Hat%20Cymbal/HiHat_HitC_v2_rr1_Mid.wav",
+    "source_sha256": "e1fb54c9a030800038abcebbed1c056fb74bdeec627315f3cd5fd893c6e6b031",
+    "source_license": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/LICENSE",
+    "license_declaration": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/README.md",
+    "role": "Medium-light closed acoustic cymbal.",
+    "preparation": {
+      "start_seconds": 0.006,
+      "duration_seconds": 0.23501,
+      "tail_fade_seconds": 0.015,
+      "target_peak_dbfs": -5
+    }
+  },
+  {
+    "id": "hat-slush",
+    "file": "hat-slush.wav",
+    "sha256": "aaa849f9705705ce7f7121d2e7d8cf40d18a675fca0810863a422b20f4d23dc6",
+    "credit": "Versilian Studios LLC and VCSL contributors",
+    "license": "CC0-1.0",
+    "source_repository": "https://github.com/sgossner/VCSL",
+    "source_commit": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+    "source_path": "Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitLoose_rr1_Mid.wav",
+    "source_page": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Hi-Hat%20Cymbal/HiHat_HitLoose_rr1_Mid.wav",
+    "source_download": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Hi-Hat%20Cymbal/HiHat_HitLoose_rr1_Mid.wav",
+    "source_sha256": "1cc4aca0edbac1fb1027cff990f5fd1c52870daf4a2b0aee9e501af1c1a4d26d",
+    "source_license": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/LICENSE",
+    "license_declaration": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/README.md",
+    "role": "Loose acoustic cymbal; choke on next tip instead of a five-second fully open hat.",
+    "preparation": {
+      "start_seconds": 0.006,
+      "duration_seconds": 0.418,
+      "tail_fade_seconds": 0.023,
+      "target_peak_dbfs": -5
+    }
+  },
+  {
+    "id": "seed-shake",
+    "file": "seed-shake.wav",
+    "sha256": "9ac84ee13e7dea1129f0d2ba8f1e721c039c3ebcc8c416193c83b4a134dcf4c6",
+    "credit": "Versilian Studios LLC and VCSL contributors",
+    "license": "CC0-1.0",
+    "source_repository": "https://github.com/sgossner/VCSL",
+    "source_commit": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+    "source_path": "Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Down_rr2.wav",
+    "source_page": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Shaker%2C%20Small/Mid_ShakerHighFaster_Down_rr2.wav",
+    "source_download": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Shaker%2C%20Small/Mid_ShakerHighFaster_Down_rr2.wav",
+    "source_sha256": "fa616e9ea22817bb75dfeb6a914440ea933696d43649d6c472f417617b741bd4",
+    "source_license": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/LICENSE",
+    "license_declaration": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/README.md",
+    "role": "Shorter real small-shaker downstroke; late sixteenths.",
+    "preparation": {
+      "start_seconds": 0,
+      "duration_seconds": 0.13501,
+      "tail_fade_seconds": 0.01,
+      "target_peak_dbfs": -5
+    }
+  },
+  {
+    "id": "hem-stick",
+    "file": "hem-stick.wav",
+    "sha256": "fb8e4681ba0f9614b163c679d573daa691c90d8ad2eea835476e8ad1047c135c",
+    "credit": "Versilian Studios LLC and VCSL contributors",
+    "license": "CC0-1.0",
+    "source_repository": "https://github.com/sgossner/VCSL",
+    "source_commit": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+    "source_path": "Membranophones/Struck Membranophones/Snare Drum, Rope Tension/RopeSnare_sidestick_Main_vl2_rr2.wav",
+    "source_page": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Rope%20Tension/RopeSnare_sidestick_Main_vl2_rr2.wav",
+    "source_download": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Rope%20Tension/RopeSnare_sidestick_Main_vl2_rr2.wav",
+    "source_sha256": "2e8d299f84f2d6bad0706568d474c4c63deed8dace02d22f4b231bb2cfd5577a",
+    "source_license": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/LICENSE",
+    "license_declaration": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/README.md",
+    "role": "Recorded rope-snare side stick, mid velocity; ghost-note/rim accent.",
+    "preparation": {
+      "start_seconds": 0,
+      "duration_seconds": 0.29,
+      "tail_fade_seconds": 0.024,
+      "target_peak_dbfs": -4.5
+    }
+  }
+]

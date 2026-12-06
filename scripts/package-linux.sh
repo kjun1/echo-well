@@ -33,6 +33,11 @@ cp target/release/pleatwake "$pkg/bin/"
 cp LICENSE play.sh "$pkg/"
 cp tools/session.sh "$pkg/tools/"
 cp docs/PLAY.md "$pkg/README.md"
+# The player contains the rendered song, not its raw sampler banks.
+music="$pkg/licenses/music"
+mkdir -p "$music"
+cp authoring/music/samples/CREDITS.txt "$music/"
+cp authoring/music/samples/keys/licenses/{CC-BY-3.0,CC0-1.0}.txt "$music/"
 python3 scripts/notices.py "$pkg/licenses/rust"
 # The standard library is statically linked and needs notices beyond the Cargo.lock packages.
 stdlib="$pkg/licenses/rust-stdlib"
