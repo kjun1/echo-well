@@ -1,31 +1,42 @@
-# Pressure Map — sampled ensemble
+# Pressure Map
 
-[Pressure Map](pressure-map.mmp) is an original 48-bar, D-Dorian two-step instrumental at **132 BPM**. The reed hook rises from A to C, dips to B, and reaches E. Short drawbar replies answer the reed; Wurlitzer voicings and bass change underneath them. The imported [battle stream](../../frontend/assets/audio/battle.ogg) is the complete 192-beat loop. No musical clock drives input, damage, or enemy intent.
+[Pressure Map](pressure-map.mmp) is Pleatwake's **32-bar battle loop at 132 BPM**. The arrangement starts from a two-bar kick, clap, hat and bass pocket. A four-bar electric-piano phrase and one short organ hook sit on top. The sections change by dropping and returning parts, not by continually changing the tune. The game [plays the complete loop](../../frontend/assets/audio/battle.ogg); its beat does not determine input windows, forecasts or combat results.
 
-## Open or render the session
+## Open and render
 
-From the repository root, run **`just edit-music`** for the editable LMMS 1.2.2 song or **`just music-export`** to bounce the music and cue sessions. Keep the [samples directory](samples/) beside the score. In LMMS 1.2.2, AudioFileProcessor and SF2 Player look for relative paths in the user's sample library, then the factory library, then the **process's working directory**. The project's commands launch the DAW from the score directory so the bundled instruments work in a relocated checkout. If launching the DAW manually, change to `authoring/music` first. Keep new instrument references relative and avoid a conflicting `samples/…` entry in a personal LMMS library. The exporter checks for missing checkout files before rendering.
+Use **`just edit-music`** to open the native song in LMMS 1.2.2. **`just music-export`** renders the music and separate [cue session](../sfx/loom-signals.mmp) through LMMS and encodes the game audio with FFmpeg. Keep the [sample directory](samples/) beside the score. Both commands start LMMS from the score's directory: this version searches its sample libraries and then its **process working directory**, not automatically the directory of the opened document. Keep new sample paths relative to this checkout.
 
-[Recording credits](samples/CREDITS.txt) identify the rights holders, adaptations, and licenses. Source files and their provenance are organized into [drums](samples/drums/README.md), [keys and bowed air](samples/keys/README.md), and [pizzicato bass](samples/bass/README.md). The source recordings keep their respective licenses; the project's [copyright notice](../../LICENSE) applies separately to its original material.
+The original arrangement uses licensed [drums](samples/drums/README.md), [keys](samples/keys/README.md) and [pizzicato bass](samples/bass/README.md). The [recording credits](samples/CREDITS.txt) identify their authors, modifications, and licenses. Include these credits with listening copies, including MP3 or FLAC. The sample licenses and the [project copyright notice](../../LICENSE) apply to different material.
 
-## Groove, harmony and form
+## Play the pocket
 
-Every quarter has 48 native ticks. Sixteenth slots sound at **0, 14, 24, 38** rather than 0, 12, 24, 36: the eighth stays straight while its two sixteenths divide 14:10 (58.33%). In bar 1 the kick hits ticks 0 and 120, clap 48 and 144, bass 24/86/110/144/182, and keys 38/96/158. The recorded clap has its own clustered transient; the sequencer does not stagger extra off-grid notes to imitate it.
+The table uses zero-based sixteenth-note slots: **0** is beat 1, **4** is beat 2, **8** is beat 3, and **12** is beat 4. The tempo does not move. The beat has 48 LMMS ticks; its four sixteenths land at **0, 14, 24, 38**. That 14:10 subdivision swings the sixteenths while keeping the eighths straight. Velocities and gates repeat exactly with the phrase.
 
-| Bars | What to look for in the Song Editor |
+| Part | Bar A | Bar B |
+| --- | --- | --- |
+| Center kick | 0, 10 | 0, 6, 10 |
+| Clustering handclap | 4, 12 | 4, 12 |
+| Closed bronze hat | 2, 6, 10, 14 | Same |
+| Sub | 2: D1, 7: A1, 12: C2 | 2: D1, 7: A1, 12: D2 |
+| Pizzicato | Doubles just the sub's last attack | Same, following its changed pitch |
+
+The kick leaves room before the sub enters. The straight claps stay fixed. The bowed or shaken fillers, ghost-snare pickups and constantly shifting melodic answers of the previous arrangement are not part of this pocket.
+
+## Add harmony, then the hook
+
+The recorded Wurlitzer plays one chord after the beat-2 clap at slot 5. Only bars 1 and 3 have a second, soft upper-shell stab at slot 11. The voicings, in order, are **F3–C4–E4–A4 → F3–B3–E4–A4 → E3–B3–D4–G4 → F3–B3–E4–A4**. The bass stays on its riff; shared notes and small inner-voice movements supply the harmonic change. The first, fuller attack and the quieter reply draw on different velocity layers of Greg Sullivan's Wurlitzer EP200.
+
+The organ has just one four-bar phrase. In bar 1 it plays **A4–C5–A4** at slots 2, 8 and 10, then rests through bar 2. In bar 3 it plays **A4–C5–G4** with the same rhythm and gates; bar 4 is silent. There is no second lead or ornament between phrases.
+
+| Bars | What changes |
 | --- | --- |
-| 1–8 · Head | The first call enters over a short house kick and offbeat sub. The Wurli plays F3–C4–E4–A4 over Dm9; C moves to B over G13 while the other voices stay. |
-| 9–16 · Traverse | Pickups in the dry snare and shaker contrast with longer chord releases; the bass moves through B and B-flat on the approach to E half-diminished and A altered. |
-| 17–24 · Lee | The beat opens up. Pizzicato answers without a doubled electronic bass underneath the bridge pickups. A few longer bowed upper notes occupy the holes between phrases. |
-| 25–32 · Exchange | A descending variant of the head trades places with the organ. The Wurli alternates clipped shells and longer upper extensions instead of holding every note for the same duration. |
-| 33–40 · Lift | A higher return voices Dm9 as A3–C4–E4–F5. Firmer chord attacks, a closer snare/clap pairing, and open-tip cymbal contrasts raise the intensity. |
-| 41–48 · Homeward | Fingered bass accents return under the descent. The turn from E half-diminished to suspended/altered A leaves space before the opening D downbeat. |
+| 1–8 · Pocket | Establish drums, bass and piano. No melody yet. |
+| 9–16 · Thread | Add the organ phrase twice. |
+| 17–24 · Clearing | Keep kick, clap and sub. The piano rests for four bars, then comes back alone over the groove. Hat, pizzicato and organ stay out throughout the section. |
+| 25–32 · Return | Bring back the Thread section without embellishing its second statement. |
 
-## Instruments and mix
+The **only fill** comes at bars 16 and 32: two equally accented dry snare strikes at slots 12 and 13 replace the normal clap, bass/pizzicato answer and last hat. Nothing new is triggered in the final eighth. Listen for the clear space after the pair of strokes, not a roll into the next downbeat.
 
-- **Drums:** Seven actual one-shots in AudioFileProcessor. The FreePats kick and clustered clap anchor the center. A dry snare supplies quieter ghost notes and selected backbeat layers. Closed and loose strokes of the same VCSL cymbal, a shaker, and side stick each have a rhythmic role, pan, and gate. The loose stroke is released by the next closed-hat slot; the two are not layered continuously.
-- **Keys:** Greg Sullivan's recorded Wurlitzer EP200 in SF2 Player, bank 0/program 0. The lane's MIDI base velocity is explicitly 100. The written attacks reach the soft, medium, and firm source layers (1–53, 54–92, 93–127). Lower chord voices often lift before the upper extension. The FreePats sampled organ uses the C4 root (MIDI 60), shorter answer stabs, and a brighter upper response on a separate return.
-- **Bass and air:** The undetuned synth sub stays mono and dry. A high-passed VSCO pizzicato recording, mapped at sounding D2/MIDI 38, supplies a fingered upper attack on selected phrases. Bowed air appears only in the bridge and twice in the return. The original reed remains a contrasting lead. The previous synthesized kit, electric-key stand-ins, and continuous upper-bass patch are not in the session.
-- **Space:** The kick/clap bus sums to mono. Upper percussion is panned; the Wurli's chord voices spread across the image. A modest dark room on the comping bus and a low-feedback eighth-note delay on the upper answer/air group provide depth. Neither touches the main sub or the master.
+## Check changes by ear
 
-The [separate battle cue session](../sfx/loom-signals.mmp) runs at 120 BPM. It contains the Thread Catch bank/parry, anticipation signal, knockout accent, and original D-minor/add9 victory answer. The game can duck the 132 BPM backing beneath them; neither song needs to wait for the other's grid.
+In the Song Editor, first audition tracks 1–5 by themselves; the A/B pocket should stand without the piano. Add track 6 (Wurlitzer), then track 7 (organ) in bars 9–16. Is the same motif still recognizable after its rest? Only then unmute track 8 (boundary snare) and check whether both transitions warrant it. Compare at the same playback level, including in mono, then try the game with its warning, parry and victory cues. A clean meter does not settle whether a loop stays pleasant over repeated battles.
