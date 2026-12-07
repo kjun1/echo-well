@@ -2,15 +2,15 @@
 [stages.shoal]
 enemy = "kite_mite"
 gravity = 12
-rewards = ["add_cut","remove_entry","rebind_fold"]
+rewards = ["seam_ripper","dew_spindle","remove_entry"]
 [stages.reach]
 enemy = "hem_heron"
 gravity = 10
-rewards = ["add_cut","remove_entry","rebind_fold"]
+rewards = ["add_cut","remove_entry","seam_ripper","dew_spindle","crosscut","rainstitch"]
 [stages.reef]
 enemy = "reef_mite"
 gravity = 10
-rewards = ["sun_patch","remove_entry","rebind_fold"]
+rewards = ["sun_patch","rebind_fold","seam_ripper","dew_spindle","crosscut","rainstitch"]
 [stages.mantle_front]
 enemy = "long_mantle"
 gravity = 8

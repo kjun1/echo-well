@@ -44,3 +44,31 @@ pair = ["fold","fold"]
 [rewards.sun_patch]
 operation = "add"
 pair = ["bloom","bloom"]
+
+[relics.seam_ripper]
+kind = "edge"
+damage = 5
+[relics.dew_spindle]
+kind = "dew"
+damage = 4
+[relics.crosscut]
+kind = "upgrade"
+requires = "seam_ripper"
+[relics.rainstitch]
+kind = "upgrade"
+requires = "dew_spindle"
+
+[rewards.seam_ripper]
+operation = "add"
+pair = ["cut","cut"]
+grant = "seam_ripper"
+[rewards.dew_spindle]
+operation = "add"
+pair = ["bloom","bloom"]
+grant = "dew_spindle"
+[rewards.crosscut]
+operation = "upgrade"
+grant = "crosscut"
+[rewards.rainstitch]
+operation = "upgrade"
+grant = "rainstitch"

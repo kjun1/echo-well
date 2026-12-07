@@ -13,7 +13,7 @@ The Rust runtime loads the four TOML documents **as one catalog**. You can add a
 
 To add another front:
 
-1. Give the stage and enemy lowercase stable IDs. Create or reference the enemy's intents; list them in the desired order. Define the stage's gravity interval and camp IDs. A non-final camp includes an add operation so at least one edit is possible even with a one-entry preview deck.
+1. Give the stage and enemy lowercase stable IDs. Create or reference the enemy's intents; list them in the desired order. Define the stage's gravity interval and camp IDs. A non-final camp lists one or more reward IDs. If a particular deck and owned build cannot take any of them, the camp offers Keep Pattern and preserves the inventory.
 2. Add `stage.<id>`, `enemy.<id>` and any new `intent.<id>` English lines. Map the enemy to an existing rig and a six-digit hex tint. A new deck goes under `[decks.<id>]` with a nonempty list of ordered top/bottom tile ID pairs and a `deck.<id>` name. A new reward reuses `add`, `remove` or `rebind`; its `{entry}` placeholder is the affected inventory ID, and `{pair}` is the localized replacement pair for add/rebind.
 3. Check the definitions and try the new front with the real runtime and presentation. You can preview it **before** inserting its ID into `run.stages`. For normal play, insert it into that route; the final front has no camp.
 
@@ -22,9 +22,20 @@ cargo run --locked -- validate-content content
 PLEATWAKE_CONTENT_DIR=content cargo run --locked -- preview reef cutting 8765
 ```
 
-Adding or reordering a table is not a shuffle. A deck's pair list sets the initial entry IDs; shuffled bags contain one copy of each owned entry. Removing a pair never deletes the last entry, and a rebind with no eligible entry is not offered. At a new front, HP and deck edits carry forward, the board, guard, and banked Catch reset, and the edited inventory supplies a fresh shuffled bag. The tile codes sent to clients are numeric; their authored IDs, labels, sigils and colors travel in the same snapshot.
+Adding or reordering a table is not a shuffle. A deck's pair list sets the initial entry IDs; shuffled bags contain one copy of each owned entry. Removing a pair never deletes the last entry, and a rebind with no eligible entry is not offered. At a new front, HP, deck edits and acquired relics carry forward; the board, guard, Catch, and relic charges reset, and the edited inventory supplies a fresh shuffled bag. The tile codes sent to clients are numeric; their authored IDs, labels, sigils and colors travel in the same snapshot.
 
 The hero's `abilities` list references actual behaviors: `fold_on_due_intent` takes a positive `power` for the Bias Cut counter, while `fold_corner_catch` banks a single parry and takes no power setting. On any foe, clearing Cut while its intent is due can spend a previously banked Catch; a natural interrupt or lethal strike is resolved first. The bank and parry cues are presentation mappings, not simulation triggers.
+
+## Reward builds
+
+A starter package combines an `add` operation with a `grant` ID. A player can take only one base relic. A later `upgrade` operation grants an improvement that names its required base; its `deck_after` is unchanged. Players can skip the starter package, specialize at a later camp or keep making ordinary edits.
+
+| Build | Bank on a clear | Spend on a different lock | Optional upgrade |
+| --- | --- | --- | --- |
+| Seam Ripper: Cut/Cut entry | Three consecutive Cut tiles in a column (a bent triple alone does not count) | Any Cut clear deals 5 extra damage | Crosscut also banks a horizontal triple |
+| Dew Spindle: Bloom/Bloom entry | Any Bloom clear, even when Neri is at full HP | A Fold clear deals 4 damage | Rainstitch can also spend on Cut |
+
+Both builds keep Thread Catch and Bias Cut. Each relic stores at most one charge. A bonus strike applies after the wave's normal tile effects and Bias Cut, before the enemy acts. A lethal normal hit leaves no target and does not spend the charge. The wave that earned it and later waves from the same lock cannot spend it, nor can a spending lock refill it. New charges are credited after retaliation if both fighters are still alive. `snapshot.relics` lists acquired relics and upgrades, `edge_ready` / `dew_ready` describe fight-local banks, and each `offer.grant` is its prospective relic or null. Events use the base relic's ID as source: `charge` to `hero` for a bank, `damage` to `enemy` for the actual bonus (capped at remaining HP).
 
 ## Validation and schemas
 

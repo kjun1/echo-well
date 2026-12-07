@@ -65,6 +65,7 @@ pub struct Intent {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Offer {
+    pub grant: Option<RelicView>,
     pub icon: String,
     pub id: String,
     pub name: String,
@@ -87,6 +88,14 @@ pub struct AbilityView {
     pub name: String,
     pub description: String,
 }
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RelicView {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    pub bank: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TileView {
     pub id: String,
@@ -129,6 +138,9 @@ pub struct Snapshot {
     pub max_hp: u32,
     pub guard: u32,
     pub catch_ready: bool,
+    pub edge_ready: bool,
+    pub dew_ready: bool,
+    pub relics: Vec<RelicView>,
     pub enemy: String,
     pub enemy_hp: u32,
     pub enemy_max_hp: u32,
@@ -177,6 +189,8 @@ pub(crate) struct ClearedWave {
     pub cells: Vec<[usize; 2]>,
     pub tiles: Vec<u8>,
     pub fold_corner: bool,
+    pub vertical_cut: bool,
+    pub horizontal_cut: bool,
 }
 
 impl Board {
@@ -281,7 +295,7 @@ impl Board {
 
     /// Consume one wave; resolution terminates because it adds no tiles and
     /// every nonempty wave removes at least three.
-    pub fn clear_wave(&mut self, fold: u8) -> Option<ClearedWave> {
+    pub fn clear_wave(&mut self, fold: u8, cut: u8) -> Option<ClearedWave> {
         let cells = self.clearable();
         if cells.is_empty() {
             return None;
@@ -294,6 +308,21 @@ impl Board {
                 && ((y > 0 && self.0[y - 1][x] == fold)
                     || (y + 1 < HEIGHT && self.0[y + 1][x] == fold))
         });
+        // An arm of a larger component qualifies only if the three cells are collinear.
+        let vertical_cut = cells.iter().any(|&[x, y]| {
+            y > 0
+                && y + 1 < HEIGHT
+                && self.0[y][x] == cut
+                && self.0[y - 1][x] == cut
+                && self.0[y + 1][x] == cut
+        });
+        let horizontal_cut = cells.iter().any(|&[x, y]| {
+            x > 0
+                && x + 1 < WIDTH
+                && self.0[y][x] == cut
+                && self.0[y][x - 1] == cut
+                && self.0[y][x + 1] == cut
+        });
         let tiles = cells
             .iter()
             .map(|&[x, y]| std::mem::take(&mut self.0[y][x]))
@@ -303,6 +332,8 @@ impl Board {
             cells,
             tiles,
             fold_corner,
+            vertical_cut,
+            horizontal_cut,
         })
     }
 }
