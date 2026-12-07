@@ -144,11 +144,17 @@ func _relic_panel(s: Dictionary) -> void:
 
 func _update_offers(s:Dictionary) -> void:
 	_remove_children(%Offers)
+	%OfferScroll.scroll_vertical = 0
 	for i in s.offers.size():
 		var button=OFFER.instantiate()
 		%Offers.add_child(button)
 		button.bind(i,s.offers[i],s.deck,tile_defs)
 		button.pressed.connect(command_requested.emit.bind("pick:%d" % i))
+	var height := 0.0
+	for i in mini(4, %Offers.get_child_count()):
+		if i > 0: height += %Offers.get_theme_constant("separation")
+		height += %Offers.get_child(i).get_combined_minimum_size().y
+	%OfferScroll.custom_minimum_size.y = minf(height, 300.0)
 
 func observe(s: Dictionary, moves: Array, events: Array, reset_view: bool, reconnecting:=false) -> void:
 	var first:=state.is_empty() or reset_view

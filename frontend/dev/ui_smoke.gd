@@ -242,6 +242,11 @@ func _play()->void:
 	if not await _begin("neri",1):return
 	var locked:Dictionary=game.state.loadouts.filter(func(kit):return kit.unlock_after_runs>0).front()
 	if game.profile.available(locked):_fail("Progression kit was already unlocked.");return
+	var new_hero:Dictionary=locked.duplicate()
+	new_hero.hero_id="test_crew"
+	new_hero.unlock_after_runs=0
+	new_hero.hero_unlock_after_runs=1
+	if game.profile.available(new_hero):_fail("Unlocked kit bypassed its crew requirement.");return
 	_pad(JOY_BUTTON_A)
 	await _drain()
 	if game.state.node_id!="shoal":_fail("Controller could not select and enter the opening fight.");return
@@ -255,7 +260,7 @@ func _play()->void:
 	for i in 6:await _act(KEY_SPACE)
 	if game._page()!="results" or game.state.phase!="lost":_fail("Entrance loss did not reach the results screen.");return
 	var restored=game.Profile.new()
-	if restored.voyages.size()!=1 or not restored.available(locked) or locked.id not in restored.kits:
+	if restored.voyages.size()!=1 or not restored.available(locked) or locked.id not in restored.kits or not restored.available(new_hero):
 		_fail("Completed run did not persist its history and kit unlock.");return
 	_key(KEY_ENTER)
 	await _drain()
@@ -297,9 +302,33 @@ func _second_chart(loadout_id:String)->bool:
 	await _drain()
 	await _click(game.journey.get_node("%Title").get_node("%Records"))
 	if game.menu!="records" or game.journey.get_node("%Records").get_node("%Log").text.is_empty():_fail("Profile history not displayed.");return false
+	var checkpoint:String=DISK.read()
 	await _click(game.journey.get_node("%Records").get_node("%Discard"))
 	if not game.journey.confirm.visible:_fail("Missing discard confirmation.");return false
 	game.journey.confirm.confirmed.emit()
 	game.journey.confirm.hide()
 	if DISK.exists() or game.profile.voyages.size()<4:_fail("Discard damaged history or did not remove the checkpoint.");return false
+	return await _profile_recovery(checkpoint)
+
+func _profile_recovery(checkpoint:String)->bool:
+	if DISK.write(checkpoint)!=OK:_fail("Could not prepare a checkpoint for profile recovery.");return false
+	var prefs:=FileAccess.get_file_as_string(game.Preferences.PATH)
+	var row:Dictionary=game.profile.voyages[0].duplicate()
+	row.fronts="unknown"
+	var damaged:=JSON.stringify({"version":1,"voyages":[row],"crews":["neri"],"kits":["neri"]})
+	if DISK.replace_file(game.Profile.PATH,damaged)!=OK:_fail("Could not stage damaged profile.");return false
+	game.profile=game.Profile.new()
+	game._refresh(true)
+	var repair:Button=game.journey.get_node("%Records").get_node("%Repair")
+	if not repair.visible:_fail("Malformed voyage was accepted.");return false
+	await _click(repair)
+	if not game.journey.confirm.visible or FileAccess.get_file_as_string(game.Profile.PATH)!=damaged:
+		_fail("Profile reset skipped confirmation.");return false
+	game.journey.confirm.confirmed.emit()
+	game.journey.confirm.hide()
+	var reloaded=game.Profile.new()
+	if reloaded.read_error!=OK or not reloaded.voyages.is_empty() or FileAccess.get_file_as_string(game.profile.backup_path)!=damaged:
+		_fail("Could not recover the profile with an intact original backup.");return false
+	if DISK.read()!=checkpoint or prefs!=FileAccess.get_file_as_string(game.Preferences.PATH):
+		_fail("Profile recovery damaged the active checkpoint or settings.");return false
 	return true

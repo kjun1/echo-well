@@ -51,6 +51,8 @@ pub struct Loadout {
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Hero {
+    #[serde(default)]
+    pub unlock_after_runs: u32,
     pub puzzle: String,
     pub hp: u32,
     pub guard_cap: u32,
@@ -516,6 +518,13 @@ impl Content {
             if attack.delay == 0 || attack.damage == 0 {
                 return Err(format!("intent.{id}: delay and damage must be positive"));
             }
+        }
+        if !r
+            .loadouts
+            .values()
+            .any(|kit| kit.unlock_after_runs == 0 && r.heroes[&kit.hero].unlock_after_runs == 0)
+        {
+            return Err("loadouts: a new profile needs an unlocked crew and kit".into());
         }
         for (id, hero) in &r.heroes {
             reference(&r.puzzles, &format!("hero.{id}.puzzle"), &hero.puzzle)?;

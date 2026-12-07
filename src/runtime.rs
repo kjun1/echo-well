@@ -574,6 +574,7 @@ impl Game {
                     abilities: ability_views(cdata, &cdata.hero(&kit.hero).abilities),
                     puzzle_name: cdata.text("puzzle", &cdata.hero(&kit.hero).puzzle).into(),
                     match_size: cdata.rules.puzzles[&cdata.hero(&kit.hero).puzzle].match_size,
+                    hero_unlock_after_runs: cdata.hero(&kit.hero).unlock_after_runs,
                     unlock_after_runs: kit.unlock_after_runs,
                     relics: kit.relics.iter().map(|id| cdata.relic_view(id)).collect(),
                 })

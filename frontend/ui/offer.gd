@@ -9,7 +9,7 @@ func bind(slot: int, offer: Dictionary, deck: Array, catalog: Dictionary) -> voi
 	var category:=tr("SUPPLY")
 	if grant!=null:
 		category=tr("SUPPLY + RELIC") if changes else tr("RELIC UPGRADE")
-	%Index.text="[%d]   %s" % [slot+1,category]
+	%Index.text="[%d]   %s" % [slot+1,category] if slot < 4 else category
 	%Name.text=offer.name
 	%Description.text=offer.description if grant==null else grant.description
 	%Emblem.visible=grant!=null

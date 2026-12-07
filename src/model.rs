@@ -139,6 +139,7 @@ pub struct TileView {
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LoadoutView {
+    pub hero_unlock_after_runs: u32,
     pub puzzle_name: String,
     pub match_size: u8,
     pub unlock_after_runs: u32,

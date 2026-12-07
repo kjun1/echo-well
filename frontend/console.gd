@@ -298,6 +298,14 @@ func _journey_action(id:String,value:String)->void:
 		"visit":
 			_submit({"op":"choose_visit","node":state.node_id,"choice":value})
 		"records":_open("records")
+		"repair_profile":
+			if menu=="records" and profile.read_error!=OK:
+				journey.ask("confirm_repair","","Back up the unreadable profile and start fresh voyage records? Your active checkpoint and settings will stay as they are.")
+		"confirm_repair":
+			if menu!="records" or engaged or profile.read_error==OK:return
+			var error:=profile.recover()
+			message=("Previous profile saved as "+profile.backup_path.get_file()+".") if error==OK else ("Could not recover the profile: "+error_string(error))
+			_refresh(true)
 		"discard":
 			if menu=="records" and not engaged and Disk.exists(): journey.ask("erase_checkpoint","","Discard the active checkpoint? Completed voyages and unlocked kits will stay in your profile.")
 		"erase_checkpoint":
@@ -510,6 +518,8 @@ func _input(event:InputEvent)->void:
 		if event.button_index==JOY_BUTTON_START: get_viewport().set_input_as_handled()
 		return
 	for binding in INPUTS:
+		if state.get("phase") == "reward" and INPUTS[binding] in ["left","right","flip","soft_drop","hard_drop"]:
+			continue  # Keep native focus navigation and confirmation available at camp.
 		if event.is_action_pressed(binding):
 			var action:String=INPUTS[binding]
 			if action in REPEATABLE:_hold_input(action,true)

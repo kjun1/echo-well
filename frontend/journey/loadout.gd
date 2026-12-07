@@ -54,7 +54,7 @@ func select(index:int) -> void:
 	%DeckTitle.text=v.deck_name
 	%Deck.bind(v.deck,tiles)
 	%Depart.disabled=not profile.available(v)
-	%Depart.text=tr("Set out  ·  Enter") if not %Depart.disabled else tr("Complete %d voyage(s) to unlock this kit") % int(v.unlock_after_runs)
+	%Depart.text=tr("Set out  ·  Enter") if not %Depart.disabled else tr("Complete %d voyage(s) to unlock this kit") % (int(v.unlock_after_runs) if profile.crew_available(v) else maxi(int(v.hero_unlock_after_runs),int(v.unlock_after_runs)))
 
 func depart() -> void:
 	if not %Depart.disabled and selected<options.size():action.emit("depart",options[selected].id)

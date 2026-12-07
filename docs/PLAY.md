@@ -32,7 +32,7 @@ An enemy defeat pays once. A rest or event resolves once. In a shop, each purcha
 
 Use **Save & return to title** or **Save & quit** in the pause menu to suspend a crossing. **Continue** reopens that checkpoint; a mid-battle save resumes paused. Choosing **Set out** with a checkpoint already present asks before replacing it. Incompatible checkpoints stay on disk until you discard or replace them.
 
-Under **Voyage log & checkpoint** on the title screen, you can review wins and losses, see available crew and kits, or discard an unfinished crossing without erasing history. Finish one voyage, win or lose, to unlock Lio’s Outrider kit. **Retry** starts a fresh crossing with the same chart and kit, not the previous build.
+Under **Voyage log & checkpoint** on the title screen, you can review wins and losses, see available crew and kits, or discard an unfinished crossing without erasing history. If the profile cannot be read, this screen offers a separate **Back up & reset unreadable profile** action. It keeps the original in the same directory and starts fresh voyage records without touching your checkpoint or settings. Finish one voyage, win or lose, to unlock Lio’s Outrider kit. **Retry** starts a fresh crossing with the same chart and kit, not the previous build.
 
 Open **Settings** from the title or pause menu. Change the master, music and effects levels; the bottom of each slider switches that channel off. Choose a window size or turn fullscreen on. To rebind a combat action, select its key, then press the replacement; Esc cancels. Restoring the default keys also restores the alternate keyboard bindings.
 

@@ -39,6 +39,10 @@ theme_type_variation = &"Subtitle"
 [node name="Discard" type="Button" parent="Rows/Actions"]
 unique_name_in_owner = true
 text = "Discard checkpoint"
+[node name="Repair" type="Button" parent="Rows/Actions"]
+unique_name_in_owner = true
+visible = false
+text = "Back up & reset unreadable profile"
 [node name="Back" type="Button" parent="Rows/Actions"]
 unique_name_in_owner = true
 text = "Back"

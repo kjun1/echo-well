@@ -258,6 +258,12 @@
         },
         "puzzle": {
           "type": "string"
+        },
+        "unlock_after_runs": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
         }
       },
       "required": [

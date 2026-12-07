@@ -474,3 +474,30 @@ fn relic_presentation_can_change_without_changing_the_build_or_checkpoint() {
         baseline.relic_view("seam_ripper").bank
     );
 }
+
+#[test]
+fn a_fresh_profile_needs_a_crew_and_kit_available_together() {
+    let rules = rules_source().replace("[heroes.neri]", "[heroes.neri]\nunlock_after_runs = 3");
+    let content = Content::parse(&rules, front_source(), en_source(), art_source()).unwrap();
+    let mut game = Session::start(0, Launch::normal(std::sync::Arc::new(content)));
+    let opened = game.handle(r#"{"op":"new","loadout":"lio","run":"migration","seed":10}"#);
+    assert_eq!(opened["ok"], true);
+    let options = opened["snapshot"]["loadouts"].as_array().unwrap();
+    let kit = |id: &str| options.iter().find(|item| item["id"] == id).unwrap();
+    assert_eq!(kit("neri")["hero_unlock_after_runs"], 3);
+    assert_eq!(kit("neri")["unlock_after_runs"], 0);
+    assert_eq!(kit("lio")["hero_unlock_after_runs"], 0);
+    assert_eq!(kit("lio")["unlock_after_runs"], 0);
+    assert_eq!(kit("outrider")["hero_unlock_after_runs"], 0);
+    assert_eq!(kit("outrider")["unlock_after_runs"], 1);
+
+    // Neri's kit and Lio are individually open, but none of Lio's kits are.
+    let closed = rules.replace("[loadouts.lio]", "[loadouts.lio]\nunlock_after_runs = 1");
+    let error = Content::parse(&closed, front_source(), en_source(), art_source())
+        .err()
+        .unwrap();
+    assert!(
+        error.contains("a new profile needs an unlocked crew and kit"),
+        "{error}"
+    );
+}
