@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://journey/pause.gd" id="script"]
+
+[node name="Pause" type="Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("script")
+
+[node name="Backdrop" type="PanelContainer" parent="."]
+theme_type_variation = &"MistPanel"
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Center" type="CenterContainer" parent="Backdrop"]
+
+[node name="Card" type="PanelContainer" parent="Backdrop/Center"]
+theme_type_variation = &"BorderPanel"
+custom_minimum_size = Vector2(470,0)
+
+[node name="Menu" type="VBoxContainer" parent="Backdrop/Center/Card"]
+theme_override_constants/separation = 7
+
+[node name="Title" type="Label" parent="Backdrop/Center/Card/Menu"]
+unique_name_in_owner = true
+theme_type_variation = &"Title"
+text = "At rest"
+
+[node name="Info" type="Label" parent="Backdrop/Center/Card/Menu"]
+unique_name_in_owner = true
+theme_type_variation = &"Dim"
+text = ""
+autowrap_mode = 3
+
+[node name="Resume" type="Button" parent="Backdrop/Center/Card/Menu"]
+unique_name_in_owner = true
+text = "Resume journey  ·  Enter"
+custom_minimum_size = Vector2(0,41)
+
+[node name="Build" type="Button" parent="Backdrop/Center/Card/Menu"]
+unique_name_in_owner = true
+text = "Inspect pattern deck & build  ·  B"
+custom_minimum_size = Vector2(0,41)
+
+[node name="Settings" type="Button" parent="Backdrop/Center/Card/Menu"]
+unique_name_in_owner = true
+text = "Settings  ·  O"
+custom_minimum_size = Vector2(0,41)
+
+[node name="Save" type="Button" parent="Backdrop/Center/Card/Menu"]
+unique_name_in_owner = true
+text = "Save & return to title  ·  S"
+custom_minimum_size = Vector2(0,41)
+
+[node name="Quit" type="Button" parent="Backdrop/Center/Card/Menu"]
+unique_name_in_owner = true
+text = "Save & quit"
+custom_minimum_size = Vector2(0,41)

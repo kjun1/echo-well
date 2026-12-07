@@ -55,15 +55,10 @@ size_flags_horizontal = 3
 theme_type_variation = &"KickerLight"
 text = "FLOCK ROUTE"
 
-[node name="RouteDots" type="HBoxContainer" parent="Shell/Header/Margin/TitleBar"]
-unique_name_in_owner = true
-size_flags_vertical = 4
-theme_override_constants/separation = 8
-
 [node name="RouteCounter" type="Label" parent="Shell/Header/Margin/TitleBar"]
 unique_name_in_owner = true
 theme_type_variation = &"OnDark"
-text = "— / —"
+text = "—"
 
 [node name="Body" type="HBoxContainer" parent="Shell"]
 theme_override_constants/separation = 0
@@ -104,39 +99,6 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(250,498)
 size_flags_vertical = 3
 script = ExtResource("board")
-
-[node name="MenuHolder" type="CenterContainer" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Board"]
-layout_mode = 1
-unique_name_in_owner = true
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Panel" type="PanelContainer" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Board/MenuHolder"]
-theme_type_variation = &"BorderPanel"
-custom_minimum_size = Vector2(216,0)
-
-[node name="Menu" type="VBoxContainer" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Board/MenuHolder/Panel"]
-theme_override_constants/separation = 10
-
-[node name="MenuTitle" type="Label" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Board/MenuHolder/Panel/Menu"]
-unique_name_in_owner = true
-theme_type_variation = &"Subtitle"
-text = "Lead the flock"
-autowrap_mode = 3
-
-[node name="MenuCopy" type="Label" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Board/MenuHolder/Panel/Menu"]
-unique_name_in_owner = true
-theme_type_variation = &"Note"
-text = "Join matching sigils edge to edge."
-autowrap_mode = 3
-
-[node name="Primary" type="Button" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck/Board/MenuHolder/Panel/Menu"]
-unique_name_in_owner = true
-text = "Set out  ·  Enter"
-focus_mode = 0
 
 [node name="Draws" type="VBoxContainer" parent="Shell/Body/PatternLoom/Margin/Loom/WellAndDeck"]
 theme_override_constants/separation = 8
@@ -493,17 +455,6 @@ unique_name_in_owner = true
 theme_override_constants/separation = 4
 size_flags_vertical = 0
 
-[node name="Results" type="Label" parent="Shell/Body/BattleColumn/BattleShell/RestStop/Margin/Cards"]
-unique_name_in_owner = true
-theme_type_variation = &"GaugeTitle"
-text = ""
-autowrap_mode = 3
-size_flags_vertical = 3
-
-[node name="Again" type="Button" parent="Shell/Body/BattleColumn/BattleShell/RestStop/Margin/Cards"]
-unique_name_in_owner = true
-text = "Set out again  ·  Enter"
-
 [node name="Keys" type="PanelContainer" parent="Shell"]
 theme_type_variation = &"InkPanel"
 custom_minimum_size = Vector2(0,56)
@@ -544,12 +495,12 @@ focus_mode = 0
 
 [node name="Pause" type="Button" parent="Shell/Keys/Margin/Actions"]
 unique_name_in_owner = true
-text = "P  ·  Pause"
+text = "P  ·  Menu"
 focus_mode = 0
 
 [node name="New" type="Button" parent="Shell/Keys/Margin/Actions"]
 unique_name_in_owner = true
-text = "R  ·  Restart"
+text = "B  ·  Build"
 focus_mode = 0
 
 [node name="Mute" type="Button" parent="Shell/Keys/Margin/Actions"]

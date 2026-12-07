@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://journey/journey.tscn" id="journey"]
+
 [ext_resource type="Script" path="res://console.gd" id="controller"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="hud"]
 [ext_resource type="Script" path="res://link.gd" id="link"]
@@ -26,3 +28,11 @@ grow_vertical = 2
 script = ExtResource("link")
 
 [node name="Soundscape" parent="." instance=ExtResource("audio")]
+
+[node name="Journey" parent="." instance=ExtResource("journey")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

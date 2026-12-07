@@ -31,6 +31,7 @@ fn the_window_and_headless_implement_the_same_fight() {
     let mut expected = Session::new(0);
     for request in [
         json!({"op":"new","seed":42}),
+        json!({"op":"choose_node","node":"shoal"}),
         json!({"op":"step","action":"left"}),
         json!({"op":"step","action":"hard_drop"}),
         json!({"op":"snapshot"}),
@@ -102,6 +103,12 @@ fn the_same_telegraph_can_be_parried_or_taken_by_changing_one_landing() {
     };
     let mut take = Session::new(6);
     let mut parry = Session::new(6);
+    for game in [&mut take, &mut parry] {
+        assert_eq!(
+            game.handle(r#"{"op":"choose_node","node":"shoal"}"#)["ok"],
+            true
+        );
+    }
     for steering in ["LL", "L", "LL"] {
         assert_eq!(land(&mut take, steering), land(&mut parry, steering));
     }

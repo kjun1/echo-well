@@ -10,6 +10,7 @@ var popup_tween: Tween
 var stitch_tween: Tween
 var accent_playing := false
 var state := {}
+var ability_names: Dictionary = {}
 var pose_errors: Array[String] = []
 var warned_lock := ""
 var terminal_seen := false
@@ -31,10 +32,12 @@ func reset(next: Dictionary) -> void:
 	cancel_ending()
 	warned_lock=""
 	terminal_seen=false
+	ability_names.clear()
+	for ability in next.abilities:
+		ability_names[ability.id] = ability.name
 	if popup_tween: popup_tween.kill()
 	if caption_tween: caption_tween.kill()
 	%Sky.stage_key=str(next.stage_id)
-	%Sky.palette=Color(str(next.enemy_tint)).lerp(Color("#719395"),.67)
 	if not %Hero.equip(next.hero_actor,Color(str(next.hero_tint))) or not %Enemy.equip(next.enemy_actor,Color(str(next.enemy_tint))):
 		pose_errors.append("Missing rig for %s" % next.enemy_id)
 	%Hero.terminal=false
@@ -72,7 +75,7 @@ func observe(s: Dictionary, events: Array, reset_view: bool, reconnecting:=false
 		if battle_end.won:
 			if RELIC_ART.is_core(final_hit.get("source","")):
 				_relic_effect(final_hit)
-			%Finish.start(final_hit,s.enemy)
+			%Finish.start(final_hit,s.enemy,ability_names.has(final_hit.get("source")))
 			return
 	# Opening a terminal snapshot (e.g. a reward preview) must not reconstruct a kill or replay music.
 	if s.phase!="playing" and battle_end.is_empty():
@@ -100,6 +103,7 @@ func observe(s: Dictionary, events: Array, reset_view: bool, reconnecting:=false
 			"battle_end", "effect":
 				var e: Dictionary=event.duplicate()
 				if e.get("source")=="intent": e["cause"]=intent
+				elif ability_names.has(e.get("source")): e["cause"]=ability_names[e.source]
 				pending.append(e)
 	if not is_due and %Enemy.animation==&"tell":
 		%Enemy.act("idle")
@@ -191,10 +195,10 @@ func _present() -> void:
 				%Enemy.act("attack")
 				%Hero.act("hit")
 			else:
-				%Hero.act("technique" if e.source=="bias_cut" else "attack")
+				%Hero.act("technique" if ability_names.has(e.source) else "attack")
 				%Enemy.act("hit")
 			detail="%d damage" % e.amount
-			cue.emit("hit" if hero_target else ("technique" if e.source=="bias_cut" else "cut"))
+			cue.emit("hit" if hero_target else ("technique" if ability_names.has(e.source) else "cut"))
 		"prime":
 			%Hero.act("bank")
 			detail=tr("CATCH_BANK_CAPTION")

@@ -4,7 +4,9 @@ extends Control
 
 var elapsed := 0.0
 var stage_key := "shoal"
-var palette := Color("#91b3a7")
+## Each gradient sets the sky, horizon and distant land independently of the enemy rig.
+@export var default_sky: Gradient
+@export var stage_skies: Dictionary[String, Gradient] = {}
 
 func _process(delta: float) -> void:
 	if not Engine.is_editor_hint():
@@ -14,8 +16,12 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var w:=size.x
 	var h:=size.y
-	var horizon:=Color("#e8ead1").lerp(palette,.12)
-	var sky:=Color("#d2e0db").lerp(palette,.45)
+	var colors: Gradient = stage_skies.get(stage_key, default_sky)
+	if not colors or w <= 0 or h <= 0:
+		return
+	var sky := colors.sample(0)
+	var horizon := colors.sample(0.5)
+	var palette := colors.sample(1)
 	draw_polygon(PackedVector2Array([Vector2.ZERO,Vector2(w,0),size,Vector2(0,h)]),PackedColorArray([sky,sky,horizon,horizon]))
 	var offset:=float(posmod(stage_key.hash(),100))/100.0
 	draw_circle(Vector2(w*(.63+.18*offset),h*.27),h*.15,Color(horizon,.86),true,-1,true)

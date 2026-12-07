@@ -91,12 +91,13 @@ func _encounter() -> void:
 		return
 	%Layout.hide()
 	game=GAME.instantiate()
+	game.preview_mode=true
 	game.get_node("LocalRuntime").endpoint=address
 	add_child(game)
 	game.link.observed.connect(_check_encounter)
 
 func _check_encounter(data:Dictionary) -> void:
-	if checked_snapshot or not data.get("ok",false): return
+	if checked_snapshot or not data.get("ok",false) or not data.has("snapshot"): return
 	checked_snapshot=true
 	var s:Dictionary=data.snapshot
 	if category=="ui" and s.phase!="reward" or category=="encounter" and (subject not in [s.stage_id,s.enemy_id] or expected_deck!=s.deck_id):
@@ -105,7 +106,7 @@ func _check_encounter(data:Dictionary) -> void:
 		_error("The server is running a different fixture. Restart it using just preview "+("ui reward" if category=="ui" else "encounter %s %s" % [subject,expected_deck]))
 		return
 	if category=="encounter":
-		game._choose("primary")
+		game.panel.paused=false
 	print("Preview ready: %s %s / %s · %s" % [category,subject,s.stage_id,s.deck_id])
 
 func _process(_delta:float) -> void:

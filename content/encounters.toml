@@ -58,3 +58,57 @@ delay = 3
 [intents.full_unfurl]
 damage = 9
 delay = 4
+
+
+# Each exit is a node ID. Enter a visit once, choose one listed action, then move on.
+[nodes.shoal]
+kind = "battle"
+stage = "shoal"
+coins = 2
+next = ["mending_loft", "reach"]
+
+[nodes.mending_loft]
+kind = "rest"
+next = ["signal_kite"]
+choices = [
+  { id = "patch_cloak", heal = 5 },
+  { id = "deep_mend", cost = 3, heal = 12 },
+  { id = "leave_loft" },
+]
+
+[nodes.reach]
+kind = "battle"
+stage = "reach"
+coins = 3
+next = ["signal_kite", "thread_market"]
+
+[nodes.signal_kite]
+kind = "event"
+next = ["reef", "thread_market"]
+choices = [
+  { id = "salvage_spool", hp_cost = 3, coins = 4 },
+  { id = "lash_rigging", cost = 2, reward = "rebind_fold" },
+  { id = "let_it_pass" },
+]
+
+[nodes.reef]
+kind = "elite"
+stage = "reef"
+coins = 5
+next = ["thread_market"]
+
+[nodes.thread_market]
+kind = "shop"
+next = ["mantle_front"]
+choices = [
+  { id = "buy_razor", cost = 7, reward = "add_cut" },
+  { id = "buy_bloom", cost = 6, reward = "sun_patch" },
+  { id = "buy_mend", cost = 4, heal = 9 },
+  { id = "leave_market" },
+]
+
+[nodes.mantle_front]
+kind = "boss"
+stage = "mantle_front"
+coins = 0
+next = []

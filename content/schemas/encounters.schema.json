@@ -45,6 +45,146 @@
       ],
       "type": "object"
     },
+    "MapNode": {
+      "oneOf": [
+        {
+          "properties": {
+            "coins": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "kind": {
+              "const": "battle",
+              "type": "string"
+            },
+            "stage": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "stage",
+            "coins"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "coins": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "kind": {
+              "const": "elite",
+              "type": "string"
+            },
+            "stage": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "stage",
+            "coins"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "coins": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "kind": {
+              "const": "boss",
+              "type": "string"
+            },
+            "stage": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "stage",
+            "coins"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "choices": {
+              "items": {
+                "$ref": "#/$defs/VisitChoice"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "const": "shop",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "choices"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "choices": {
+              "items": {
+                "$ref": "#/$defs/VisitChoice"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "const": "rest",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "choices"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "choices": {
+              "items": {
+                "$ref": "#/$defs/VisitChoice"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "const": "event",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "choices"
+          ],
+          "type": "object"
+        }
+      ],
+      "properties": {
+        "next": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "next"
+      ],
+      "type": "object",
+      "unevaluatedProperties": false
+    },
     "Stage": {
       "additionalProperties": false,
       "properties": {
@@ -69,6 +209,48 @@
         "rewards"
       ],
       "type": "object"
+    },
+    "VisitChoice": {
+      "additionalProperties": false,
+      "properties": {
+        "coins": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "cost": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "heal": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "hp_cost": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "reward": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -86,6 +268,12 @@
       },
       "type": "object"
     },
+    "nodes": {
+      "additionalProperties": {
+        "$ref": "#/$defs/MapNode"
+      },
+      "type": "object"
+    },
     "stages": {
       "additionalProperties": {
         "$ref": "#/$defs/Stage"
@@ -94,6 +282,7 @@
     }
   },
   "required": [
+    "nodes",
     "stages",
     "enemies",
     "intents"

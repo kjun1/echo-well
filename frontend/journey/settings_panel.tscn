@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://journey/settings_panel.gd" id="settings"]
+[ext_resource type="Theme" path="res://ui/game_theme.tres" id="theme"]
+
+[node name="Settings" type="CenterContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("theme")
+script = ExtResource("settings")
+
+[node name="Panel" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(480,0)
+theme_type_variation = &"PaperPanel"
+
+[node name="Inset" type="MarginContainer" parent="Panel"]
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Rows" type="VBoxContainer" parent="Panel/Inset"]
+theme_override_constants/separation = 12
+
+[node name="Header" type="Label" parent="Panel/Inset/Rows"]
+text = "Sound settings"
+theme_type_variation = &"Title"
+
+[node name="MusicRow" type="HBoxContainer" parent="Panel/Inset/Rows"]
+[node name="MusicLabel" type="Label" parent="Panel/Inset/Rows/MusicRow"]
+size_flags_horizontal = 3
+text = "Music"
+[node name="MusicValue" type="Label" parent="Panel/Inset/Rows/MusicRow"]
+unique_name_in_owner = true
+
+[node name="Music" type="HSlider" parent="Panel/Inset/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,30)
+min_value = -40.0
+max_value = 0.0
+step = 1.0
+value = 0.0
+
+[node name="EffectsRow" type="HBoxContainer" parent="Panel/Inset/Rows"]
+[node name="EffectsLabel" type="Label" parent="Panel/Inset/Rows/EffectsRow"]
+size_flags_horizontal = 3
+text = "Effects and signals"
+[node name="EffectsValue" type="Label" parent="Panel/Inset/Rows/EffectsRow"]
+unique_name_in_owner = true
+
+[node name="Effects" type="HSlider" parent="Panel/Inset/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,30)
+min_value = -40.0
+max_value = 0.0
+step = 1.0
+value = 0.0
+
+[node name="Mute" type="CheckButton" parent="Panel/Inset/Rows"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.075,0.196,0.196,1)
+theme_override_colors/font_hover_color = Color(0.075,0.196,0.196,1)
+text = "Mute all sound"
+[node name="Back" type="Button" parent="Panel/Inset/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,40)
+text = "Back"

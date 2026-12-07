@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://journey/loadout.gd" id="script"]
+[ext_resource type="PackedScene" path="res://actors/performer.tscn" id="actor"]
+[ext_resource type="PackedScene" path="res://journey/deck_list.tscn" id="deck"]
+
+[node name="Loadouts" type="Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("script")
+
+[node name="Paper" type="PanelContainer" parent="."]
+theme_type_variation = &"PaperPanel"
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Paper"]
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_bottom = 18
+
+[node name="Content" type="VBoxContainer" parent="Paper/Margin"]
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Paper/Margin/Content"]
+theme_type_variation = &"Title"
+text = "Choose your crew"
+
+[node name="Hint" type="Label" parent="Paper/Margin/Content"]
+theme_type_variation = &"Dim"
+text = "Compare starting patterns and abilities before setting out."
+
+[node name="Cards" type="HBoxContainer" parent="Paper/Margin/Content"]
+theme_override_constants/separation = 24
+size_flags_vertical = 3
+
+[node name="Choices" type="VBoxContainer" parent="Paper/Margin/Content/Cards"]
+theme_override_constants/separation = 7
+custom_minimum_size = Vector2(240,0)
+
+[node name="List" type="VBoxContainer" parent="Paper/Margin/Content/Cards/Choices"]
+unique_name_in_owner = true
+theme_override_constants/separation = 7
+
+[node name="Portrait" type="PanelContainer" parent="Paper/Margin/Content/Cards"]
+theme_type_variation = &"MistPanel"
+custom_minimum_size = Vector2(235,0)
+
+[node name="Frame" type="Control" parent="Paper/Margin/Content/Cards/Portrait"]
+clip_contents = true
+
+[node name="Anchor" type="Control" parent="Paper/Margin/Content/Cards/Portrait/Frame"]
+layout_mode = 1
+anchor_left = 0.53
+anchor_right = 0.53
+anchor_top = 0.78
+anchor_bottom = 0.78
+
+[node name="Performer" parent="Paper/Margin/Content/Cards/Portrait/Frame/Anchor" instance=ExtResource("actor")]
+unique_name_in_owner = true
+scale = Vector2(2.15,2.15)
+
+[node name="Details" type="VBoxContainer" parent="Paper/Margin/Content/Cards"]
+theme_override_constants/separation = 8
+size_flags_horizontal = 3
+
+[node name="Hero" type="Label" parent="Paper/Margin/Content/Cards/Details"]
+unique_name_in_owner = true
+theme_type_variation = &"Title"
+text = "Seam-runner"
+
+[node name="Stats" type="Label" parent="Paper/Margin/Content/Cards/Details"]
+unique_name_in_owner = true
+theme_type_variation = &"Numbers"
+text = "Health"
+
+[node name="Description" type="Label" parent="Paper/Margin/Content/Cards/Details"]
+unique_name_in_owner = true
+theme_type_variation = &"Dim"
+text = ""
+autowrap_mode = 3
+
+[node name="Abilities" type="Label" parent="Paper/Margin/Content/Cards/Details"]
+unique_name_in_owner = true
+theme_type_variation = &"Note"
+text = ""
+autowrap_mode = 3
+
+[node name="DeckTitle" type="Label" parent="Paper/Margin/Content/Cards/Details"]
+unique_name_in_owner = true
+theme_type_variation = &"Subtitle"
+text = "Pattern deck"
+
+[node name="Deck" parent="Paper/Margin/Content/Cards/Details" instance=ExtResource("deck")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(250,95)
+
+[node name="Depart" type="Button" parent="Paper/Margin/Content"]
+unique_name_in_owner = true
+text = "Set out  ·  Enter"
+custom_minimum_size = Vector2(0,45)

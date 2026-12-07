@@ -19,11 +19,11 @@ func cancel() -> void:
 	%EnemyMotion.modulate.a=1
 	%FinishStamp.hide()
 
-func start(final_hit:Dictionary, foe_name:String) -> void:
+func start(final_hit:Dictionary, foe_name:String, is_technique:bool) -> void:
 	cancel()
 	running=true
 	var source:=str(final_hit.get("source","cut"))
-	var pose:="parry" if source=="dew_spindle" else ("technique" if source in ["bias_cut","seam_ripper"] else "attack")
+	var pose:="parry" if source=="dew_spindle" else ("technique" if is_technique or source=="seam_ripper" else "attack")
 	_impact_frame(%Hero,pose)
 	_impact_frame(%Enemy,"hit")
 	%EnemyMotion.position=Vector2(6,-2)

@@ -1,6 +1,7 @@
 #:schema ./schemas/presentation.schema.json
 [actors]
 neri = { rig = "neri", tint = "#ffffff" }
+lio = { rig = "neri", tint = "#a7d8ff" }
 kite_mite = { rig = "mite", tint = "#ffffff" }
 hem_heron = { rig = "heron", tint = "#ffffff" }
 reef_mite = { rig = "mite", tint = "#78d8ca" }

@@ -41,7 +41,7 @@ func _process(delta: float) -> void:
 		WebSocketPeer.STATE_OPEN:
 			if not opened:
 				opened = true
-				request({"op":"new"})
+				request({"op":"snapshot"})
 			while active and socket.get_available_packet_count() > 0:
 				var message: Variant = JSON.parse_string(socket.get_packet().get_string_from_utf8())
 				if not message is Dictionary or not message.has("ok"):
