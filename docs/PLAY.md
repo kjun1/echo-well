@@ -15,7 +15,7 @@ Unpack the Linux x86_64 archive and run `./play.sh` inside it. The package inclu
 | P or Esc | Pause / resume |
 | M | Toggle music and effects |
 | R | Start a fresh crossing |
-| Number key or click | Take an offered deck edit between fights |
+| 1–4 or click | Take the corresponding reward between fights |
 
 ## Read the loom and the opponent
 
@@ -45,13 +45,19 @@ Neri can hold one Catch. A Catch first earned on an attack lock cannot parry tha
 
 The starting deck contains **six pairs**. Each entry is drawn once per shuffled bag, including entries with identical tile patterns; when a bag runs out it is refilled from the deck. The preview is a real draw, not a promise of a particular random color.
 
-After a finishing hit, watch the foe’s sails, feathers or mantle come apart. Neri celebrates; the choices appear as the fanfare rings out. After each victory before the Mantle Front, pick one of the edits on offer:
+## Choose Neri's build
 
-- **Razor Pleat** adds a Cut/Cut pair. More attack, but another entry before the bag cycles.
-- **Travel Light** removes the indicated entry. The remaining pairs recur more often; check what healing you are giving up.
-- **Cross Stitch** changes the indicated entry into Fold/Fold. Look for chances to block and counter with Bias Cut.
-- **Dawn Patch**, offered at Breakwater Reef, adds a Bloom/Bloom entry for more opportunities to mend.
+Neri celebrates after each win. At the first camp choose one reward. A relic kit adds one pair to **each future bag** and gives Neri equipment for the rest of the run. **Travel Light** instead removes the indicated pair. You can still pick a relic at a later camp if you travel light first.
 
-The next fight starts with an empty loom and a freshly shuffled copy of the edited deck. Bring down **The Long Mantle** to complete the crossing. A new run starts with the original deck.
+| If you take… | Set up this landing | Then look for… |
+| --- | --- | --- |
+| **Seam Ripper** + Cut/Cut | Drop the double Cut onto a lone Cut: the vertical three clear normally and bank **Edge**. A simple L of three does damage but does not bank Edge. | Any Cut clear on a later lock spends Edge for **5 extra damage**. **Crosscut** also allows a horizontal three to bank Edge. |
+| **Dew Spindle** + Bloom/Bloom | Match Bloom even when Neri is unhurt: it banks **Dew**. Resist spending a ready Fold group until you have the charge. | Clear Fold on a later lock to guard **and deal 4 damage**. A Fold corner can also prepare Thread Catch. **Rainstitch** lets a Cut clear spend Dew instead. |
+
+Each relic holds one charge. A lock that spends it cannot recharge it, even during a cascade. The next encounter starts with the equipment and upgrades you chose, a fresh bag from the edited deck, and no banked Edge or Dew. Neri’s starting techniques remain active whichever build you choose.
+
+At later camps you can take an offered deck edit rather than an upgrade: **Razor Pleat** adds Cut/Cut; **Dawn Patch** adds Bloom/Bloom; **Cross Stitch** changes an entry to Fold/Fold. Read the before/after pair on the offer. Adding a pair means you see it in each bag, but it takes longer to cycle through the other entries. An upgrade alone leaves the bag unchanged.
+
+Defeat **The Long Mantle** to finish the crossing. A new run starts with the original deck and neither relic.
 
 Music sample attributions and applicable terms are included under `licenses/music/` in the Linux package.
