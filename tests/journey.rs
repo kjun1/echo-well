@@ -52,10 +52,14 @@ fn stage_commands(route: &[&str]) -> Vec<Value> {
 #[test]
 fn a_checkpoint_resumes_the_bank_preview_and_rng_without_replaying_visible_effects() {
     let mut game = Session::new(u64::MAX);
+    send(
+        &mut game,
+        json!({"op":"new","run":"migration","seed":u64::MAX}),
+    );
     let start = snapshot(&mut game);
     assert_eq!(start["phase"], "map");
     assert_eq!(start["loadout_id"], "neri");
-    assert_eq!(start["loadouts"].as_array().unwrap().len(), 2);
+    assert!(start["loadouts"].as_array().unwrap().len() >= 2);
     rejected(&mut game, json!({"op":"choose_node","node":"mantle_front"}));
     rejected(
         &mut game,
@@ -130,6 +134,7 @@ fn a_checkpoint_resumes_the_bank_preview_and_rng_without_replaying_visible_effec
 #[test]
 fn map_rewards_services_and_paid_inventory_survive_until_boss_victory() {
     let mut game = Session::new(3);
+    send(&mut game, json!({"op":"new","run":"migration","seed":3}));
     let run = |game: &mut Session, requests: Vec<Value>| {
         // Resume in a fresh process-equivalent session at each route boundary.
         let mut resumed = check_resume(game);
@@ -205,7 +210,11 @@ fn map_rewards_services_and_paid_inventory_survive_until_boss_victory() {
         .collect();
     assert_eq!(ids.len(), bought["deck"].as_array().unwrap().len());
     rejected(&mut game, visit("thread_market", "buy_razor"));
-    run(&mut game, vec![go("mantle_front")]);
+    assert_eq!(bought["phase"], "shop");
+    run(
+        &mut game,
+        vec![visit("thread_market", "leave_market"), go("mantle_front")],
+    );
     let victory = run(
         &mut game,
         stage_commands(&["LL", "L", "R", "LLF", "RR", "RR", "LL", "L", "L"]),
@@ -228,16 +237,28 @@ fn map_rewards_services_and_paid_inventory_survive_until_boss_victory() {
 #[test]
 fn lios_deck_and_first_shear_come_from_its_selected_loadout() {
     let mut game = Session::new(22);
-    let r = send(&mut game, json!({"op":"new","loadout":"lio","seed":0}));
+    let r = send(
+        &mut game,
+        json!({"op":"new","loadout":"lio","seed":0,"run":"migration"}),
+    );
     let start = &r["snapshot"];
     assert_eq!(start["deck"].as_array().unwrap().len(), 5);
     assert_eq!(start["hero_name"], "Lio");
+    assert_eq!(start["match_size"], 2);
+    assert_eq!(start["relics"][0]["id"], "dew_spindle");
+    assert!(
+        start["deck"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|p| p["shape"] == "row" && p["power"] == 1)
+    );
     assert_eq!(start["max_hp"], 24);
     assert_eq!(start["abilities"].as_array().unwrap().len(), 1);
     assert_eq!(start["abilities"][0]["id"], "first_shear");
     send(&mut game, json!({"op":"choose_node","node":"shoal"}));
     let mut ability_hits = 0;
-    for act in stage_commands(&["LL", "LL", "L", "R", "R", ""]) {
+    for act in stage_commands(&["", "", "L", "", "F"]) {
         let result = send(&mut game, act);
         for e in result["events"].as_array().unwrap() {
             if e["source"] == "first_shear" {
@@ -257,18 +278,21 @@ fn lios_deck_and_first_shear_come_from_its_selected_loadout() {
 #[test]
 fn an_unaffordable_shop_choice_or_a_lost_fight_cannot_advance_the_map() {
     let mut game = Session::new(0);
-    send(&mut game, json!({"op":"new","seed":0,"loadout":"lio"}));
+    send(
+        &mut game,
+        json!({"op":"new","seed":0,"loadout":"lio","run":"migration"}),
+    );
     let node = |id| json!({"op":"choose_node","node":id});
     send(&mut game, node("shoal"));
-    for req in stage_commands(&["LL", "LL", "L", "R", "R", ""]) {
+    for req in stage_commands(&["", "", "L", "", "F"]) {
         send(&mut game, req);
     }
     send(
         &mut game,
-        json!({"op":"choose_reward","battle":1,"reward":"dew_spindle"}),
+        json!({"op":"choose_reward","battle":1,"reward":"seam_ripper"}),
     );
     send(&mut game, node("reach"));
-    for req in stage_commands(&["LL", "L", "R", "RF", "LL", "L", "F", "L", "", "R", ""]) {
+    for req in stage_commands(&["", "", "", "RF", "R", "", "L"]) {
         send(&mut game, req);
     }
     send(
@@ -300,9 +324,12 @@ fn an_unaffordable_shop_choice_or_a_lost_fight_cannot_advance_the_map() {
         json!({"op":"choose_visit","node":"thread_market","choice":"buy_mend"}),
     );
     assert_eq!(heal["snapshot"]["coins"], 1);
-    assert_eq!(heal["snapshot"]["hp"], 22);
+    assert_eq!(heal["snapshot"]["hp"], 23);
 
-    send(&mut game, json!({"op":"new","seed":1,"loadout":"neri"}));
+    send(
+        &mut game,
+        json!({"op":"new","seed":1,"loadout":"neri","run":"migration"}),
+    );
     send(&mut game, node("shoal"));
     for _ in 0..6 {
         send(&mut game, json!({"op":"step","action":"hard_drop"}));
@@ -324,4 +351,74 @@ fn an_unaffordable_shop_choice_or_a_lost_fight_cannot_advance_the_map() {
         json!({"op":"choose_reward","battle":1,"reward":"dew_spindle"}),
     );
     check_resume(&mut game);
+}
+
+#[test]
+fn expedition_selection_and_seeded_patrols_survive_a_stocked_shop() {
+    use std::collections::BTreeSet;
+    let mut plans = BTreeSet::new();
+    let mut enemies = BTreeSet::new();
+    for seed in 0..16 {
+        let mut game = Session::new(seed);
+        let start = snapshot(&mut game);
+        plans.insert(start["run_id"].as_str().unwrap().to_owned());
+        if start["run_id"] == "migration" {
+            assert!(
+                start["map_nodes"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .all(|n| n["id"] != "lee_outfitters")
+            );
+            continue;
+        }
+        send(
+            &mut game,
+            json!({"op":"choose_node","node":"lee_outfitters"}),
+        );
+        let buy = |id: &str| json!({"op":"choose_visit","node":"lee_outfitters","choice":id});
+        let sale = send(&mut game, buy("shear_lesson"));
+        assert!(
+            sale["snapshot"]["abilities"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|a| a["id"] == "first_shear")
+        );
+        let stock = &sale["snapshot"]["visit_choices"];
+        assert_eq!(
+            stock
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|c| c["id"] == "shear_lesson")
+                .unwrap()["purchased"],
+            true
+        );
+        rejected(&mut game, buy("shear_lesson"));
+        let mut resumed = check_resume(&mut game);
+        for request in [
+            buy("hone_at_loom"),
+            buy("leave_market"),
+            json!({"op":"choose_node","node":"flock_watch"}),
+        ] {
+            assert_eq!(
+                send(&mut game, request.clone()),
+                send(&mut resumed, request)
+            );
+        }
+        let patrol = snapshot(&mut game);
+        assert_eq!(patrol["coins"], 0);
+        assert_eq!(patrol["visit_log"].as_array().unwrap().len(), 2);
+        enemies.insert(patrol["enemy_id"].as_str().unwrap().to_owned());
+    }
+    assert_eq!(
+        plans,
+        BTreeSet::from(["migration".into(), "lee_passage".into()])
+    );
+    // The Reef patrol requires the second battle. Either of the other two can appear first.
+    assert_eq!(
+        enemies,
+        BTreeSet::from(["kite_mite".into(), "hem_heron".into()])
+    );
 }

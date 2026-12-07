@@ -28,11 +28,13 @@ func _ready() -> void:
 			_error("Usage: animation ACTOR TAG")
 			return
 		_character(str(args[2]) if category=="animation" else "idle")
-	elif category=="music" and subject=="battle":
-		%Title.text="Battle score"
+	elif category=="music" and preload("res://audio/playlist.tres").slots.has(subject):
+		%Score.stream=preload("res://audio/playlist.tres").slots[subject]
+		%Title.text=subject.capitalize()+" score"
 		%Subtitle.text="LMMS arrangement   /   Music bus"
 		%Listen.show()
-		%Score.play()
+		if %Score.stream: %Score.play()
+		else: %Subtitle.text="No music assigned"
 	elif category=="encounter" or category=="ui" and subject=="reward":
 		expected_deck=str(args[2]) if args.size()>2 else "migration"
 		_encounter()

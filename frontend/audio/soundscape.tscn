@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://audio/soundscape.gd" id="script"]
-[ext_resource type="AudioStream" path="res://assets/audio/battle.ogg" id="music"]
+[ext_resource type="Resource" path="res://audio/playlist.tres" id="playlist"]
 [ext_resource type="AudioStream" path="res://assets/audio/cut.wav" id="cut"]
 [ext_resource type="AudioStream" path="res://assets/audio/fold.wav" id="fold"]
 [ext_resource type="AudioStream" path="res://assets/audio/bloom.wav" id="bloom"]
@@ -22,21 +22,13 @@
 
 [node name="Soundscape" type="Node"]
 script = ExtResource("script")
-music_slots = Dictionary[String, AudioStream]({
-"title": null,
-"map": null,
-"battle": ExtResource("music"),
-"camp": ExtResource("music"),
-"shop": null,
-"rest": null,
-"event": null,
-"victory": null,
-"defeat": null
-})
+playlist = ExtResource("playlist")
 
 [node name="Score" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("music")
-bus = &"Music"
+bus = &"Score Dynamics"
+
+[node name="Crossfade" type="AudioStreamPlayer" parent="."]
+bus = &"Score Dynamics"
 
 [node name="Effects" type="Node" parent="."]
 

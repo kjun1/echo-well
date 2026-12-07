@@ -22,3 +22,5 @@ bus/6/volume_db = -1.0
 bus/7/name = &"Victory Jingle"
 bus/7/send = &"Effects Level"
 bus/7/volume_db = -1.0
+bus/8/name = &"Score Dynamics"
+bus/8/send = &"Music"

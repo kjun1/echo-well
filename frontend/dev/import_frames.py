@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ACTORS = {"neri": "neri", "kite_mite": "mite", "hem_heron": "heron", "long_mantle": "mantle"}
+RIG_LIST = ROOT.parent / "authoring" / "art" / "rigs.tsv"
 
 
 def convert(source: Path, actor: str) -> None:
@@ -60,12 +60,16 @@ def convert(source: Path, actor: str) -> None:
     destination.write_text("\n".join(result))
 
 
-def write_library() -> None:
-    """Make all authored rigs visible to the editor and the dependency-only PCK export."""
+def write_library(actors: list[str]) -> None:
+    """Register the imported animations as editor and player dependencies.
+
+    Args:
+        actors: Stable rig IDs in authoring manifest order.
+    """
     lines = ['[gd_resource type="Resource" format=3]', '',
              '[ext_resource type="Script" path="res://actors/rig_library.gd" id="script"]']
     values = []
-    for actor in ACTORS.values():
+    for actor in actors:
         lines.append(f'[ext_resource type="SpriteFrames" path="res://actors/frames/{actor}.tres" id="{actor}"]')
         values.append(f'"{actor}": ExtResource("{actor}")')
     lines += ['', '[resource]', 'script = ExtResource("script")',
@@ -74,6 +78,10 @@ def write_library() -> None:
 
 
 if __name__ == "__main__":
-    for asset, actor_id in ACTORS.items():
+    actors = [line.split("\t") for line in RIG_LIST.read_text().splitlines()]
+    rig_ids = [rig for _, rig in actors]
+    if len(set(rig_ids)) != len(rig_ids):
+        raise ValueError(f"{RIG_LIST}: repeated rig ID")
+    for asset, actor_id in actors:
         convert(ROOT / "assets" / "art" / f"{asset}.json", actor_id)
-    write_library()
+    write_library(rig_ids)

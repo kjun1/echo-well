@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://journey/history.gd" id="script"]
+
+[node name="Records" type="CenterContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("script")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(790,0)
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Rows"]
+theme_type_variation = &"Title"
+text = "Voyage log"
+
+[node name="Scroll" type="ScrollContainer" parent="Rows"]
+custom_minimum_size = Vector2(0,210)
+focus_mode = 2
+
+[node name="Log" type="Label" parent="Rows/Scroll"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"Note"
+autowrap_mode = 3
+
+[node name="Unlocks" type="Label" parent="Rows"]
+unique_name_in_owner = true
+theme_type_variation = &"Body"
+autowrap_mode = 3
+
+[node name="Slot" type="Label" parent="Rows"]
+unique_name_in_owner = true
+theme_type_variation = &"Subtitle"
+
+[node name="Actions" type="HBoxContainer" parent="Rows"]
+[node name="Discard" type="Button" parent="Rows/Actions"]
+unique_name_in_owner = true
+text = "Discard checkpoint"
+[node name="Back" type="Button" parent="Rows/Actions"]
+unique_name_in_owner = true
+text = "Back"

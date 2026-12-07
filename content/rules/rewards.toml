@@ -1,0 +1,48 @@
+#:schema ../schemas/rules.schema.json
+[rewards.learn_shear]
+operation = "learn"
+ability = "first_shear"
+
+[rewards.unthread_spindle]
+operation = "dismantle"
+relic = "dew_spindle"
+
+[rewards.hone_pattern]
+operation = "hone"
+prefer = "cut"
+power = 2
+
+[rewards.add_cut]
+operation = "add"
+pattern = "razor"
+
+[rewards.remove_entry]
+operation = "remove"
+prefer = "bloom"
+
+[rewards.rebind_fold]
+operation = "rebind"
+prefer = "cut"
+pattern = "crease"
+
+[rewards.sun_patch]
+operation = "add"
+pattern = "blossom"
+
+[rewards.seam_ripper]
+operation = "add"
+pattern = "razor"
+grant = "seam_ripper"
+
+[rewards.dew_spindle]
+operation = "add"
+pattern = "blossom"
+grant = "dew_spindle"
+
+[rewards.crosscut]
+operation = "upgrade"
+grant = "crosscut"
+
+[rewards.rainstitch]
+operation = "upgrade"
+grant = "rainstitch"

@@ -13,7 +13,7 @@ func bind(slot: int, offer: Dictionary, deck: Array, catalog: Dictionary) -> voi
 	%Name.text=offer.name
 	%Description.text=offer.description if grant==null else grant.description
 	%Emblem.visible=grant!=null
-	if grant!=null: %Emblem.texture=RELIC_ART.emblem(grant.id)
+	if grant!=null: %Emblem.texture=RELIC_ART.emblem(grant.style)
 	%Count.text=tr("%d → %d entries") % [deck.size(),offer.deck_after.size()] if changes else tr("Deck unchanged")
 	%Change.visible=changes
 	if not changes: return
@@ -24,7 +24,7 @@ func bind(slot: int, offer: Dictionary, deck: Array, catalog: Dictionary) -> voi
 	var replacement: Array=[]
 	for entry in offer.deck_after:
 		var old: Variant=originals.get(int(entry.id))
-		if old==null or entry.tiles!=old.tiles:
+		if old==null or entry!=old:
 			former=[] if old==null else old.tiles
 			replacement=entry.tiles
 			break

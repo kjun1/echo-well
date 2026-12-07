@@ -8,13 +8,13 @@ func clear() -> void:
 	if motion: motion.kill()
 	hide()
 
-func play(id: String, filling: bool, hand: Vector2, foe: Vector2) -> void:
+func play(style: String, filling: bool, hand: Vector2, foe: Vector2) -> void:
 	clear()
 	show()
-	var edge := id=="seam_ripper"
-	$Emblem.texture=ART.emblem(id)
+	var edge := style=="edge"
+	$Emblem.texture=ART.emblem(style)
 	$Needles.visible=edge
-	$Thread.visible=not edge
+	$Thread.visible=style=="dew"
 	modulate.a=1
 	rotation=0.0
 	scale=Vector2.ONE*(.66 if filling else .84)

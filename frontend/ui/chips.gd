@@ -33,6 +33,8 @@ static func swatch(canvas: CanvasItem, p: Vector2, side: float, data: Dictionary
 				canvas.draw_line(b+Vector2(-.55,.66)*r,b+Vector2(.55,-.66)*r,dye,maxf(1.0,r*.30),true)
 		"chevron":
 			canvas.draw_colored_polygon(PackedVector2Array([c+Vector2(-1,.67)*r,c+Vector2(-.20,-.85)*r,c+Vector2(.26,.12)*r,c+Vector2(.60,-.60)*r,c+Vector2(1,.67)*r]),dye)
+		"diamond":
+			canvas.draw_colored_polygon(PackedVector2Array([c+Vector2.UP*r,c+Vector2.RIGHT*r,c+Vector2.DOWN*r,c+Vector2.LEFT*r]),dye)
 		"rosette":
 			for arm in [Vector2.UP,Vector2.DOWN,Vector2.RIGHT,Vector2.LEFT]:
 				canvas.draw_circle(c+arm*r*.49,r*.49,dye,true,-1,true)

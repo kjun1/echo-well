@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://journey/service.tscn" id="base"]
+
+[node name="rest" instance=ExtResource("base")]
+
+[node name="Content" parent="Paper/Margin" index="0"]
+theme_override_constants/separation = 14
+
+[node name="Story" parent="Paper/Margin/Content" index="1"]
+theme_type_variation = &"Note"

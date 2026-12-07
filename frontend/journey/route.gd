@@ -11,6 +11,7 @@ func _ready() -> void:
 
 func bind(s:Dictionary) -> void:
 	state=s
+	%ChartTitle.text=s.run_name
 	open=s.map_nodes.filter(func(n):return n.available)
 	%Stats.text="%s   /   %d of %d HP   /   %d coins" % [s.hero_name,s.hp,s.max_hp,s.coins]
 	%Last.text="Select a stop on a connected route. Choosing a fork leaves the other branch behind."

@@ -1,0 +1,22 @@
+#:schema ../schemas/rules.schema.json
+[puzzles.threadwork]
+match_size = 3
+
+[puzzles.quickstitch]
+match_size = 2
+
+[tiles.cut]
+code = 1
+effect = "strike"
+
+[tiles.fold]
+code = 2
+effect = "guard"
+
+[tiles.bloom]
+code = 3
+effect = "heal"
+
+[tiles.gale]
+code = 7
+effect = "strike"

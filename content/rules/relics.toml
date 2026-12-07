@@ -1,0 +1,19 @@
+#:schema ../schemas/rules.schema.json
+[equipment]
+slots = 2
+
+[relics.seam_ripper]
+kind = "edge"
+damage = 5
+
+[relics.dew_spindle]
+kind = "dew"
+damage = 4
+
+[relics.crosscut]
+kind = "upgrade"
+requires = "seam_ripper"
+
+[relics.rainstitch]
+kind = "upgrade"
+requires = "dew_spindle"

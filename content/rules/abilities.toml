@@ -1,0 +1,11 @@
+#:schema ../schemas/rules.schema.json
+[abilities.bias_cut]
+trigger = "fold_on_due_intent"
+power = 2
+
+[abilities.thread_catch]
+trigger = "fold_corner_catch"
+
+[abilities.first_shear]
+trigger = "cut_on_first_wave"
+power = 1

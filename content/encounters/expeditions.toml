@@ -1,0 +1,8 @@
+#:schema ../schemas/encounters.schema.json
+[plans.migration]
+map = "windward"
+difficulty = 0
+
+[plans.lee_passage]
+map = "lee_road"
+difficulty = 1

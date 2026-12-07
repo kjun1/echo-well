@@ -58,25 +58,78 @@
     "Deck": {
       "additionalProperties": false,
       "properties": {
-        "pairs": {
+        "patterns": {
           "items": {
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 2,
-            "minItems": 2,
-            "type": "array"
+            "type": "string"
           },
           "type": "array"
         }
       },
       "required": [
-        "pairs"
+        "patterns"
       ],
       "type": "object"
     },
     "Edit": {
       "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "hone",
+              "type": "string"
+            },
+            "power": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "prefer": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation",
+            "prefer",
+            "power"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "ability": {
+              "type": "string"
+            },
+            "operation": {
+              "const": "learn",
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation",
+            "ability"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "dismantle",
+              "type": "string"
+            },
+            "relic": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation",
+            "relic"
+          ],
+          "type": "object"
+        },
         {
           "additionalProperties": false,
           "properties": {
@@ -91,18 +144,13 @@
               "const": "add",
               "type": "string"
             },
-            "pair": {
-              "items": {
-                "type": "string"
-              },
-              "maxItems": 2,
-              "minItems": 2,
-              "type": "array"
+            "pattern": {
+              "type": "string"
             }
           },
           "required": [
             "operation",
-            "pair"
+            "pattern"
           ],
           "type": "object"
         },
@@ -147,13 +195,8 @@
               "const": "rebind",
               "type": "string"
             },
-            "pair": {
-              "items": {
-                "type": "string"
-              },
-              "maxItems": 2,
-              "minItems": 2,
-              "type": "array"
+            "pattern": {
+              "type": "string"
             },
             "prefer": {
               "type": "string"
@@ -162,11 +205,37 @@
           "required": [
             "operation",
             "prefer",
-            "pair"
+            "pattern"
           ],
           "type": "object"
         }
       ]
+    },
+    "Equipment": {
+      "additionalProperties": false,
+      "properties": {
+        "conflicts": {
+          "default": [],
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "slots": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "slots"
+      ],
+      "type": "object"
     },
     "Hero": {
       "additionalProperties": false,
@@ -186,9 +255,13 @@
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
+        },
+        "puzzle": {
+          "type": "string"
         }
       },
       "required": [
+        "puzzle",
         "hp",
         "guard_cap",
         "abilities"
@@ -204,7 +277,20 @@
         "hero": {
           "type": "string"
         },
+        "relics": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "start_coins": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "unlock_after_runs": {
+          "default": 0,
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
@@ -214,6 +300,49 @@
         "hero",
         "deck",
         "start_coins"
+      ],
+      "type": "object"
+    },
+    "Pattern": {
+      "additionalProperties": false,
+      "properties": {
+        "power": {
+          "default": 0,
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "shape": {
+          "$ref": "#/$defs/Shape",
+          "default": "column"
+        },
+        "tiles": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "tiles"
+      ],
+      "type": "object"
+    },
+    "PuzzleRule": {
+      "additionalProperties": false,
+      "properties": {
+        "match_size": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "match_size"
       ],
       "type": "object"
     },
@@ -282,10 +411,7 @@
         "default_loadout": {
           "type": "string"
         },
-        "id": {
-          "type": "string"
-        },
-        "starts": {
+        "plans": {
           "items": {
             "type": "string"
           },
@@ -293,11 +419,17 @@
         }
       },
       "required": [
-        "id",
         "default_loadout",
-        "starts"
+        "plans"
       ],
       "type": "object"
+    },
+    "Shape": {
+      "enum": [
+        "column",
+        "row"
+      ],
+      "type": "string"
     },
     "Tile": {
       "additionalProperties": false,
@@ -342,6 +474,9 @@
       },
       "type": "object"
     },
+    "equipment": {
+      "$ref": "#/$defs/Equipment"
+    },
     "heroes": {
       "additionalProperties": {
         "$ref": "#/$defs/Hero"
@@ -351,6 +486,18 @@
     "loadouts": {
       "additionalProperties": {
         "$ref": "#/$defs/Loadout"
+      },
+      "type": "object"
+    },
+    "patterns": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Pattern"
+      },
+      "type": "object"
+    },
+    "puzzles": {
+      "additionalProperties": {
+        "$ref": "#/$defs/PuzzleRule"
       },
       "type": "object"
     },
@@ -376,16 +523,6 @@
       "type": "object"
     }
   },
-  "required": [
-    "run",
-    "heroes",
-    "loadouts",
-    "abilities",
-    "decks",
-    "tiles",
-    "rewards",
-    "relics"
-  ],
   "title": "Rules",
   "type": "object"
 }

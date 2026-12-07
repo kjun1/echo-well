@@ -120,8 +120,7 @@ fn both_kit_edits_and_their_own_upgrades_apply_once_on_the_normal_route() {
         assert_eq!(next["relics"][0]["id"], base);
         assert_eq!(next["relics"][1]["id"], upgrade);
         assert_eq!(next["deck"], camp["deck"]);
-        assert_eq!(next["edge_ready"], false);
-        assert_eq!(next["dew_ready"], false);
+        assert_eq!(next["charged_relics"], json!([]));
         reject(&mut game, 2, upgrade);
     }
 }
@@ -174,20 +173,20 @@ fn identical_heron_board_and_preview_offer_different_charging_placements() {
                 before["guard"]
             ]);
             positions.push(context);
-            assert_eq!(
-                (
-                    before["edge_ready"].as_bool(),
-                    before["dew_ready"].as_bool()
-                ),
-                (Some(false), Some(false))
-            );
+            assert_eq!(before["charged_relics"], json!([]));
             let after = steer(&mut game, &[steering]);
             let cut = steering == "LL";
             // Left twice completes the vertical Cut triple. Flipping in the
             // spawn column instead makes a Bloom group. Neither outcome consumes
             // the new charge before control passes to the next pair.
-            assert_eq!(after["edge_ready"], cut && kit == "seam_ripper");
-            assert_eq!(after["dew_ready"], !cut && kit == "dew_spindle");
+            assert_eq!(
+                after["charged_relics"],
+                if cut == (kit == "seam_ripper") {
+                    json!([kit])
+                } else {
+                    json!([])
+                }
+            );
             assert_eq!(after["enemy_hp"], if cut { 12 } else { 15 });
             assert_eq!(after["hp"], if cut { 21 } else { 24 });
         }

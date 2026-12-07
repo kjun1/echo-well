@@ -3,6 +3,8 @@
 use crate::content::{Ability, Content, Edit, Enemy, Relic, TileEffect};
 use crate::model::{Board, Entry, Event, Intent, Offer, Piece};
 
+use std::collections::{BTreeMap, BTreeSet};
+
 impl Enemy {
     pub(crate) fn intent(&self, placed: u64, content: &Content) -> Intent {
         let intents = &content.encounters.intents;
@@ -29,36 +31,45 @@ impl Enemy {
     }
 }
 
-/// The camp can grant one base relic and one matching upgrade. Ownership is
-/// campaign state; its one stored charge belongs to the current encounter.
+/// Run-owned equipment and techniques. Acquisition order breaks ties between effects.
 #[derive(Default)]
 pub(crate) struct Build {
-    pub base: Option<String>,
-    pub upgrade: Option<String>,
+    pub relics: Vec<String>,
+    pub abilities: Vec<String>,
 }
 impl Build {
     pub fn permits(&self, id: &str, content: &Content) -> bool {
-        match &content.rules.relics[id] {
-            Relic::Upgrade { requires } => {
-                self.base.as_ref() == Some(requires) && self.upgrade.is_none()
+        let rules = &content.rules;
+        if self.relics.iter().any(|r| r == id)
+            || rules.equipment.conflicts.iter().any(|pair| {
+                (pair[0] == id && self.relics.contains(&pair[1]))
+                    || (pair[1] == id && self.relics.contains(&pair[0]))
+            })
+        {
+            return false;
+        }
+        match &rules.relics[id] {
+            Relic::Upgrade { requires } => self.relics.contains(requires),
+            _ => {
+                self.relics
+                    .iter()
+                    .filter(|r| !matches!(rules.relics[*r], Relic::Upgrade { .. }))
+                    .count()
+                    < rules.equipment.slots
             }
-            Relic::Edge { .. } | Relic::Dew { .. } => self.base.is_none(),
         }
     }
     pub fn acquire(&mut self, id: &str, content: &Content) {
         debug_assert!(self.permits(id, content));
-        match &content.rules.relics[id] {
-            Relic::Upgrade { .. } => self.upgrade = Some(id.into()),
-            _ => self.base = Some(id.into()),
-        }
+        self.relics.push(id.into());
     }
-
-    pub fn flags(&self, charged: bool, content: &Content) -> (bool, bool) {
-        match self.base.as_ref().map(|id| &content.rules.relics[id]) {
-            Some(Relic::Edge { .. }) => (charged, false),
-            Some(Relic::Dew { .. }) => (false, charged),
-            _ => (false, false),
-        }
+    pub fn dismantle(&mut self, id: &str, content: &Content) {
+        self.relics.retain(|r| r != id && !matches!(&content.rules.relics[r], Relic::Upgrade { requires } if requires == id));
+    }
+    fn extended(&self, id: &str, content: &Content) -> bool {
+        self.relics.iter().any(
+            |r| matches!(&content.rules.relics[r], Relic::Upgrade { requires } if requires == id),
+        )
     }
 }
 
@@ -68,7 +79,7 @@ pub(crate) struct Health {
     pub max_hp: u32,
     pub guard: u32,
     pub catch_ready: bool,
-    pub relic_ready: bool,
+    pub charged: BTreeSet<String>,
     pub enemy_hp: u32,
 }
 
@@ -106,101 +117,105 @@ impl Health {
         events.push(Event::Locked {
             id: piece.id,
             entry_id: piece.entry_id,
+            shape: piece.shape,
             x: piece.x,
             y: piece.y,
             tiles: piece.tiles,
         });
-        let tile_source = |effect| {
-            content
-                .rules
-                .tiles
-                .iter()
-                .find(|(_, t)| t.effect == effect)
-                .expect("validated tile effect")
-        };
-        let (cut_id, cut) = tile_source(TileEffect::Strike);
-        let (fold_id, fold) = tile_source(TileEffect::Guard);
-        let (bloom_id, bloom) = tile_source(TileEffect::Heal);
         let hero = content.hero(&self.hero_id);
-        let catch_id = hero
+        let match_size = content.rules.puzzles[&hero.puzzle].match_size;
+        let catch_id = build
             .abilities
             .iter()
             .find(|id| matches!(content.rules.abilities[*id], Ability::FoldCornerCatch {}));
-        let relic = build
-            .base
-            .as_deref()
-            .map(|id| (id, &content.rules.relics[id]));
-        let extended = build.upgrade.is_some();
-        let started_charged = self.relic_ready;
-        let mut earn_wave = None;
+        let started_charged = self.charged.clone();
+        let mut earned = BTreeMap::new();
         let mut corner_wave = None;
         let mut cut_wave = None;
         for wave in 1.. {
-            let Some(clear) = board.clear_wave(fold.code, cut.code) else {
+            let Some(clear) = board.clear_wave(match_size) else {
                 break;
             };
-            let mut totals = [0u32; 4];
-            if clear.fold_corner && corner_wave.is_none() {
-                corner_wave = Some(wave);
-            }
-            for &tile in &clear.tiles {
-                totals[usize::from(tile)] += wave;
-            }
-            let matched_cut = totals[cut.code as usize] > 0;
-            let matched_fold = totals[fold.code as usize] > 0;
-            let matched_bloom = totals[bloom.code as usize] > 0;
-            let (earns, bonus) = match relic {
-                Some((_, Relic::Edge { damage })) => (
-                    clear.vertical_cut || extended && clear.horizontal_cut,
-                    matched_cut.then_some(*damage),
-                ),
-                Some((_, Relic::Dew { damage })) => (
-                    matched_bloom,
-                    (matched_fold || extended && matched_cut).then_some(*damage),
-                ),
-                _ => (false, None),
-            };
-            if earns && earn_wave.is_none() {
-                earn_wave = Some(wave);
-            }
+            let mut matched = BTreeSet::new();
+            let mut cut_lines = (false, false);
+            let mut cut_source = None;
+            let counts = clear
+                .tiles
+                .iter()
+                .fold(BTreeMap::new(), |mut totals, &code| {
+                    *totals.entry(code).or_insert(0u32) += wave;
+                    totals
+                });
             events.push(Event::Clear {
                 wave,
                 cells: clear.cells,
                 tiles: clear.tiles,
             });
-            self.strike(events, cut_id, wave, totals[cut.code as usize]);
-            if wave == 1 && matched_cut {
-                for id in &hero.abilities {
-                    if let Ability::CutOnFirstWave { power } = content.rules.abilities[id] {
-                        self.strike(events, id, wave, power);
+            for (id, tile) in &content.rules.tiles {
+                let Some(&amount) = counts.get(&tile.code) else {
+                    continue;
+                };
+                matched.insert(tile.effect);
+                match tile.effect {
+                    TileEffect::Strike => {
+                        self.strike(events, id, wave, amount);
+                        cut_source.get_or_insert(id);
+                        cut_lines.0 |= clear.verticals.contains(&tile.code);
+                        cut_lines.1 |= clear.horizontals.contains(&tile.code);
+                    }
+                    TileEffect::Guard => {
+                        let gained = amount.min(hero.guard_cap - self.guard);
+                        self.guard += gained;
+                        effect(events, id, "hero", "guard", wave, gained);
+                        if clear.corners.contains(&tile.code) {
+                            corner_wave.get_or_insert(wave);
+                        }
+                    }
+                    TileEffect::Heal => {
+                        let healed = amount.min(self.max_hp - self.hp);
+                        self.hp += healed;
+                        effect(events, id, "hero", "heal", wave, healed);
                     }
                 }
             }
-            if totals[cut.code as usize] > 0 && cut_wave.is_none() {
-                cut_wave = Some(wave);
+            if let Some(id) = cut_source {
+                cut_wave.get_or_insert((wave, id));
             }
-            let gained = totals[fold.code as usize].min(hero.guard_cap - self.guard);
-            self.guard += gained;
-            effect(events, fold_id, "hero", "guard", wave, gained);
-            let healed = totals[bloom.code as usize].min(self.max_hp - self.hp);
-            self.hp += healed;
-            effect(events, bloom_id, "hero", "heal", wave, healed);
-            if totals[fold.code as usize] > 0 && intent.in_pairs == 1 {
-                for id in &hero.abilities {
-                    let ability = &content.rules.abilities[id];
-                    if let Ability::FoldOnDueIntent { power } = *ability {
-                        self.strike(events, id, wave, power * wave);
+            let strike = matched.contains(&TileEffect::Strike);
+            let guard = matched.contains(&TileEffect::Guard);
+            if wave == 1 && piece.power > 0 {
+                self.strike(events, "honed_pattern", wave, u32::from(piece.power));
+            }
+            for id in &build.abilities {
+                match content.rules.abilities[id] {
+                    Ability::CutOnFirstWave { power } if strike && wave == 1 => {
+                        self.strike(events, id, wave, power)
                     }
+                    Ability::FoldOnDueIntent { power } if guard && intent.in_pairs == 1 => {
+                        self.strike(events, id, wave, power * wave)
+                    }
+                    _ => {}
                 }
             }
-            // Never spend a charge first earned on this lock. If normal combat
-            // already killed the enemy there is no bonus hit to apply.
-            if self.relic_ready
-                && self.enemy_hp > 0
-                && let (Some((id, _)), Some(damage)) = (relic, bonus)
-            {
-                self.relic_ready = false;
-                self.strike(events, id, wave, damage);
+            for id in &build.relics {
+                let extended = build.extended(id, content);
+                let (charge, spend, damage) = match content.rules.relics[id] {
+                    Relic::Edge { damage } => {
+                        (cut_lines.0 || extended && cut_lines.1, strike, damage)
+                    }
+                    Relic::Dew { damage } => (
+                        matched.contains(&TileEffect::Heal),
+                        guard || extended && strike,
+                        damage,
+                    ),
+                    Relic::Upgrade { .. } => continue,
+                };
+                if charge {
+                    earned.entry(id).or_insert(wave);
+                }
+                if spend && self.enemy_hp > 0 && self.charged.remove(id) {
+                    self.strike(events, id, wave, damage);
+                }
             }
         }
         if self.enemy_hp == 0 {
@@ -208,10 +223,10 @@ impl Health {
         }
         if intent.in_pairs == 1 {
             match (cut_wave, catch_id) {
-                (Some(wave), _) if intent.cut_interrupt => {
+                (Some((wave, cut_id)), _) if intent.cut_interrupt => {
                     effect(events, cut_id, "enemy", "interrupt", wave, intent.damage);
                 }
-                (Some(wave), Some(id)) if self.catch_ready => {
+                (Some((wave, _)), Some(id)) if self.catch_ready => {
                     self.catch_ready = false;
                     effect(events, id, "enemy", "parry", wave, intent.damage);
                 }
@@ -234,12 +249,15 @@ impl Health {
         }
         // Neither a later cascade nor a matching shape on the spending wave
         // refills the bank until another lock. Full HP does not suppress Bloom.
-        if self.hp > 0
-            && !started_charged
-            && let (Some((id, _)), Some(wave)) = (relic, earn_wave)
-        {
-            self.relic_ready = true;
-            effect(events, id, "hero", "charge", wave, 1);
+        if self.hp > 0 {
+            for id in &build.relics {
+                if !started_charged.contains(id)
+                    && let Some(&wave) = earned.get(id)
+                {
+                    self.charged.insert(id.clone());
+                    effect(events, id, "hero", "charge", wave, 1);
+                }
+            }
         }
     }
 }
@@ -251,7 +269,7 @@ pub(crate) struct Supply {
     random: u64,
 }
 
-fn mix(mut n: u64) -> u64 {
+pub(crate) fn mix(mut n: u64) -> u64 {
     n = (n ^ (n >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
     n = (n ^ (n >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
     n ^ (n >> 31)
@@ -294,15 +312,23 @@ impl Supply {
             return None;
         }
         let mut after = self.entries.clone();
-        let (entry_id, pair) = match edit {
+        let (entry_id, pattern) = match edit {
             Edit::Upgrade { .. } => (None, None),
-            Edit::Add { pair, .. } => {
-                let entry_id = next_id;
-                after.push(Entry {
-                    id: entry_id,
-                    tiles: content.pair(pair),
-                });
-                (Some(entry_id), Some(pair))
+            Edit::Learn { ability } => {
+                if build.abilities.contains(ability) {
+                    return None;
+                }
+                (None, None)
+            }
+            Edit::Dismantle { relic } => {
+                if !build.relics.contains(relic) {
+                    return None;
+                }
+                (None, None)
+            }
+            Edit::Add { pattern, .. } => {
+                after.push(content.entry(next_id, pattern));
+                (Some(next_id), Some(pattern))
             }
             Edit::Remove { prefer } => {
                 if after.len() < 2 {
@@ -315,14 +341,21 @@ impl Supply {
                     .or_else(|| after.iter().position(|e| e.tiles.contains(&code)))?;
                 (Some(after.remove(i).id), None)
             }
-            Edit::Rebind { prefer, pair } => {
+            Edit::Rebind { prefer, pattern } => {
                 let code = content.rules.tiles[prefer].code;
-                let replacement = content.pair(pair);
                 let entry = after
                     .iter_mut()
-                    .find(|e| e.tiles.contains(&code) && e.tiles != replacement)?;
-                entry.tiles = replacement;
-                (Some(entry.id), Some(pair))
+                    .find(|e| e.tiles.contains(&code) && &e.pattern != pattern)?;
+                *entry = content.entry(entry.id, pattern);
+                (Some(entry.id), Some(pattern))
+            }
+            Edit::Hone { prefer, power } => {
+                let code = content.rules.tiles[prefer].code;
+                let entry = after
+                    .iter_mut()
+                    .find(|e| e.tiles.contains(&code) && e.power.checked_add(*power).is_some())?;
+                entry.power += power;
+                (Some(entry.id), None)
             }
         };
         let mut description = content
@@ -331,7 +364,8 @@ impl Supply {
         if let Some(n) = entry_id {
             description = description.replace("{entry}", &n.to_string());
         }
-        if let Some(ids) = pair {
+        if let Some(pattern) = pattern {
+            let ids = &content.rules.patterns[pattern].tiles;
             description = description.replace(
                 "{pair}",
                 &format!(
@@ -359,8 +393,9 @@ impl Supply {
         build: &Build,
     ) -> Vec<Offer> {
         let mut offers: Vec<_> = stage
-            .rewards
+            .reward_pool
             .iter()
+            .flat_map(|pool| &content.encounters.reward_pools[pool])
             .filter_map(|id| self.offer(id, next_id, content, build))
             .collect();
 
@@ -384,6 +419,12 @@ impl Supply {
 mod tests {
     use super::*;
     use crate::content::BUNDLED;
+    fn neri_build() -> Build {
+        Build {
+            abilities: BUNDLED.hero("neri").abilities.clone(),
+            ..Default::default()
+        }
+    }
     const CUT: u8 = 1;
     const FOLD: u8 = 2;
     const BLOOM: u8 = 3; // Fixed input fixture codes from the bundled campaign.
@@ -394,7 +435,7 @@ mod tests {
             7,
             &BUNDLED.encounters.stages["shoal"],
             &BUNDLED,
-            &Build::default(),
+            &neri_build(),
         ) {
             let entries = offer.deck_after;
             let mut bag = Supply::new(entries.clone(), 4, 2);
@@ -422,7 +463,7 @@ mod tests {
         let mut hp = Health {
             hero_id: "neri".into(),
             catch_ready: false,
-            relic_ready: false,
+            charged: BTreeSet::new(),
             hp: 1,
             max_hp: 24,
             guard: 7,
@@ -432,6 +473,8 @@ mod tests {
         hp.resolve(
             &mut board,
             Piece {
+                shape: crate::model::Shape::Column,
+                power: 0,
                 id: 4,
                 entry_id: 2,
                 x: 2,
@@ -446,7 +489,7 @@ mod tests {
                 in_pairs: 1,
             },
             &BUNDLED,
-            &Build::default(),
+            &neri_build(),
             &mut events,
         );
         assert_eq!((hp.hp, hp.guard, hp.enemy_hp), (0, 0, 18));
@@ -485,7 +528,7 @@ mod tests {
         let mut hp = Health {
             hero_id: "neri".into(),
             catch_ready: false,
-            relic_ready: false,
+            charged: BTreeSet::new(),
             hp: 23,
             max_hp: 24,
             guard: 2,
@@ -505,6 +548,8 @@ mod tests {
         hp.resolve(
             &mut board,
             Piece {
+                shape: crate::model::Shape::Column,
+                power: 0,
                 id: 6,
                 entry_id: 3,
                 x: 2,
@@ -513,7 +558,7 @@ mod tests {
             },
             &intent,
             &BUNDLED,
-            &Build::default(),
+            &neri_build(),
             &mut events,
         );
         assert_eq!((hp.hp, hp.guard, hp.enemy_hp), (24, 2, 18));
@@ -557,13 +602,15 @@ mod tests {
                 max_hp: 24,
                 guard: 0,
                 catch_ready: ready,
-                relic_ready: false,
+                charged: BTreeSet::new(),
                 enemy_hp: 24,
             };
             let mut events = Vec::new();
             hp.resolve(
                 &mut board,
                 Piece {
+                    shape: crate::model::Shape::Column,
+                    power: 0,
                     id: 4,
                     entry_id: 1,
                     x: 2,
@@ -578,7 +625,7 @@ mod tests {
                     in_pairs: 1,
                 },
                 &BUNDLED,
-                &Build::default(),
+                &neri_build(),
                 &mut events,
             );
             let modes: Vec<_> = events
@@ -631,9 +678,9 @@ mod tests {
         for row in &mut board.0[9..] {
             row[5] = FOLD;
         }
-        let clear = board.clear_wave(FOLD, CUT).unwrap();
+        let clear = board.clear_wave(3).unwrap();
         assert_eq!(clear.tiles, vec![FOLD; 6]);
-        assert!(!clear.fold_corner);
+        assert!(!clear.corners.contains(&FOLD));
     }
 
     fn resolve_relic_fixture(
@@ -644,7 +691,7 @@ mod tests {
         enemy_hp: u32,
         due: bool,
     ) -> (Health, Vec<Event>) {
-        let mut build = Build::default();
+        let mut build = neri_build();
         for id in grants {
             build.acquire(id, &BUNDLED);
         }
@@ -655,10 +702,16 @@ mod tests {
             enemy_hp,
             guard: 0,
             catch_ready: false,
-            relic_ready: charged,
+            charged: if charged {
+                BTreeSet::from([grants[0].to_owned()])
+            } else {
+                BTreeSet::new()
+            },
         };
         let mut board = board;
         let mut piece = Piece {
+            shape: crate::model::Shape::Column,
+            power: 0,
             id: 6,
             entry_id: 1,
             x: 2,
@@ -700,7 +753,7 @@ mod tests {
         vertical.0[11][2] = CUT;
         let (new, events) =
             resolve_relic_fixture(vertical, [CUT, CUT], &["seam_ripper"], false, 24, false);
-        assert!(new.relic_ready);
+        assert!(!new.charged.is_empty());
         assert_eq!(new.enemy_hp, 21);
         assert_eq!(relic_effects(&events, "seam_ripper"), [("charge", 1, 1)]);
 
@@ -722,7 +775,7 @@ mod tests {
             let (end, events) =
                 resolve_relic_fixture(horizontal, [BLOOM, CUT], &family, ready, 24, false);
             assert_eq!(relic_effects(&events, "seam_ripper"), expected);
-            assert_eq!(end.relic_ready, expected == [("charge", 1, 1)]);
+            assert_eq!(!end.charged.is_empty(), expected == [("charge", 1, 1)]);
         }
         let mut elbow = Board::default();
         elbow.0[11][1] = CUT;
@@ -735,7 +788,7 @@ mod tests {
             false,
         );
         assert!(
-            !end.relic_ready,
+            end.charged.is_empty(),
             "a connected Cut elbow alone is not a straight run"
         );
     }
@@ -755,7 +808,7 @@ mod tests {
                     .iter()
                     .any(|e| matches!(e,Event::Effect{kind,..}if kind=="heal"))
             );
-            assert_eq!(end.relic_ready, !charged);
+            assert_eq!(!end.charged.is_empty(), !charged);
             assert_eq!(
                 relic_effects(&events, "dew_spindle"),
                 if charged {
@@ -775,7 +828,7 @@ mod tests {
             // Normal Cut hits for three. Advanced Dew can spend on Cut and is
             // capped at the remaining two HP, before the enemy can retaliate.
             assert_eq!(end.enemy_hp, 2 - damage);
-            assert_eq!(end.relic_ready, damage == 0);
+            assert_eq!(!end.charged.is_empty(), damage == 0);
             assert_eq!(end.hp, if damage == 0 { 22 } else { 28 });
             assert_eq!(
                 relic_effects(&events, "dew_spindle"),
@@ -789,13 +842,60 @@ mod tests {
     }
 
     #[test]
+    fn two_equipped_relics_bank_and_spend_independently_on_a_split_row() {
+        let mut build = neri_build();
+        for id in ["seam_ripper", "dew_spindle", "rainstitch"] {
+            build.acquire(id, &BUNDLED);
+        }
+        let mut hp = Health {
+            hero_id: "neri".into(),
+            hp: 28,
+            max_hp: 28,
+            enemy_hp: 30,
+            guard: 0,
+            catch_ready: false,
+            charged: BTreeSet::new(),
+        };
+        let intent = BUNDLED.encounters.enemies["kite_mite"].intent(0, &BUNDLED);
+        let mut board = Board::default();
+        let mut resolve = |other, hp: &mut Health| {
+            board.0[11][2] = CUT;
+            board.0[10][2] = CUT;
+            board.0[11][3..5].fill(other);
+            let mut piece = Piece {
+                shape: crate::model::Shape::Row,
+                power: 0,
+                id: 1,
+                entry_id: 1,
+                x: 2,
+                y: 0,
+                tiles: [CUT, other],
+            };
+            piece.y = board.landing(piece);
+            let mut events = Vec::new();
+            hp.resolve(&mut board, piece, &intent, &BUNDLED, &build, &mut events);
+            events
+        };
+        let first = resolve(BLOOM, &mut hp);
+        assert_eq!(relic_effects(&first, "seam_ripper"), [("charge", 1, 1)]);
+        assert_eq!(relic_effects(&first, "dew_spindle"), [("charge", 1, 1)]);
+        let second = resolve(FOLD, &mut hp);
+        assert_eq!(relic_effects(&second, "seam_ripper"), [("damage", 1, 5)]);
+        assert_eq!(relic_effects(&second, "dew_spindle"), [("damage", 1, 4)]);
+        assert!(hp.charged.is_empty());
+        assert_eq!(hp.enemy_hp, 15);
+        build.dismantle("dew_spindle", &BUNDLED);
+        assert_eq!(build.relics, ["seam_ripper"]);
+    }
+
+    #[test]
     fn lethal_hit_prevents_retaliation() {
         let mut board = Board::default();
         board.0[11][..2].fill(CUT);
         let mut hp = Health {
             hero_id: "neri".into(),
             catch_ready: true,
-            relic_ready: false,
+            charged: BTreeSet::new(),
             hp: 1,
             max_hp: 24,
             guard: 0,
@@ -805,6 +905,8 @@ mod tests {
         hp.resolve(
             &mut board,
             Piece {
+                shape: crate::model::Shape::Column,
+                power: 0,
                 id: 3,
                 entry_id: 2,
                 x: 2,
@@ -819,7 +921,7 @@ mod tests {
                 in_pairs: 1,
             },
             &BUNDLED,
-            &Build::default(),
+            &neri_build(),
             &mut events,
         );
         assert_eq!((hp.hp, hp.enemy_hp, hp.catch_ready), (1, 0, true));

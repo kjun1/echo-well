@@ -1,0 +1,42 @@
+#:schema ../schemas/encounters.schema.json
+[maps.windward]
+starts = ["shoal"]
+
+[maps.windward.nodes.shoal]
+kind = "battle"
+pool = "shoal"
+coins = 2
+next = ["mending_loft", "reach"]
+
+[maps.windward.nodes.mending_loft]
+kind = "rest"
+next = ["signal_kite"]
+visit = "mending_loft"
+
+[maps.windward.nodes.reach]
+kind = "battle"
+pool = "reach"
+coins = 3
+next = ["signal_kite", "thread_market"]
+
+[maps.windward.nodes.signal_kite]
+kind = "event"
+next = ["reef", "thread_market"]
+visit = "signal_kite"
+
+[maps.windward.nodes.reef]
+kind = "elite"
+pool = "reef"
+coins = 5
+next = ["thread_market"]
+
+[maps.windward.nodes.thread_market]
+kind = "shop"
+next = ["mantle_front"]
+visit = "thread_market"
+
+[maps.windward.nodes.mantle_front]
+kind = "boss"
+pool = "mantle_front"
+coins = 0
+next = []

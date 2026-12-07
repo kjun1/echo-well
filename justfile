@@ -75,6 +75,9 @@ scene-check:
     profile=$(mktemp -d)
     trap 'rm -rf -- "$profile"' EXIT
     export XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" PLEATWAKE_TEST_PROFILE=1
+    tools/godot --headless --path frontend --import
+    PLEATWAKE_CONTENT_DIR="$PWD/content" cargo run --quiet --locked -- presentation > "$profile/presentation.json"
+    tools/godot --headless --path frontend --script res://dev/check_assets.gd -- "$profile/presentation.json"
     ./play.sh --display-driver x11 --audio-driver Dummy --script res://dev/ui_smoke.gd
 
 package:

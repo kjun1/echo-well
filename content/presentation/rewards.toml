@@ -1,0 +1,14 @@
+#:schema ../schemas/presentation.schema.json
+[rewards]
+learn_shear = "upgrade"
+unthread_spindle = "remove"
+hone_pattern = "upgrade"
+add_cut = "add"
+remove_entry = "remove"
+rebind_fold = "rebind"
+sun_patch = "add"
+
+seam_ripper = "add"
+dew_spindle = "add"
+crosscut = "upgrade"
+rainstitch = "upgrade"

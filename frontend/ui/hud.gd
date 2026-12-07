@@ -27,7 +27,15 @@ func _ready() -> void:
 		else:
 			buttons[action].action_mode=BaseButton.ACTION_MODE_BUTTON_PRESS
 			buttons[action].pressed.connect(command_requested.emit.bind(action))
+	show_bindings()
 	refresh_menu()
+
+func show_bindings() -> void:
+	const Preferences = preload("res://journey/preferences.gd")
+	for binding in Preferences.BINDINGS:
+		var first:String=Preferences.key_label(binding).get_slice(" / ",0)
+		var node:Button={"move_left":%Left,"move_right":%Right,"flip":%Flip,"soft_drop":%Lower,"hard_drop":%Lock}[binding]
+		node.text="%s · %s" % [first,tr({"move_left":"Left","move_right":"Right","flip":"Turn","soft_drop":"Lower","hard_drop":"Lock"}[binding])]
 
 func phase() -> String:
 	return state.get("phase","")
@@ -49,7 +57,7 @@ func _set_catalog(entries:Array) -> void:
 	_remove_children(%Legend)
 	for def in entries:
 		tile_defs[int(def.code)]=def
-		if def.id=="fold":
+		if def.effect=="guard":
 			for swatch in %Corner.get_children():
 				if swatch.has_method("bind"):
 					swatch.bind([def.code], tile_defs)
@@ -114,19 +122,25 @@ func _vitals(s:Dictionary) -> void:
 
 func _relic_panel(s: Dictionary) -> void:
 	if s.relics.is_empty(): return
-	var core: Dictionary=s.relics[0]
-	var upgraded: Dictionary={}
+	var primary: Dictionary = {}
+	var banks := PackedStringArray()
+	var upgrades := PackedStringArray()
+	var names := PackedStringArray()
 	for owned in s.relics:
-		if RELIC_ART.is_core(owned.id): core=owned
-		else: upgraded=owned
-	var banked: bool=s.edge_ready if core.id=="seam_ripper" else s.dew_ready
-	%RelicIcon.texture=RELIC_ART.emblem(core.id)
-	%RelicName.text=str(core.name).to_upper()
-	%RelicCharge.text=tr("RELIC_BANKED" if banked else "RELIC_EMPTY") % core.bank
-	%RelicHint.text=core.description
-	%RelicUpgrade.visible=not upgraded.is_empty()
-	if not upgraded.is_empty(): %RelicUpgrade.text="%s: %s" % [upgraded.name,upgraded.description]
-	%RelicRack.theme_type_variation=&"LimePanel" if banked else &"MistPanel"
+		if owned.requires != null:
+			upgrades.append(str(owned.name))
+			continue
+		if primary.is_empty(): primary = owned
+		names.append(str(owned.name))
+		var charged: bool = owned.id in s.charged_relics
+		banks.append(tr("RELIC_BANKED" if charged else "RELIC_EMPTY") % owned.bank)
+	%RelicIcon.texture = RELIC_ART.emblem(primary.style)
+	%RelicName.text = "  /  ".join(names)
+	%RelicCharge.text = "  /  ".join(banks)
+	%RelicHint.text = primary.description if names.size() == 1 else tr("Inspect the build for relic effects.")
+	%RelicUpgrade.visible = not upgrades.is_empty()
+	%RelicUpgrade.text = ", ".join(upgrades)
+	%RelicRack.theme_type_variation = &"LimePanel" if not s.charged_relics.is_empty() else &"MistPanel"
 
 func _update_offers(s:Dictionary) -> void:
 	_remove_children(%Offers)
@@ -145,10 +159,11 @@ func observe(s: Dictionary, moves: Array, events: Array, reset_view: bool, recon
 		_deck(s.deck)
 	if first or s.stage_id!=state.stage_id or s.front_count!=state.front_count:
 		_route(s)
+		%MatchHint.text = tr("%s: join %d+ matching sigils edge to edge.") % [s.puzzle_name, s.match_size]
 		var has_catch := false
 		var descriptions := PackedStringArray()
 		for ability in s.abilities:
-			if ability.id == "thread_catch":
+			if ability.banks_catch:
 				has_catch = true
 				%CatchTitle.text = str(ability.name).to_upper()
 			else:
@@ -174,6 +189,7 @@ func observe(s: Dictionary, moves: Array, events: Array, reset_view: bool, recon
 	%Locks.text=tr("LOCKS %02d") % s.placed
 	%DeckStats.text=tr("%d entries · %d undrawn") % [s.deck.size(),s.remaining]
 	var tiles: Array=[] if s.next==null else s.next.tiles
+	%NextIcons.stacked = s.next == null or s.next.shape == "column"
 	%NextIcons.bind(tiles,tile_defs)
 	var names:=PackedStringArray()
 	for code in tiles: names.append(tile_defs[int(code)].name)

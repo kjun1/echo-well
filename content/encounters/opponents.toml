@@ -1,0 +1,43 @@
+#:schema ../schemas/encounters.schema.json
+[enemies.kite_mite]
+hp = 9
+intents = ["wing_prick","crosswind"]
+[enemies.hem_heron]
+hp = 15
+intents = ["needle_peck","long_lunge"]
+[enemies.reef_mite]
+hp = 9
+intents = ["surf_shear","spray_flick"]
+[enemies.long_mantle]
+hp = 18
+intents = ["trailing_edge","sail_sweep","full_unfurl"]
+
+[intents.wing_prick]
+damage = 4
+delay = 4
+[intents.crosswind]
+damage = 5
+delay = 3
+[intents.needle_peck]
+damage = 4
+delay = 2
+[intents.long_lunge]
+damage = 8
+delay = 4
+cut_interrupt = true
+[intents.surf_shear]
+damage = 7
+delay = 4
+cut_interrupt = true
+[intents.spray_flick]
+damage = 2
+delay = 2
+[intents.trailing_edge]
+damage = 4
+delay = 2
+[intents.sail_sweep]
+damage = 6
+delay = 3
+[intents.full_unfurl]
+damage = 9
+delay = 4

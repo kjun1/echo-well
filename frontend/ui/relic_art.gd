@@ -1,14 +1,24 @@
 extends RefCounted
-## Presentation IDs only: rules, charge ownership and granted damage come from the server.
+## Named visual families. Unassigned gear still gets a visible, neutral emblem.
 
-const RIPPER := preload("res://assets/relics/seam_ripper.svg")
-const SPINDLE := preload("res://assets/relics/dew_spindle.svg")
+const EMBLEMS := {
+	"edge": preload("res://assets/relics/seam_ripper.svg"),
+	"dew": preload("res://assets/relics/dew_spindle.svg")
+}
+const FALLBACK := preload("res://assets/pleatwake.svg")
 
-static func emblem(id: String) -> Texture2D:
-	match id:
-		"seam_ripper", "crosscut": return RIPPER
-		"dew_spindle", "rainstitch": return SPINDLE
-		_: return null
+static func emblem(style: String) -> Texture2D:
+	return EMBLEMS.get(style, FALLBACK)
 
-static func is_core(id: String) -> bool:
-	return id in ["seam_ripper","dew_spindle"]
+static func source(relics: Array, id: String) -> Dictionary:
+	for relic in relics:
+		if relic.id == id: return relic
+	return {}
+
+static func pose(style: String, charging: bool) -> String:
+	if style == "dew": return "heal" if charging else "parry"
+	return "bank" if charging else "technique"
+
+static func cue(style: String, charging: bool) -> String:
+	if style in ["edge", "dew"]: return style + ("_bank" if charging else "_spend")
+	return "bank" if charging else "technique"

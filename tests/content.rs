@@ -6,10 +6,26 @@ use pleatwake::{
 };
 use serde_json::{Value, json};
 
-const RULES: &str = include_str!("../content/rules.toml");
-const FRONTS: &str = include_str!("../content/encounters.toml");
-const EN: &str = include_str!("../content/en.toml");
-const ART: &str = include_str!("../content/presentation.toml");
+// Keep mutation fixtures as authored text (including invalid keys and placeholders).
+macro_rules! fixture {
+    ($name:ident, $file:literal) => {
+        fn $name() -> &'static str {
+            static SOURCE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+                let parts: &[(&str, &str)] = include!(concat!(env!("OUT_DIR"), $file));
+                parts
+                    .iter()
+                    .map(|(_, source)| *source)
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            });
+            &SOURCE
+        }
+    };
+}
+fixture!(rules_source, "/rules.rs");
+fixture!(front_source, "/encounters.rs");
+fixture!(en_source, "/en.rs");
+fixture!(art_source, "/presentation.rs");
 
 #[test]
 fn catalog_rejects_broken_references_and_unusable_definitions() {
@@ -37,9 +53,9 @@ fn catalog_rejects_broken_references_and_unusable_definitions() {
         ),
         (
             0,
-            "[\"cut\",\"bloom\"]",
-            "[\"cut\",\"typo\"]",
-            "deck.cutting",
+            "tiles = [\"gale\",\"bloom\"]",
+            "tiles = [\"gale\",\"typo\"]",
+            "pattern.wing",
         ),
         (
             1,
@@ -68,16 +84,17 @@ fn catalog_rejects_broken_references_and_unusable_definitions() {
             "placeholder",
         ),
         (3, "#78d8ca", "#xxxdca", "tint"),
-        (3, "rig = \"heron\"", "rig = \"unknown\"", "invalid actor"),
+        (3, "rig = \"heron\"", "rig = \"bad/path\"", "invalid actor"),
         (3, "icon = \"slash\"", "icon = \"absent\"", "invalid icon"),
         (
             3,
             "interrupt = \"cut\"",
-            "interrupt = \"clang\"",
-            "unknown sound",
+            "interrupt = \"../clang\"",
+            "invalid sound id",
         ),
     ] {
-        let mut inputs = [RULES, FRONTS, EN, ART].map(str::to_owned);
+        let mut inputs =
+            [rules_source(), front_source(), en_source(), art_source()].map(str::to_owned);
         assert!(inputs[file].contains(find));
         inputs[file] = inputs[file].replace(find, replace);
         let failure = Content::parse(&inputs[0], &inputs[1], &inputs[2], &inputs[3])
@@ -144,10 +161,11 @@ fn reef_preview_resets_to_the_selected_stage_and_applies_its_authored_edit() {
 
 #[test]
 fn mechanics_and_visible_metadata_change_together_when_authored_values_change() {
-    let rules = RULES.replace("power = 2", "power = 3");
-    let en = EN.replace("counter for {power}", "riposte for {power}");
-    let content = Content::parse(&rules, FRONTS, &en, ART).unwrap();
+    let rules = rules_source().replace("power = 2", "power = 3");
+    let en = en_source().replace("counter for {power}", "riposte for {power}");
+    let content = Content::parse(&rules, front_source(), &en, art_source()).unwrap();
     let mut session = Session::start(13, Launch::normal(std::sync::Arc::new(content)));
+    session.handle(r#"{"op":"new","seed":13,"run":"migration"}"#);
     let start = session.handle(r#"{"op":"choose_node","node":"shoal"}"#);
     assert_eq!(start["ok"], true);
     let mut reply = Value::Null;
@@ -178,13 +196,19 @@ fn mechanics_and_visible_metadata_change_together_when_authored_values_change() 
 fn preview_can_play_unlisted_content_without_changing_the_normal_route() {
     // This candidate exists in the encounters library but is not part of the
     // authored run yet. Its normal reward can still be exercised before inclusion.
-    let (before, reef_and_after) = FRONTS.split_once("[nodes.reef]").unwrap();
-    let (_, after) = reef_and_after.split_once("[nodes.thread_market]").unwrap();
-    let fronts = format!("{before}[nodes.thread_market]{after}").replace(
+    let (before, reef_and_after) = front_source()
+        .split_once("[maps.windward.nodes.reef]")
+        .unwrap();
+    let (_, after) = reef_and_after
+        .split_once("[maps.windward.nodes.thread_market]")
+        .unwrap();
+    let fronts = format!("{before}[maps.windward.nodes.thread_market]{after}").replace(
         "next = [\"reef\", \"thread_market\"]",
         "next = [\"thread_market\"]",
     );
-    let content = std::sync::Arc::new(Content::parse(RULES, &fronts, EN, ART).unwrap());
+    let content = std::sync::Arc::new(
+        Content::parse(rules_source(), &fronts, en_source(), art_source()).unwrap(),
+    );
     let launch = Launch::preview(content.clone(), "reef_mite", "cutting", true).unwrap();
     let mut preview = Session::start(1, launch);
     let reef = preview.handle(r#"{"op":"snapshot"}"#);
@@ -192,7 +216,7 @@ fn preview_can_play_unlisted_content_without_changing_the_normal_route() {
     assert_eq!(reef["snapshot"]["front_count"], 2);
     let reached = preview.handle(r#"{"op":"choose_reward","battle":1,"reward":"sun_patch"}"#);
     assert_eq!(reached["snapshot"]["stage_id"], "mantle_front");
-    let regular = Session::start(1, Launch::normal(content)).handle(r#"{"op":"snapshot"}"#);
+    let regular = Session::start(2, Launch::normal(content)).handle(r#"{"op":"snapshot"}"#);
     assert_eq!(regular["snapshot"]["front_count"], 3);
 }
 
@@ -221,18 +245,23 @@ fn rejects_unknown_and_mismatched_relic_grants_and_invalid_upgrades() {
         ),
         ("damage = 5", "damage = 0", "damage must be positive"),
     ] {
-        assert!(RULES.contains(from));
-        let reason = Content::parse(&RULES.replace(from, to), FRONTS, EN, ART)
-            .err()
-            .unwrap();
+        assert!(rules_source().contains(from));
+        let reason = Content::parse(
+            &rules_source().replace(from, to),
+            front_source(),
+            en_source(),
+            art_source(),
+        )
+        .err()
+        .unwrap();
         assert!(reason.contains(diagnostic), "{reason}");
     }
-    let en = EN.replace(
+    let en = en_source().replace(
         "Upgrade Dew Spindle without changing the deck.",
         "Upgrade {pair}.",
     );
     assert!(
-        Content::parse(RULES, FRONTS, &en, ART)
+        Content::parse(rules_source(), front_source(), &en, art_source())
             .err()
             .unwrap()
             .contains("placeholder")
@@ -241,11 +270,13 @@ fn rejects_unknown_and_mismatched_relic_grants_and_invalid_upgrades() {
 
 #[test]
 fn camp_with_only_ineligible_upgrades_can_continue_without_changing_the_build() {
-    let fronts = FRONTS.replace(
+    let fronts = front_source().replace(
         "[\"seam_ripper\",\"dew_spindle\",\"remove_entry\"]",
         "[\"rainstitch\"]",
     );
-    let content = std::sync::Arc::new(Content::parse(RULES, &fronts, EN, ART).unwrap());
+    let content = std::sync::Arc::new(
+        Content::parse(rules_source(), &fronts, en_source(), art_source()).unwrap(),
+    );
     let mut game = Session::start(
         3,
         Launch::preview(content, "shoal", "migration", true).unwrap(),
@@ -294,8 +325,8 @@ fn catalog_requires_reachable_terminating_routes_and_affordable_exits() {
             "unknown reference 'nowhere'",
         ),
         (
-            "{ id = \"leave_market\" }",
-            "{ id = \"leave_market\", cost = 1 }",
+            "{ id = \"leave_market\", exit = true }",
+            "{ id = \"leave_market\", cost = 1, exit = true }",
             "unconditional exit",
         ),
         (
@@ -304,7 +335,7 @@ fn catalog_requires_reachable_terminating_routes_and_affordable_exits() {
             "duplicate choice",
         ),
         (
-            "{ id = \"leave_market\" }",
+            "{ id = \"leave_market\", exit = true }",
             "{ id = \"bad id\" }",
             "invalid or duplicate choice",
         ),
@@ -314,23 +345,28 @@ fn catalog_requires_reachable_terminating_routes_and_affordable_exits() {
             "unknown reference 'missing_edit'",
         ),
         (
-            "kind = \"battle\"\nstage = \"shoal\"",
-            "kind = \"battle\"\ncoinns = 99\nstage = \"shoal\"",
+            "kind = \"battle\"\npool = \"shoal\"",
+            "kind = \"battle\"\ncoinns = 99\npool = \"shoal\"",
             "unknown field",
         ),
     ] {
-        assert!(FRONTS.contains(from));
-        let reason = Content::parse(RULES, &FRONTS.replacen(from, to, 1), EN, ART)
-            .err()
-            .unwrap();
+        assert!(front_source().contains(from));
+        let reason = Content::parse(
+            rules_source(),
+            &front_source().replacen(from, to, 1),
+            en_source(),
+            art_source(),
+        )
+        .err()
+        .unwrap();
         assert!(reason.contains(message), "{message}: {reason}");
     }
-    let wrong = RULES.replace(
+    let wrong = rules_source().replace(
         "default_loadout = \"neri\"",
         "default_loadout = \"missing\"",
     );
     assert!(
-        Content::parse(&wrong, FRONTS, EN, ART)
+        Content::parse(&wrong, front_source(), en_source(), art_source())
             .err()
             .unwrap()
             .contains("run.default_loadout")
@@ -339,18 +375,31 @@ fn catalog_requires_reachable_terminating_routes_and_affordable_exits() {
 
 #[test]
 fn checkpoint_content_stamp_tracks_rules_and_encounters_but_not_display_text() {
-    let content = Content::parse(RULES, FRONTS, EN, ART).unwrap();
+    let content =
+        Content::parse(rules_source(), front_source(), en_source(), art_source()).unwrap();
     let cosmetic = Content::parse(
-        RULES,
-        FRONTS,
-        &EN.replace("First Shear", "First Cut"),
-        &ART.replace("#a7d8ff", "#bad8ff"),
+        rules_source(),
+        front_source(),
+        &en_source().replace("First Shear", "First Cut"),
+        &art_source().replace("#a7d8ff", "#bad8ff"),
     )
     .unwrap();
     assert_eq!(content.revision, cosmetic.revision);
     for edit in [
-        Content::parse(&RULES.replace("hp = 24", "hp = 25"), FRONTS, EN, ART).unwrap(),
-        Content::parse(RULES, &FRONTS.replace("coins = 5", "coins = 6"), EN, ART).unwrap(),
+        Content::parse(
+            &rules_source().replace("hp = 24", "hp = 25"),
+            front_source(),
+            en_source(),
+            art_source(),
+        )
+        .unwrap(),
+        Content::parse(
+            rules_source(),
+            &front_source().replace("coins = 5", "coins = 6"),
+            en_source(),
+            art_source(),
+        )
+        .unwrap(),
     ] {
         assert_ne!(content.revision, edit.revision);
     }
@@ -379,4 +428,49 @@ fn selected_loadout_uses_its_own_stats_deck_and_ability() {
                 .any(|a| a["id"] == power)
         );
     }
+}
+
+#[test]
+fn live_fragments_match_the_release_and_reject_duplicate_definitions() {
+    let content_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("content");
+    let live = Content::from_dir(&content_dir).unwrap();
+    assert_eq!(live.revision, BUNDLED.revision);
+    let temp = std::env::temp_dir().join(format!("pleatwake-duplicate-{}", std::process::id()));
+    std::fs::create_dir_all(&temp).unwrap();
+    for domain in ["rules", "encounters", "en", "presentation"] {
+        let dest = temp.join(domain);
+        std::fs::create_dir_all(&dest).unwrap();
+        for entry in std::fs::read_dir(content_dir.join(domain)).unwrap() {
+            let entry = entry.unwrap();
+            std::fs::copy(entry.path(), dest.join(entry.file_name())).unwrap();
+        }
+    }
+    std::fs::write(
+        temp.join("en/zz-duplicate.toml"),
+        "text.'run.migration' = 'duplicate'",
+    )
+    .unwrap();
+    let message = Content::from_dir(&temp).err().unwrap();
+    std::fs::remove_dir_all(&temp).unwrap();
+    assert!(
+        message.contains("duplicate definition text.run.migration"),
+        "{message}"
+    );
+}
+
+#[test]
+fn relic_presentation_can_change_without_changing_the_build_or_checkpoint() {
+    let art = art_source()
+        .replace("seam_ripper = \"edge\"", "seam_ripper = \"dew\"")
+        .replace("dew_spindle = \"dew\"", "");
+    let changed = Content::parse(rules_source(), front_source(), en_source(), &art).unwrap();
+    let baseline =
+        Content::parse(rules_source(), front_source(), en_source(), art_source()).unwrap();
+    assert_eq!(changed.revision, baseline.revision);
+    assert_eq!(changed.relic_view("crosscut").style, "dew");
+    assert_eq!(changed.relic_view("dew_spindle").style, "generic");
+    assert_eq!(
+        changed.relic_view("seam_ripper").bank,
+        baseline.relic_view("seam_ripper").bank
+    );
 }

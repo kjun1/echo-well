@@ -155,7 +155,8 @@ mouse_filter = 2
 theme_override_constants/separation = 5
 unique_name_in_owner = true
 
-[node name="Hint" type="Label" parent="Shell/Body/PatternLoom/Margin/Loom"]
+[node name="MatchHint" type="Label" parent="Shell/Body/PatternLoom/Margin/Loom"]
+unique_name_in_owner = true
 theme_type_variation = &"Note"
 text = "Join 3+ matching sigils edge to edge."
 

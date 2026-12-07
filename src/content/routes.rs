@@ -6,6 +6,34 @@ use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 #[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Expedition {
+    pub map: String,
+    pub difficulty: u8,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Map {
+    pub starts: Vec<String>,
+    pub nodes: BTreeMap<String, MapNode>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct StageCandidate {
+    pub stage: String,
+    #[serde(default = "first_battle")]
+    pub min_battle: u8,
+    #[serde(default)]
+    pub min_difficulty: u8,
+}
+
+fn first_battle() -> u8 {
+    1
+}
+
+#[derive(Deserialize, JsonSchema)]
 #[schemars(extend("unevaluatedProperties" = false))]
 pub struct MapNode {
     pub next: Vec<String>,
@@ -16,12 +44,12 @@ pub struct MapNode {
 #[derive(Deserialize, JsonSchema)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum NodeKind {
-    Battle { stage: String, coins: u32 },
-    Elite { stage: String, coins: u32 },
-    Boss { stage: String, coins: u32 },
-    Shop { choices: Vec<VisitChoice> },
-    Rest { choices: Vec<VisitChoice> },
-    Event { choices: Vec<VisitChoice> },
+    Battle { pool: String, coins: u32 },
+    Elite { pool: String, coins: u32 },
+    Boss { pool: String, coins: u32 },
+    Shop { visit: String },
+    Rest { visit: String },
+    Event { visit: String },
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -37,13 +65,15 @@ pub struct VisitChoice {
     #[serde(default)]
     pub heal: u32,
     pub reward: Option<String>,
+    #[serde(default)]
+    pub exit: bool,
 }
 
 impl NodeKind {
-    pub fn stage(&self) -> Option<&str> {
+    pub fn pool(&self) -> Option<&str> {
         match self {
-            Self::Battle { stage, .. } | Self::Elite { stage, .. } | Self::Boss { stage, .. } => {
-                Some(stage)
+            Self::Battle { pool, .. } | Self::Elite { pool, .. } | Self::Boss { pool, .. } => {
+                Some(pool)
             }
             _ => None,
         }
@@ -52,9 +82,78 @@ impl NodeKind {
 
 impl Content {
     /// Check every route and compute a longest combat path for stage previews.
-    pub(super) fn validate_routes(&self) -> Result<Vec<String>, String> {
-        let nodes = &self.encounters.nodes;
-        let starts = &self.rules.run.starts;
+    pub(super) fn validate_routes(&self) -> Result<BTreeMap<String, Vec<String>>, String> {
+        for (id, pool) in &self.encounters.stage_pools {
+            if !valid_id(id)
+                || !pool
+                    .iter()
+                    .any(|c| c.min_battle == 1 && c.min_difficulty == 0)
+            {
+                return Err(format!("stage_pool.{id}: needs an unconditional candidate"));
+            }
+            let mut seen = BTreeSet::new();
+            for candidate in pool {
+                reference(
+                    &self.encounters.stages,
+                    &format!("stage_pool.{id}"),
+                    &candidate.stage,
+                )?;
+                if candidate.min_battle == 0 || !seen.insert(&candidate.stage) {
+                    return Err(format!("stage_pool.{id}: invalid or duplicate candidate"));
+                }
+            }
+        }
+        for (id, choices) in &self.encounters.visits {
+            let owner = format!("visit.{id}");
+            if !valid_id(id) || choices.is_empty() {
+                return Err(format!("{owner}: empty or invalid visit"));
+            }
+            let mut ids = BTreeSet::new();
+            for choice in choices {
+                if !valid_id(&choice.id) || !ids.insert(&choice.id) {
+                    return Err(format!(
+                        "{owner}: invalid or duplicate choice '{}'",
+                        choice.id
+                    ));
+                }
+                self.require_text("choice", &choice.id)?;
+                self.require_text("choice", &format!("{}.description", choice.id))?;
+                if let Some(reward) = &choice.reward {
+                    reference(&self.rules.rewards, &owner, reward)?;
+                }
+                if choice.exit
+                    && (choice.cost != 0
+                        || choice.hp_cost != 0
+                        || choice.reward.is_some()
+                        || choice.coins != 0
+                        || choice.heal != 0)
+                {
+                    return Err(format!("{owner}: an unconditional exit cannot transact"));
+                }
+            }
+            if !choices.iter().any(|c| {
+                c.exit || (c.cost == 0 && c.hp_cost == 0 && c.reward.is_none() && c.coins == 0)
+            }) {
+                return Err(format!("{owner}: missing unconditional exit"));
+            }
+        }
+        self.encounters
+            .maps
+            .iter()
+            .map(|(id, map)| {
+                if !valid_id(id) {
+                    return Err(format!("invalid map ID '{id}'"));
+                }
+                self.validate_map(map)
+                    .map(|stages| (id.clone(), stages))
+                    .map_err(|e| format!("map.{id}: {e}"))
+            })
+            .collect()
+    }
+
+    fn validate_map(&self, map: &Map) -> Result<Vec<String>, String> {
+        let nodes = &map.nodes;
+        let starts = &map.starts;
         if starts.is_empty() {
             return Err("run.starts: the route needs an entry point".into());
         }
@@ -71,6 +170,10 @@ impl Content {
         while let Some(id) = pending.pop_front() {
             let node = &nodes[id];
             let owner = format!("node.{id}");
+            if !valid_id(id) {
+                return Err(format!("invalid node ID '{id}'"));
+            }
+            self.require_text("node", id)?;
             self.require_text("node", &format!("{id}.description"))?;
             let boss = matches!(node.kind, NodeKind::Boss { .. });
             if boss != node.next.is_empty() {
@@ -78,39 +181,27 @@ impl Content {
                     "{owner}: only a boss may end a route, and a boss has no exits"
                 ));
             }
-            if let Some(stage_id) = node.kind.stage() {
-                reference(&self.encounters.stages, &owner, stage_id)?;
-                if boss && !self.encounters.stages[stage_id].rewards.is_empty() {
+            if let Some(pool) = node.kind.pool() {
+                reference(&self.encounters.stage_pools, &owner, pool)?;
+                if boss
+                    && self.encounters.stage_pools[pool]
+                        .iter()
+                        .any(|c| self.encounters.stages[&c.stage].reward_pool.is_some())
+                {
                     return Err(format!("{owner}: boss stage cannot offer camp rewards"));
                 }
             } else {
-                let choices = match &node.kind {
-                    NodeKind::Rest { choices }
-                    | NodeKind::Event { choices }
-                    | NodeKind::Shop { choices } => choices,
+                let visit = match &node.kind {
+                    NodeKind::Rest { visit }
+                    | NodeKind::Event { visit }
+                    | NodeKind::Shop { visit } => visit,
                     _ => unreachable!(),
                 };
-                let mut ids = BTreeSet::new();
-                for choice in choices {
-                    if !valid_id(&choice.id) || !ids.insert(&choice.id) {
-                        return Err(format!(
-                            "{owner}: invalid or duplicate choice '{}'",
-                            choice.id
-                        ));
-                    }
-                    self.require_text("choice", &choice.id)?;
-                    self.require_text("choice", &format!("{}.description", choice.id))?;
-                    if let Some(reward) = &choice.reward {
-                        reference(&self.rules.rewards, &owner, reward)?;
-                    }
-                }
-                if !choices
-                    .iter()
-                    .any(|c| c.cost == 0 && c.hp_cost == 0 && c.reward.is_none() && c.coins == 0)
+                reference(&self.encounters.visits, &owner, visit)?;
+                if matches!(node.kind, NodeKind::Shop { .. })
+                    && !self.encounters.visits[visit].iter().any(|c| c.exit)
                 {
-                    return Err(format!(
-                        "{owner}: provide an unconditional exit for a visitor without coins or spare HP"
-                    ));
+                    return Err(format!("{owner}: a shop needs an unconditional exit"));
                 }
             }
             let mut exits = BTreeSet::new();
@@ -156,7 +247,7 @@ impl Content {
             let node = &nodes[id];
             let best = node.next.iter().max_by_key(|next| lengths[next.as_str()]);
             let count = best.map_or(0usize, |next| lengths[next.as_str()])
-                + usize::from(node.kind.stage().is_some());
+                + usize::from(node.kind.pool().is_some());
             if count > u8::MAX as usize {
                 return Err(format!("node.{id}: a route exceeds 255 combat encounters"));
             }
@@ -169,8 +260,12 @@ impl Content {
             .max_by_key(|start| lengths[start.as_str()])
             .map(String::as_str);
         while let Some(current) = id {
-            if let Some(stage) = nodes[current].kind.stage() {
-                path.push(stage.to_owned());
+            if let Some(pool) = nodes[current].kind.pool() {
+                let stage = self.encounters.stage_pools[pool]
+                    .iter()
+                    .find(|c| c.min_battle == 1 && c.min_difficulty == 0)
+                    .expect("validated fallback");
+                path.push(stage.stage.clone());
             }
             id = onward[current];
         }

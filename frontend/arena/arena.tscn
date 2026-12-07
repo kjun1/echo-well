@@ -4,43 +4,17 @@
 
 [ext_resource type="Script" path="res://arena/arena.gd" id="script"]
 [ext_resource type="Script" path="res://arena/finish.gd" id="finish"]
-[ext_resource type="Script" path="res://arena/sky.gd" id="sky"]
+[ext_resource type="PackedScene" path="res://arena/sky.tscn" id="sky"]
 [ext_resource type="PackedScene" path="res://actors/performer.tscn" id="actor"]
 [ext_resource type="SpriteFrames" path="res://actors/frames/mite.tres" id="foe"]
-
-[sub_resource type="Gradient" id="sky_shoal"]
-offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(0.706, 0.800, 0.780, 1, 0.902, 0.910, 0.804, 1, 0.576, 0.682, 0.639, 1)
-
-[sub_resource type="Gradient" id="sky_reach"]
-offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(0.733, 0.776, 0.827, 1, 0.945, 0.894, 0.788, 1, 0.608, 0.616, 0.682, 1)
-
-[sub_resource type="Gradient" id="sky_reef"]
-offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(0.616, 0.741, 0.741, 1, 0.804, 0.882, 0.820, 1, 0.443, 0.584, 0.592, 1)
-
-[sub_resource type="Gradient" id="sky_mantle_front"]
-offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(0.675, 0.682, 0.745, 1, 0.910, 0.824, 0.784, 1, 0.557, 0.537, 0.612, 1)
 
 [node name="Arena" type="Control"]
 clip_contents = true
 mouse_filter = 2
 script = ExtResource("script")
 
-[node name="Sky" type="Control" parent="."]
-layout_mode = 1
+[node name="Sky" parent="." instance=ExtResource("sky")]
 unique_name_in_owner = true
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("sky")
-default_sky = SubResource("sky_shoal")
-stage_skies = Dictionary[String, Gradient]({"shoal": SubResource("sky_shoal"), "reach": SubResource("sky_reach"), "reef": SubResource("sky_reef"), "mantle_front": SubResource("sky_mantle_front")})
 
 [node name="HeroMark" type="Control" parent="."]
 layout_mode = 1

@@ -1,0 +1,4 @@
+#:schema ../schemas/rules.schema.json
+[run]
+default_loadout = "neri"
+plans = ["migration", "lee_passage"]

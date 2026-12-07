@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" path="res://journey/results.tscn" id="Results"]
 [ext_resource type="PackedScene" path="res://journey/settings_panel.tscn" id="Settings"]
 
+[ext_resource type="PackedScene" path="res://journey/history.tscn" id="Records"]
+
 [node name="Journey" type="Control"]
 layout_mode = 1
 anchors_preset = 15
@@ -156,6 +158,10 @@ grow_horizontal = 2
 grow_vertical = 2
 visible = false
 
+[node name="Records" parent="Background/Shell/Pages" instance=ExtResource("Records")]
+unique_name_in_owner = true
+visible = false
+
 [node name="Notice" type="PanelContainer" parent="Background/Shell"]
 theme_type_variation = &"LimePanel"
 visible = false
@@ -182,5 +188,5 @@ unique_name_in_owner = true
 text = "Reconnect"
 
 [node name="ReplaceSave" type="ConfirmationDialog" parent="."]
-title = "Start a new journey?"
-ok_button_text = "Start new journey"
+title = "Confirm"
+ok_button_text = "Confirm"
