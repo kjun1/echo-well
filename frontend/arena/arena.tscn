@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://arena/relic_stroke.gd" id="relic_fx"]
+
 [ext_resource type="Script" path="res://arena/arena.gd" id="script"]
 [ext_resource type="Script" path="res://arena/finish.gd" id="finish"]
 [ext_resource type="Script" path="res://arena/sky.gd" id="sky"]
@@ -123,6 +125,34 @@ antialiased = true
 width = 2.5
 points = PackedVector2Array(-90,0,-43,-7,-14,10,10,-10,40,8,90,0)
 default_color = Color(0.78,0.73,0.93,1)
+antialiased = true
+
+[node name="RelicStroke" type="Node2D" parent="."]
+unique_name_in_owner = true
+visible = false
+script = ExtResource("relic_fx")
+
+[node name="Emblem" type="Sprite2D" parent="RelicStroke"]
+texture_filter = 1
+
+[node name="Needles" type="Node2D" parent="RelicStroke"]
+
+[node name="Blade0" type="Polygon2D" parent="RelicStroke/Needles"]
+polygon = PackedVector2Array(-17,-18,-51,-12,-22,-14)
+color = Color(0.75,0.25,0.15,1)
+
+[node name="Blade1" type="Polygon2D" parent="RelicStroke/Needles"]
+polygon = PackedVector2Array(-17,-2,-68,4,-22,2)
+color = Color(0.75,0.25,0.15,1)
+
+[node name="Blade2" type="Polygon2D" parent="RelicStroke/Needles"]
+polygon = PackedVector2Array(-17,14,-57,20,-22,18)
+color = Color(0.75,0.25,0.15,1)
+
+[node name="Thread" type="Line2D" parent="RelicStroke"]
+width = 3.0
+points = PackedVector2Array(-19,-7,-32,-13,-40,-11,-43,-4,-40,4,-33,7,-26,3,-25,-3,-31,-6,-36,-2,-41,2,-53,3,-61,-5)
+default_color = Color(0.40,0.27,0.62,1)
 antialiased = true
 
 [node name="Popup" type="Label" parent="."]

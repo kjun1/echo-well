@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <title>Seam Ripper</title>
+  <path fill="#273a40" d="M4 2h33l9 9v30l-5 5H10l-8-8V5z"/>
+  <path fill="#f0eadb" d="M5 5h31l7 7v27l-4 4H11l-6-6z"/>
+  <!-- A forked steel tip with a safety bead, and a notched coral handle. -->
+  <path fill="#273a40" d="m9 34 12-15 5 1 12-14c2 6-2 14-8 18l-3 1-1 5-11 12-7-4z"/>
+  <path fill="#88acac" d="m24 21 11-11c-1 4-4 9-8 12z"/>
+  <path fill="#f48d74" d="m10 35 12-13 5 4-13 13z"/>
+  <path fill="#273a40" d="m16 29 2-2 5 4-2 2z"/>
+  <path fill="#273a40" d="m22 23-1-8 2-2 2 9z"/>
+  <circle cx="22" cy="14" r="3" fill="#273a40"/>
+  <circle cx="22" cy="14" r="1.6" fill="#f48d74"/>
+</svg>

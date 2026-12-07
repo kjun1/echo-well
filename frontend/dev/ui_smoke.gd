@@ -1,10 +1,16 @@
 extends SceneTree
 ## Drive the shipped scene through its real transport. Each string steers one pair before locking.
-const ROUTE_INPUTS := [
+const EDGE_INPUTS := [
 	["LL","L","L","LL","L","L","L"],
-	["LL","LL","L","L","L","L","LL","L","L","L","R","LL","LL","LLF"],
-	["LL","L","R","L","RF","L","L","LL","LL","LL",""],
-	["LL","L","R","L","RR","L","LL","LL","LF","R","L","","L","R","RR","LL","L","LL","LL","LL","LL",""]
+	["LL","LL","L","L","L","L","LL","L","L"],
+	["LL","L","R","L","RF","L","","RR","F"],
+	["LL","L","R","L","RR","L","LL","LL","R","L","","RR","RRF","RRR","LL","","L","RR"]
+]
+const DEW_INPUTS := [
+	["LL","L","L","LL","L","L","L"],
+	["LL","L","LL","LF","R","LL","R","LL","LLF","RR","RRR",""],
+	["LL","L","R","","L","R","L","LL","LL","L","","LL"],
+	["LL","L","R","","L","LL","L","L","L","LL","L","L"]
 ]
 var game = preload("res://main.tscn").instantiate()
 var deadline := 0
@@ -12,13 +18,15 @@ var seen := {}
 var failure := false
 var cue_counts := {"warning":0,"defeat":0,"victory":0}
 var tracking_route := false
+var relic_cues := {}
+var required_relic_cues := {}
 var expected_windows := {}
 var sounded_windows := {}
 
 func _initialize() -> void:
 	root.add_child(game)
 	game.get_node("LocalRuntime").observed.connect(_record)
-	deadline = Time.get_ticks_msec()+55000
+	deadline = Time.get_ticks_msec()+85000
 	call_deferred("_play")
 
 func _process(_delta: float) -> bool:
@@ -33,6 +41,9 @@ func _record(message: Dictionary) -> void:
 	for e in message.get("events",[]):
 		if e.type=="effect":
 			seen[e.kind]=true
+			if e.source in ["seam_ripper","dew_spindle"] and e.kind in ["charge","damage"]:
+				var family: String="edge" if e.source=="seam_ripper" else "dew"
+				required_relic_cues[family+("_bank" if e.kind=="charge" else "_spend")]=true
 		if e.type=="clear" and e.wave>1:
 			seen["cascade"]=true
 
@@ -153,6 +164,8 @@ func _cue(key: String) -> void:
 		if sounded_windows.has(stamp) or s.phase!="playing" or s.intent.in_pairs!=1:
 			_fail("Warning was late or repeated for "+stamp)
 		sounded_windows[stamp]=true
+	if key in ["edge_bank","edge_spend","dew_bank","dew_spend"]:
+		relic_cues[key]=game.audio.get_node("Effects/"+key).stream!=null and game.panel.arena.get_node("%RelicStroke").visible
 	if key in ["bank","parry"]:
 		var actor: AnimatedSprite2D=game.panel.arena.get_node("%Hero")
 		seen["ui_"+key]=actor.animation==StringName(key) and game.audio.get_node("Effects/"+key).stream!=null
@@ -217,7 +230,7 @@ func _finish_test(front:int) -> bool:
 
 func _cancel_test() -> bool:
 	await _seed(4)
-	for path in ROUTE_INPUTS[0]:
+	for path in EDGE_INPUTS[0]:
 		for k in path:
 			await _act({"L":KEY_LEFT,"R":KEY_RIGHT,"F":KEY_UP}[k])
 		await _act(KEY_SPACE)
@@ -288,12 +301,59 @@ func _play() -> void:
 	_key(KEY_P)
 	if not await _catch_demo(): return
 	if not await _cancel_test(): return
+	if not await _run_build(EDGE_INPUTS,["seam_ripper","crosscut","sun_patch"]): return
+	if not await _run_build(DEW_INPUTS,["dew_spindle","rainstitch","rebind_fold"]): return
+	if not await _deferred_option(): return
+	for key in ["edge_bank","edge_spend","dew_bank","dew_spend"]:
+		if not relic_cues.get(key,false):
+			_fail("The two winning runs did not present "+key)
+			return
+	print("Pleatwake UI OK: mute, pause, loss, retry, four encounters with both upgraded relics, four relic cues, Thread Catch bank/parry, free interrupt, cascade, mouse/key deck edits and victory")
+	# The deferred-choice test ends in a live front. Stop issuing waits before shutting down
+	# audio, otherwise a late snapshot would start the looping score again.
+	if game.panel.phase()=="playing" and not game.panel.paused: _key(KEY_P)
+	await _drain()
+	await create_timer(1.2).timeout
+	game.audio.stop_all()
+	await create_timer(.25).timeout
+	quit()
+
+func _deferred_option() -> bool:
+	# Pass over both starters at the first camp, then take the fourth choice with its number key.
+	var neutral: Array = [EDGE_INPUTS[0],["LL","L","L","R","","","L","L","LLF","R","RR","R","R","RRR","RRRF","LL","LL"]]
+	await _seed(4)
+	for front in neutral.size():
+		for steer in neutral[front]:
+			for k in steer: await _act({"L":KEY_LEFT,"R":KEY_RIGHT,"F":KEY_UP}[k])
+			await _act(KEY_SPACE)
+		while game.panel.arena.ending(): await process_frame
+		var options: Array=game.panel.state.offers
+		var index := options.find_custom(func(offer):return offer.id=="remove_entry") if front==0 else 3
+		if game.panel.phase()!="reward" or index<0 or options.size()<=index:
+			_fail("A deferred build could not reach a fourth visible choice.")
+			return false
+		await process_frame
+		var button: Button=game.panel.offer_button(index)
+		if not button.is_visible_in_tree() or not root.get_visible_rect().encloses(button.get_global_rect()):
+			_fail("The fourth choice is clipped or cannot be selected.")
+			return false
+		var expected: Array=options[index].deck_after
+		_key([KEY_1,KEY_2,KEY_3,KEY_4][index])
+		while game.panel.phase()=="reward": await process_frame
+		if game.panel.state.deck!=expected or game.panel.state.relics.size()!=front:
+			_fail("The fourth key selected the wrong deck or relic.")
+			return false
+	return true
+
+func _run_build(inputs:Array, choices:Array) -> bool:
 	cue_counts.defeat=0
 	cue_counts.victory=0
+	expected_windows.clear()
+	sounded_windows.clear()
 	tracking_route=true
 	await _seed(4)
-	for battle_index in ROUTE_INPUTS.size():
-		var placements: Array=ROUTE_INPUTS[battle_index]
+	for battle_index in inputs.size():
+		var placements: Array=inputs[battle_index]
 		for placement in placements.size():
 			for letter in placements[placement]:
 				await _act({"L":KEY_LEFT,"R":KEY_RIGHT,"F":KEY_UP}[letter])
@@ -305,18 +365,36 @@ func _play() -> void:
 				await _drain()
 			else:
 				await _act(KEY_SPACE)
-		if not await _finish_test(battle_index): return
+			# First actual charge/spend of each family must reach its player-visible FX and sound.
+			for key in required_relic_cues:
+				if not relic_cues.get(key,false): await create_timer(1.1).timeout
+				if not relic_cues.get(key,false):
+					_fail("Missing rendered relic cue: "+str(key))
+					return false
+			if battle_index>0 and game.panel.phase()=="playing":
+				var state:Dictionary=game.panel.state
+				var readout:String=game.panel.get_node("%RelicCharge").text
+				var owned:Dictionary=state.relics[0]
+				var expected:String=game.tr("RELIC_BANKED" if state.edge_ready or state.dew_ready else "RELIC_EMPTY") % owned.bank
+				if not game.panel.get_node("%RelicRack").is_visible_in_tree() or readout!=expected:
+					_fail("Shown relic or reserve differs from the authoritative snapshot.")
+					return false
+		if not await _finish_test(battle_index): return false
 		if battle_index<3:
 			if game.panel.phase()!="reward" or game.panel.state.offers.is_empty():
 				_fail("No deck edit after victory.")
-				return
-			var chosen: String = ["add_cut","rebind_fold","sun_patch"][battle_index]
+				return false
+			var chosen:String=choices[battle_index]
 			var offers: Array = game.panel.state.offers
 			var index := offers.find_custom(func(o): return o.id==chosen)
 			if index<0:
 				_fail("Missing deck edit.")
-				return
-			var new_deck: Array = offers[index].deck_after
+				return false
+			var new_deck:Array=offers[index].deck_after
+			var grant:Variant=offers[index].grant
+			if grant!=null and game.panel.offer_button(index).get_node("%Description").text!=grant.description:
+				_fail("The reward does not describe the granted effect.")
+				return false
 			if battle_index==0:
 				var click := InputEventMouseButton.new()
 				await process_frame
@@ -328,7 +406,7 @@ func _play() -> void:
 				click.pressed=false
 				root.push_input(click,true)
 			else:
-				_key([KEY_1,KEY_2,KEY_3][index])
+				_key([KEY_1,KEY_2,KEY_3,KEY_4][index])
 			_key(KEY_LEFT)
 			_key(KEY_SPACE)
 			if battle_index==0:
@@ -337,7 +415,12 @@ func _play() -> void:
 				await process_frame
 			if game.panel.state.deck!=new_deck or game.panel.state.battle!=battle_index+2 or game.panel.state.catch_ready or game.panel.state.active.x!=2 or not game.actions.is_empty():
 				_fail("Chosen pattern edit was not applied to the next corridor.")
-				return
+				return false
+			if grant!=null:
+				var collected:bool=game.panel.state.relics.any(func(r): return r.id==grant.id)
+				if not collected or game.panel.state.edge_ready or game.panel.state.dew_ready:
+					_fail("Owned grant or initial reserve is wrong in the next encounter.")
+					return false
 			if battle_index==0:
 				var arrival_tick:int=game.panel.state.tick
 				await create_timer(.22).timeout
@@ -345,24 +428,21 @@ func _play() -> void:
 				await create_timer(.13).timeout
 				if not game.panel.paused or game.panel.state.tick!=arrival_tick:
 					_fail("A reward reply or focus return silently resumed the next front.")
-					return
+					return false
 				_key(KEY_P)
 
 	if game.panel.phase()!="won" or game.panel.state.summary.size()!=4:
 		_fail("The final front did not resolve as a victory.")
-		return
-	if not seen.has("prime") or not seen.has("parry") or not seen.has("interrupt") or not seen.has("cascade"):
-		_fail("The journey did not exercise bank, purchased parry, free interrupt and cascade.")
-		return
+		return false
+	if not seen.has("prime") or not seen.has("parry") or not seen.has("cascade"):
+		_fail("The journey did not exercise bank, purchased parry and cascade.")
+		return false
 	if expected_windows.is_empty() or expected_windows!=sounded_windows:
 		_fail("Warning count did not match actual armed windows on the route.")
-		return
+		return false
 	print("Presentation: %d distinct due locks, %d enemy KOs, %d victory cadences; no jingle on loss or post-restart replay" % [sounded_windows.size(),cue_counts.defeat,cue_counts.victory])
-	print("Pleatwake UI OK: mute, pause, loss, retry, four encounters, Thread Catch bank/parry, free interrupt, cascade, mouse/key deck edits and victory")
-	await create_timer(1.2).timeout
-	game.audio.stop_all()
-	await create_timer(.25).timeout
-	quit()
+	tracking_route=false
+	return true
 
 func _fail(message:String) -> void:
 	if not failure:

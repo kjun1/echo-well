@@ -37,7 +37,7 @@ msgid "MENU_RECONNECT_HINT"
 msgstr "Check the local server and reconnect."
 
 msgid "CAMP_DECK"
-msgstr "Edit your pattern deck"
+msgstr "Choose your next reward"
 
 msgid "CAMP_COMPLETE"
 msgstr "Passage complete"
@@ -46,7 +46,7 @@ msgid "CAMP_LOST"
 msgstr "The flock is scattered"
 
 msgid "CAMP_CHOICE_HINT"
-msgstr "Choose one change for future draws. Your HP carries into the next front."
+msgstr "Take one. Deck edits change your draws; relics change what your clears can do."
 
 msgid "CATCH_READY"
 msgstr "Banked · 1/1"
@@ -98,3 +98,9 @@ msgstr "%s defeated"
 
 msgid "FINAL_HIT"
 msgstr "%s  /  Finishing hit"
+
+msgid "RELIC_BANKED"
+msgstr "%s · READY"
+
+msgid "RELIC_EMPTY"
+msgstr "%s · EMPTY"

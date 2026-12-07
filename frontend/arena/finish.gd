@@ -22,7 +22,8 @@ func cancel() -> void:
 func start(final_hit:Dictionary, foe_name:String) -> void:
 	cancel()
 	running=true
-	var pose:="technique" if final_hit.get("source")=="bias_cut" else "attack"
+	var source:=str(final_hit.get("source","cut"))
+	var pose:="parry" if source=="dew_spindle" else ("technique" if source in ["bias_cut","seam_ripper"] else "attack")
 	_impact_frame(%Hero,pose)
 	_impact_frame(%Enemy,"hit")
 	%EnemyMotion.position=Vector2(6,-2)

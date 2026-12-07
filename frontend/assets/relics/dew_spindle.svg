@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <title>Dew Spindle</title>
+  <path fill="#273a40" d="M4 2h33l9 9v30l-5 5H10l-8-8V5z"/>
+  <path fill="#f0eadb" d="M5 5h31l7 7v27l-4 4H11l-6-6z"/>
+  <!-- The hanging spindle collects one drop above its wound thread. -->
+  <path fill="#273a40" d="M24 6c-2 4-7 8-7 12 0 3 2 5 5 6v2c-6 0-12 3-12 6 0 4 7 6 12 6l2 5 3-6c6-1 11-3 11-7 0-3-5-5-12-5v-2c3-1 5-4 5-7 0-3-4-7-7-10z"/>
+  <path fill="#99c5bd" d="M24 10c-1 3-4.5 5.5-4.5 8 0 2.5 1.8 4 4.5 4s4.5-1.9 4.5-4.5C28.5 15 26 12.8 24 10z"/>
+  <path fill="#fcf5df" d="M22 15c-1 1-2 3 0 4 1 0 1.5-.7 1.5-1.5z"/>
+  <path fill="#b9a5ca" d="M13 31q4-5 14-4l6 1q-6 4-17 5zm5 4q11-1 17-5 0 4-10 5z"/>
+</svg>

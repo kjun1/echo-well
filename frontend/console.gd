@@ -19,7 +19,7 @@ const REPEAT_DELAY := 0.17
 const REPEAT_INTERVAL := 0.065
 const BUFFER_LIMIT := 3
 const REPEATABLE := ["left", "right", "soft_drop"]
-const INPUTS:={"move_left":"left","move_right":"right","flip":"flip","soft_drop":"soft_drop","hard_drop":"hard_drop","primary":"primary","pause":"pause","restart":"new","mute":"mute","pick_1":"pick:0","pick_2":"pick:1","pick_3":"pick:2"}
+const INPUTS:={"move_left":"left","move_right":"right","flip":"flip","soft_drop":"soft_drop","hard_drop":"hard_drop","primary":"primary","pause":"pause","restart":"new","mute":"mute","pick_1":"pick:0","pick_2":"pick:1","pick_3":"pick:2","pick_4":"pick:3"}
 
 func _ready() -> void:
 	prefs.load("user://preferences.cfg")
@@ -71,7 +71,7 @@ func _observation(message:Dictionary) -> void:
 			_offline(str(message.get("error",tr("Command rejected."))))
 		return
 	var s:Variant=message.get("snapshot")
-	if not s is Dictionary or not s.has("stage_id") or not s.has("tiles") or not s.has("catch_ready") or not message.get("events") is Array or not message.get("legal") is Array:
+	if not s is Dictionary or not s.has("stage_id") or not s.has("tiles") or not s.has("catch_ready") or not s.has("relics") or not message.get("events") is Array or not message.get("legal") is Array:
 		_offline(tr("Incompatible battle server."))
 		return
 	var previous:String=panel.phase()

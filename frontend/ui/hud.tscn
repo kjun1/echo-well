@@ -407,6 +407,56 @@ theme_type_variation = &"Dim"
 theme_override_font_sizes/font_size = 14
 autowrap_mode = 3
 
+[node name="RelicRack" type="PanelContainer" parent="Shell/Body/BattleColumn/BattleShell"]
+unique_name_in_owner = true
+theme_type_variation = &"MistPanel"
+custom_minimum_size = Vector2(0,67)
+visible = false
+
+[node name="Inset" type="MarginContainer" parent="Shell/Body/BattleColumn/BattleShell/RelicRack"]
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="Equipped" type="HBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/RelicRack/Inset"]
+theme_override_constants/separation = 12
+
+[node name="RelicIcon" type="TextureRect" parent="Shell/Body/BattleColumn/BattleShell/RelicRack/Inset/Equipped"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(39,0)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Status" type="VBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/RelicRack/Inset/Equipped"]
+custom_minimum_size = Vector2(150,0)
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="RelicName" type="Label" parent="Shell/Body/BattleColumn/BattleShell/RelicRack/Inset/Equipped/Status"]
+unique_name_in_owner = true
+theme_type_variation = &"Kicker"
+
+[node name="RelicCharge" type="Label" parent="Shell/Body/BattleColumn/BattleShell/RelicRack/Inset/Equipped/Status"]
+unique_name_in_owner = true
+theme_type_variation = &"Subtitle"
+
+[node name="Notes" type="VBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/RelicRack/Inset/Equipped"]
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 1
+
+[node name="RelicHint" type="Label" parent="Shell/Body/BattleColumn/BattleShell/RelicRack/Inset/Equipped/Notes"]
+unique_name_in_owner = true
+theme_type_variation = &"Note"
+autowrap_mode = 3
+
+[node name="RelicUpgrade" type="Label" parent="Shell/Body/BattleColumn/BattleShell/RelicRack/Inset/Equipped/Notes"]
+unique_name_in_owner = true
+theme_type_variation = &"Dim"
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
 [node name="RestStop" type="PanelContainer" parent="Shell/Body/BattleColumn/BattleShell"]
 unique_name_in_owner = true
 theme_type_variation = &"PaperPanel"
@@ -438,11 +488,10 @@ theme_type_variation = &"Dim"
 text = "Choose one edit for future draws."
 autowrap_mode = 3
 
-[node name="Offers" type="HBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/RestStop/Margin/Cards"]
+[node name="Offers" type="VBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/RestStop/Margin/Cards"]
 unique_name_in_owner = true
-theme_override_constants/separation = 9
+theme_override_constants/separation = 4
 size_flags_vertical = 0
-custom_minimum_size = Vector2(0,191)
 
 [node name="Results" type="Label" parent="Shell/Body/BattleColumn/BattleShell/RestStop/Margin/Cards"]
 unique_name_in_owner = true
