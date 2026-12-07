@@ -1,0 +1,31 @@
+#:schema ../schemas/rules.schema.json
+[loadouts.neri]
+hero = "neri"
+deck = "migration"
+start_coins = 2
+
+[loadouts.lio]
+hero = "lio"
+deck = "cutting"
+start_coins = 2
+
+relics = ["dew_spindle"]
+
+[loadouts.outrider]
+hero = "lio"
+deck = "migration"
+start_coins = 1
+relics = ["seam_ripper"]
+unlock_after_runs = 1
+
+[heroes.neri]
+puzzle = "threadwork"
+hp = 28
+guard_cap = 8
+abilities = ["thread_catch", "bias_cut"]
+
+[heroes.lio]
+puzzle = "quickstitch"
+hp = 24
+guard_cap = 6
+abilities = ["first_shear"]

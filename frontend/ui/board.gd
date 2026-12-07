@@ -37,13 +37,14 @@ func observe(s: Dictionary, defs: Dictionary, events: Array, reset: bool) -> voi
 			for i in event.cells.size():
 				var at: Array = event.cells[i]
 				marks[Vector2i(at[0], at[1])] = int(event.tiles[i])
-			trails.append({"marks": marks, "wave": int(event.wave), "relic":""})
-		elif event.type=="effect" and RELIC_ART.is_core(event.get("source","")):
+			trails.append({"marks": marks, "wave": int(event.wave), "relics":[]})
+		elif event.type=="effect":
+			var relic:=RELIC_ART.source(s.relics,event.source)
+			if relic.is_empty():continue
 			# Annotate the reported wave, not a locally predicted match or resource.
 			for trail in trails:
 				if trail.wave==event.wave:
-					trail.relic=event.source
-					trail.spent=event.kind=="damage"
+					trail.relics.append({"style":relic.style,"spent":event.kind=="damage"})
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -80,9 +81,10 @@ func _draw() -> void:
 	if active!=null:
 		for i in active.tiles.size():
 			var tile: Dictionary = catalog.get(int(active.tiles[i]),{})
+			var offset := Vector2(i,0) if active.shape == "row" else Vector2(0,i)
 			if snapshot.landing_y!=null:
-				Chips.swatch(self,origin+Vector2(active.x,float(snapshot.landing_y)+i)*cell+Vector2.ONE*4,cell-8,tile,true)
-			Chips.swatch(self,origin+(Vector2(active.x,active.y+i)+slide*(slide_left/SLIDE_TIME))*cell+Vector2.ONE*2,cell-4,tile)
+				Chips.swatch(self,origin+(Vector2(active.x,float(snapshot.landing_y))+offset)*cell+Vector2.ONE*4,cell-8,tile,true)
+			Chips.swatch(self,origin+(Vector2(active.x,active.y)+offset+slide*(slide_left/SLIDE_TIME))*cell+Vector2.ONE*2,cell-4,tile)
 
 # Connect only cells the runtime actually cleared. Showing the shape briefly makes
 # an elbow readable even after the settled tiles have fallen into its place.
@@ -107,12 +109,13 @@ func _draw_seam(trail: Dictionary, origin: Vector2, cell: float) -> void:
 			if int(trail.wave) > 1:
 				var offset := reach.orthogonal() * .09
 				draw_line(center + offset + reach * .26, center + offset + reach * .74, dye, 1.5, true)
-	if not trail.get("relic","").is_empty():
+	for i in trail.relics.size():
+		var relic:Dictionary=trail.relics[i]
 		var first:Vector2i=marks.keys()[0]
-		var edge:bool=trail.relic=="seam_ripper"
+		var edge:bool=relic.style=="edge"
 		var center:=origin+(Vector2(first)+Vector2(.5,.5))*cell
 		var travel:=Vector2(0,-1) if edge else Vector2(.5,-.6)
-		var side:=cell*(.64 if trail.spent else .49)
-		var pos:=center+travel*progress*cell*.42-Vector2.ONE*side*.5
+		var side:=cell*(.64 if relic.spent else .49)
+		var pos:Vector2=center+travel*progress*cell*.42-Vector2.ONE*side*.5+Vector2.RIGHT*i*cell*.42
 		pos=pos.clamp(origin,origin+size-Vector2.ONE*side)
-		draw_texture_rect(RELIC_ART.emblem(trail.relic),Rect2(pos,Vector2.ONE*side),false,Color(1,1,1,1-progress*.6))
+		draw_texture_rect(RELIC_ART.emblem(relic.style),Rect2(pos,Vector2.ONE*side),false,Color(1,1,1,1-progress*.6))

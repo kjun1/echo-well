@@ -51,6 +51,12 @@ custom_minimum_size = Vector2(240,0)
 unique_name_in_owner = true
 theme_override_constants/separation = 7
 
+[node name="ChartTitle" type="Label" parent="Paper/Margin/Content/Cards/Choices"]
+theme_type_variation = &"Subtitle"
+text = "Route chart"
+[node name="Chart" type="OptionButton" parent="Paper/Margin/Content/Cards/Choices"]
+unique_name_in_owner = true
+
 [node name="Portrait" type="PanelContainer" parent="Paper/Margin/Content/Cards"]
 theme_type_variation = &"MistPanel"
 custom_minimum_size = Vector2(235,0)

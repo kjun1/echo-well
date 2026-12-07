@@ -41,9 +41,31 @@ pub enum Phase {
     Lost,
 }
 
+#[derive(
+    Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum Shape {
+    #[default]
+    Column,
+    Row,
+}
+
+impl Shape {
+    fn offset(self) -> (i32, i32) {
+        match self {
+            Self::Column => (0, 1),
+            Self::Row => (1, 0),
+        }
+    }
+}
+
 /// An inventory ID identifies the same entry across repeated draws or a rebind.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Entry {
+    pub pattern: String,
+    pub shape: Shape,
+    pub power: u8,
     pub id: u32,
     pub tiles: [u8; 2],
 }
@@ -51,6 +73,8 @@ pub struct Entry {
 /// The pair's top tile is at (x,y). Its draw ID is unique within the campaign.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Piece {
+    pub shape: Shape,
+    pub power: u8,
     pub id: u64,
     pub entry_id: u32,
     pub x: i32,
@@ -88,12 +112,15 @@ pub struct FightResult {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AbilityView {
+    pub banks_catch: bool,
     pub id: String,
     pub name: String,
     pub description: String,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RelicView {
+    pub style: String,
+    pub requires: Option<String>,
     pub id: String,
     pub name: String,
     pub description: String,
@@ -102,6 +129,7 @@ pub struct RelicView {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TileView {
+    pub effect: crate::content::TileEffect,
     pub id: String,
     pub code: u8,
     pub name: String,
@@ -111,6 +139,11 @@ pub struct TileView {
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LoadoutView {
+    pub hero_unlock_after_runs: u32,
+    pub puzzle_name: String,
+    pub match_size: u8,
+    pub unlock_after_runs: u32,
+    pub relics: Vec<RelicView>,
     pub id: String,
     pub name: String,
     pub description: String,
@@ -125,6 +158,11 @@ pub struct LoadoutView {
     pub start_coins: u32,
     pub deck: Vec<Entry>,
     pub abilities: Vec<AbilityView>,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RunView {
+    pub id: String,
+    pub name: String,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct NodeView {
@@ -148,6 +186,8 @@ pub struct VisitView {
     pub heal: u32,
     pub coins: u32,
     pub enabled: bool,
+    pub purchased: bool,
+    pub exit: bool,
     pub offer: Option<Offer>,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -162,6 +202,8 @@ pub struct VisitResult {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Snapshot {
+    pub puzzle_name: String,
+    pub match_size: u8,
     pub loadout_id: String,
     pub loadouts: Vec<LoadoutView>,
     pub coins: u32,
@@ -169,6 +211,7 @@ pub struct Snapshot {
     pub node_id: Option<String>,
     pub visit_choices: Vec<VisitView>,
     pub visit_log: Vec<VisitResult>,
+    pub runs: Vec<RunView>,
     pub run_id: String,
     pub run_name: String,
     pub deck_name: String,
@@ -200,8 +243,7 @@ pub struct Snapshot {
     pub max_hp: u32,
     pub guard: u32,
     pub catch_ready: bool,
-    pub edge_ready: bool,
-    pub dew_ready: bool,
+    pub charged_relics: Vec<String>,
     pub relics: Vec<RelicView>,
     pub enemy: String,
     pub enemy_hp: u32,
@@ -219,6 +261,7 @@ pub enum Event {
     Locked {
         id: u64,
         entry_id: u32,
+        shape: Shape,
         x: i32,
         y: i32,
         tiles: [u8; 2],
@@ -250,9 +293,9 @@ pub(crate) struct Board(pub [[u8; WIDTH]; HEIGHT]);
 pub(crate) struct ClearedWave {
     pub cells: Vec<[usize; 2]>,
     pub tiles: Vec<u8>,
-    pub fold_corner: bool,
-    pub vertical_cut: bool,
-    pub horizontal_cut: bool,
+    pub corners: Vec<u8>,
+    pub verticals: Vec<u8>,
+    pub horizontals: Vec<u8>,
 }
 
 impl Board {
@@ -260,16 +303,18 @@ impl Board {
         self.0.iter().map(|r| r.to_vec()).collect()
     }
 
-    pub fn fits(&self, x: i32, y: i32) -> bool {
-        (0..WIDTH as i32).contains(&x)
-            && (0..HEIGHT as i32 - 1).contains(&y)
-            && self.0[y as usize][x as usize] == 0
-            && self.0[(y + 1) as usize][x as usize] == 0
+    pub fn fits(&self, x: i32, y: i32, shape: Shape) -> bool {
+        let (dx, dy) = shape.offset();
+        [(x, y), (x + dx, y + dy)].into_iter().all(|(x, y)| {
+            (0..WIDTH as i32).contains(&x)
+                && (0..HEIGHT as i32).contains(&y)
+                && self.0[y as usize][x as usize] == 0
+        })
     }
 
     pub fn landing(&self, piece: Piece) -> i32 {
         let mut y = piece.y;
-        while self.fits(piece.x, y + 1) {
+        while self.fits(piece.x, y + 1, piece.shape) {
             y += 1;
         }
         y
@@ -277,23 +322,27 @@ impl Board {
 
     pub fn legal(&self, piece: Piece, action: Action) -> bool {
         match action {
-            Action::Left => self.fits(piece.x - 1, piece.y),
-            Action::Right => self.fits(piece.x + 1, piece.y),
+            Action::Left => self.fits(piece.x - 1, piece.y, piece.shape),
+            Action::Right => self.fits(piece.x + 1, piece.y, piece.shape),
             Action::Flip => piece.tiles[0] != piece.tiles[1],
             _ => true,
         }
     }
 
     pub fn lock(&mut self, piece: Piece) {
-        debug_assert!(self.fits(piece.x, piece.y));
-        for (dy, tile) in piece.tiles.into_iter().enumerate() {
-            self.0[piece.y as usize + dy][piece.x as usize] = tile;
+        debug_assert!(self.fits(piece.x, piece.y, piece.shape));
+        let (dx, dy) = piece.shape.offset();
+        self.0[piece.y as usize][piece.x as usize] = piece.tiles[0];
+        self.0[(piece.y + dy) as usize][(piece.x + dx) as usize] = piece.tiles[1];
+        // A row straddling an uneven stack splits on lock, before the first match.
+        if piece.shape == Shape::Row {
+            self.compact();
         }
     }
 
     /// Mark connected components before clearing anything. Output is row-major so
     /// multiple components and branching groups have a stable, unique cell order.
-    fn clearable(&self) -> Vec<[usize; 2]> {
+    fn clearable(&self, match_size: u8) -> Vec<[usize; 2]> {
         let mut seen = [[false; WIDTH]; HEIGHT];
         let mut marked = [[false; WIDTH]; HEIGHT];
         for y in 0..HEIGHT {
@@ -321,7 +370,7 @@ impl Board {
                         }
                     }
                 }
-                if group.len() >= 3 {
+                if group.len() >= usize::from(match_size) {
                     for [gx, gy] in group {
                         marked[gy][gx] = true;
                     }
@@ -356,35 +405,32 @@ impl Board {
     }
 
     /// Consume one wave; resolution terminates because it adds no tiles and
-    /// every nonempty wave removes at least three.
-    pub fn clear_wave(&mut self, fold: u8, cut: u8) -> Option<ClearedWave> {
-        let cells = self.clearable();
+    /// every nonempty wave removes tiles.
+    pub fn clear_wave(&mut self, match_size: u8) -> Option<ClearedWave> {
+        let cells = self.clearable(match_size);
         if cells.is_empty() {
             return None;
         }
         // Inspect the intact board: after compaction these coordinates can refer to other tiles.
-        let fold_corner = cells.iter().any(|&[x, y]| {
-            self.0[y][x] == fold
-                && ((x > 0 && self.0[y][x - 1] == fold)
-                    || (x + 1 < WIDTH && self.0[y][x + 1] == fold))
-                && ((y > 0 && self.0[y - 1][x] == fold)
-                    || (y + 1 < HEIGHT && self.0[y + 1][x] == fold))
-        });
-        // An arm of a larger component qualifies only if the three cells are collinear.
-        let vertical_cut = cells.iter().any(|&[x, y]| {
-            y > 0
-                && y + 1 < HEIGHT
-                && self.0[y][x] == cut
-                && self.0[y - 1][x] == cut
-                && self.0[y + 1][x] == cut
-        });
-        let horizontal_cut = cells.iter().any(|&[x, y]| {
-            x > 0
-                && x + 1 < WIDTH
-                && self.0[y][x] == cut
-                && self.0[y][x - 1] == cut
-                && self.0[y][x + 1] == cut
-        });
+        let mut corners = Vec::new();
+        let mut verticals = Vec::new();
+        let mut horizontals = Vec::new();
+        for &[x, y] in &cells {
+            let code = self.0[y][x];
+            let left = x > 0 && self.0[y][x - 1] == code;
+            let right = x + 1 < WIDTH && self.0[y][x + 1] == code;
+            let up = y > 0 && self.0[y - 1][x] == code;
+            let down = y + 1 < HEIGHT && self.0[y + 1][x] == code;
+            if (left || right) && (up || down) {
+                corners.push(code);
+            }
+            if left && right {
+                horizontals.push(code);
+            }
+            if up && down {
+                verticals.push(code);
+            }
+        }
         let tiles = cells
             .iter()
             .map(|&[x, y]| std::mem::take(&mut self.0[y][x]))
@@ -393,9 +439,9 @@ impl Board {
         Some(ClearedWave {
             cells,
             tiles,
-            fold_corner,
-            vertical_cut,
-            horizontal_cut,
+            corners,
+            verticals,
+            horizontals,
         })
     }
 }

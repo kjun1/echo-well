@@ -7,7 +7,12 @@ const Memory=preload("res://journey/run_memory.gd")
 @onready var journey=$Journey
 @onready var link=$LocalRuntime
 @onready var audio=$Soundscape
-var prefs:=ConfigFile.new()
+const Preferences = preload("res://journey/preferences.gd")
+const Profile = preload("res://journey/profile.gd")
+var prefs := Preferences.new()
+var profile := Profile.new()
+var selected_run := ""
+var terminal_saved := false
 var memory=Memory.new()
 var state:Dictionary={}
 var engaged:=false
@@ -31,30 +36,26 @@ var elapsed:=0.0
 var held:={}
 var last_was_wait:=false
 var window_active:=true
-var music_db:=0.0
-var effects_db:=0.0
 var displayed:=""
 const PERIOD := 0.1
 const REPEAT_DELAY := 0.17
 const REPEAT_INTERVAL := 0.065
 const BUFFER_LIMIT := 3
 const REPEATABLE := ["left", "right", "soft_drop"]
-const INPUTS:={"move_left":"left","move_right":"right","flip":"flip","soft_drop":"soft_drop","hard_drop":"hard_drop","primary":"primary","pause":"pause","restart":"new","mute":"mute","pick_1":"pick:0","pick_2":"pick:1","pick_3":"pick:2","pick_4":"pick:3"}
+const INPUTS:={"move_left":"left","move_right":"right","flip":"flip","soft_drop":"soft_drop","hard_drop":"hard_drop","pause":"pause","mute":"mute","pick_1":"pick:0","pick_2":"pick:1","pick_3":"pick:2","pick_4":"pick:3"}
 
 
 func _ready()->void:
-	prefs.load("user://preferences.cfg")
-	panel.muted=bool(prefs.get_value("audio","muted",false))
-	music_db=clampf(float(prefs.get_value("audio","music_db",0)),-40,0)
-	effects_db=clampf(float(prefs.get_value("audio","effects_db",0)),-40,0)
-	audio.set_levels(music_db,effects_db)
+	prefs.apply_audio(audio,panel)
+	if not preview_mode: prefs.apply_window(get_window())
+	if prefs.read_error != OK: message = "Could not read preferences: " + error_string(prefs.read_error)
 	panel.fresh=false
 	panel.command_requested.connect(_choose)
 	panel.hold_changed.connect(_hold_input)
 	panel.arena.cue.connect(audio.cue)
 	panel.arena.finish_revealed.connect(_finished_pose)
 	journey.action.connect(_journey_action)
-	journey.levels_changed.connect(_set_levels)
+	journey.preferences_changed.connect(_update_preferences)
 	link.observed.connect(_observation)
 	link.disconnected.connect(_offline)
 	get_window().focus_exited.connect(_unfocus)
@@ -85,7 +86,9 @@ func _page()->String:
 func _context()->String:
 	if not engaged:return "title"
 	match str(state.get("phase","map")):
-		"playing":return "battle"
+		"playing":
+			var node := preload("res://journey/route_art.gd").location(state)
+			return "boss" if node.get("kind") == "boss" else "battle"
 		"reward":return "battle" if panel.arena.ending() else "camp"
 		"won":return "battle" if panel.arena.ending() else "victory"
 		"lost":return "defeat"
@@ -96,7 +99,7 @@ func _refresh(force:=false)->void:
 	panel.visible=page=="battle"
 	if page!=displayed or force:
 		displayed=page
-		journey.present(page,state,online,Disk.exists(),memory.last_result(),[panel.muted,music_db,effects_db])
+		journey.present(page,state,online,Disk.exists(),profile,prefs)
 	panel.refresh_menu()
 	journey.notice(message,not online and not waiting_handshake)
 	audio.set_context(_context())
@@ -105,17 +108,18 @@ func _refresh(force:=false)->void:
 func _finished_pose()->void:
 	_refresh(true)
 
-func _set_levels(muted:bool,music:float,effects:float)->void:
-	panel.muted=muted
-	music_db=music
-	effects_db=effects
-	prefs.set_value("audio","muted",muted)
-	prefs.set_value("audio","music_db",music)
-	prefs.set_value("audio","effects_db",effects)
-	prefs.save("user://preferences.cfg")
-	audio.set_levels(music,effects)
-	if menu=="settings":journey.get_node("%Settings").setup(muted,music,effects)
+func _update_preferences(section:String)->void:
+	if section=="audio": prefs.apply_audio(audio,panel)
+	elif section=="window": prefs.apply_window(get_window())
+	elif section=="keys": panel.show_bindings()
+	var error:=prefs.save()
+	if error!=OK: message="Could not save preferences: "+error_string(error)
 	_refresh()
+
+func _toggle_mute()->void:
+	prefs.muted=not prefs.muted
+	_update_preferences("audio")
+	if menu=="settings": journey.get_node("%Settings").get_node("%Mute").set_pressed_no_signal(prefs.muted)
 
 func _focus_returned()->void:
 	window_active=true
@@ -181,6 +185,14 @@ func _title()->void:
 	_refresh(true)
 
 func _request_exit(destination:String)->void:
+	if engaged and not preview_mode and state.get("phase") in ["won","lost"] and not terminal_saved:
+		if not online:
+			journey.ask("quit_anyway" if destination=="quit" else "title_anyway","","The runtime is offline. Leave with the last checkpoint on disk?")
+			return
+		save_due=true
+		exit_plan=destination
+		_request_save()
+		return
 	if preview_mode or not engaged or state.get("phase") in ["won","lost"]:
 		if destination=="quit":get_tree().quit()
 		else:_title()
@@ -214,15 +226,25 @@ func _ack_save(data:Dictionary)->void:
 	save_due=false
 	var destination:=exit_plan
 	exit_plan=""
+	if state.get("phase") in ["won","lost"]:
+		var record_error:=profile.record(memory.token,state)
+		if record_error==OK:
+			terminal_saved=true
+			var clear_error:=Disk.clear()
+			if clear_error!=OK: message="Could not clear the completed checkpoint: "+error_string(clear_error)
+			problem=OK
+		else:
+			problem=record_error
+			message="Could not record the voyage: "+error_string(problem)
 	if problem!=OK:
-		message="Could not write the checkpoint: "+error_string(problem)+". The previous save is unchanged."
-		if menu=="":_open("pause")
+		if state.get("phase") not in ["won","lost"]: message="Could not write the checkpoint: "+error_string(problem)+". The previous save is unchanged."
+		if menu=="" and state.get("phase") not in ["won","lost"]:_open("pause")
 		_refresh(true)
 		if destination in ["title","quit"]:
 			journey.ask("quit_anyway" if destination=="quit" else "title_anyway","",message+" Leave without saving?")
 	elif destination=="quit":get_tree().quit()
 	elif destination=="title":
-		message="Journey saved."
+		message="Voyage recorded." if terminal_saved else "Journey saved."
 		_title()
 	elif not after_save.is_empty() and window_active:
 		var pending:=after_save
@@ -240,7 +262,12 @@ func _submit(req:Dictionary)->void:
 func _start(id:String)->void:
 	if not online or link.pending:return
 	message=""
-	_send({"op":"new","loadout":id})
+	for kit in state.loadouts:
+		if kit.id==id and profile.available(kit):
+			var command:={"op":"new","loadout":id}
+			if not selected_run.is_empty():command.run=selected_run
+			_send(command)
+			return
 
 func _journey_action(id:String,value:String)->void:
 	if id=="reconnect":
@@ -256,6 +283,7 @@ func _journey_action(id:String,value:String)->void:
 		"new_journey":
 			if online:_open("selection")
 		"depart":
+			selected_run=journey.get_node("%Loadouts").selected_run()
 			if Disk.exists(): journey.ask("start",value,"Replace the existing checkpoint with this new journey?")
 			else:_start(value)
 		"start":_start(value)
@@ -269,14 +297,37 @@ func _journey_action(id:String,value:String)->void:
 			_submit({"op":"choose_node","node":value})
 		"visit":
 			_submit({"op":"choose_visit","node":state.node_id,"choice":value})
+		"records":_open("records")
+		"repair_profile":
+			if menu=="records" and profile.read_error!=OK:
+				journey.ask("confirm_repair","","Back up the unreadable profile and start fresh voyage records? Your active checkpoint and settings will stay as they are.")
+		"confirm_repair":
+			if menu!="records" or engaged or profile.read_error==OK:return
+			var error:=profile.recover()
+			message=("Previous profile saved as "+profile.backup_path.get_file()+".") if error==OK else ("Could not recover the profile: "+error_string(error))
+			_refresh(true)
+		"discard":
+			if menu=="records" and not engaged and Disk.exists(): journey.ask("erase_checkpoint","","Discard the active checkpoint? Completed voyages and unlocked kits will stay in your profile.")
+		"erase_checkpoint":
+			if menu!="records" or engaged:return
+			var error:=Disk.clear()
+			message="Checkpoint discarded." if error==OK else "Could not discard checkpoint: "+error_string(error)
+			_refresh(true)
 		"settings":_open("settings")
 		"inspect":
 			if engaged:_open("inspect")
 		"pause":
 			if engaged:_open("pause")
 		"back":_back()
-		"retry":_start(str(state.loadout_id))
-		"title","title_anyway":_title()
+		"retry":
+			if not terminal_saved:
+				save_due=true
+				_request_save()
+			else:
+				selected_run=state.run_id
+				_start(str(state.loadout_id))
+		"title":_request_exit("title")
+		"title_anyway":_title()
 		"save_title":_request_exit("title")
 		"save_quit","quit":_request_exit("quit")
 		"quit_anyway":get_tree().quit()
@@ -311,7 +362,7 @@ func _observation(data:Dictionary)->void:
 	if op=="save":
 		_ack_save(data);return
 	var s:Variant=data.get("snapshot")
-	if not s is Dictionary or not s.has("map_nodes") or not s.has("loadouts"):
+	if data.get("version") != "pleatwake/3" or not s is Dictionary or not s.has("map_nodes") or not s.has("loadouts"):
 		_offline("Incompatible campaign server.");return
 	online=true
 	if waiting_handshake:
@@ -342,7 +393,8 @@ func _observation(data:Dictionary)->void:
 	var previous:=str(old.get("phase",""))
 	var new_run:=op in ["new","load"]
 	if new_run:
-		memory.begin(s,int(data.seed))
+		memory.begin(s,int(data.seed),str(Disk.slot().get("voyage","")) if op=="load" else "")
+		terminal_saved=false
 		if op=="load":memory.checkpoint=command.checkpoint
 		engaged=true
 		menu="";history.clear();message="";exit_plan=""
@@ -372,16 +424,7 @@ func _observation(data:Dictionary)->void:
 	if s.phase!="playing":elapsed=0
 	if engaged and not preview_mode:
 		if s.phase in ["won","lost"]:
-			save_due=false
-			memory.record_result(s)
-			var destination:=exit_plan
-			exit_plan=""
-			if destination=="quit":
-				get_tree().quit()
-				return
-			if destination=="title":
-				_title()
-				return
+			save_due=not terminal_saved
 		elif new_run or op in ["choose_node","choose_visit","choose_reward","recovered"] or memory.tail.size()>=36 or data.events.any(func(e):return e.type=="locked"):
 			save_due=true
 	_refresh(new_run or op in ["choose_node","choose_visit","choose_reward","recovered"] or previous!=s.phase)
@@ -458,15 +501,25 @@ func _input(event:InputEvent)->void:
 		if not journey.visible:get_viewport().set_input_as_handled()
 		return
 	if not window_active or journey.confirm.visible:return
+	if menu=="settings" and journey.get_node("%Settings").capture_input(event):
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("mute"):
-		_set_levels(not panel.muted,music_db,effects_db)
+		_toggle_mute()
 		get_viewport().set_input_as_handled();return
 	if journey.visible:
 		if journey.shortcut(event):get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and event.keycode==KEY_B:
 		_journey_action("inspect","");get_viewport().set_input_as_handled();return
+	if event is InputEventJoypadButton and state.get("phase")=="reward" and not panel.arena.ending():
+		if event.button_index==JOY_BUTTON_START and event.pressed: _choose("pause")
+		elif not state.offers.is_empty() and get_viewport().gui_get_focus_owner()==null: panel.offer_button(0).grab_focus()
+		if event.button_index==JOY_BUTTON_START: get_viewport().set_input_as_handled()
+		return
 	for binding in INPUTS:
+		if state.get("phase") == "reward" and INPUTS[binding] in ["left","right","flip","soft_drop","hard_drop"]:
+			continue  # Keep native focus navigation and confirmation available at camp.
 		if event.is_action_pressed(binding):
 			var action:String=INPUTS[binding]
 			if action in REPEATABLE:_hold_input(action,true)
@@ -479,10 +532,10 @@ func _input(event:InputEvent)->void:
 func _choose(action:String)->void:
 	if not window_active or not engaged or menu!="" or restoring or exit_plan!="":return
 	if action=="mute":
-		_set_levels(not panel.muted,music_db,effects_db);return
+		_toggle_mute();return
 	if panel.arena.ending():return
 	if action=="inspect":_open("inspect");return
-	if action=="pause" or action=="new":_open("pause");return
+	if action=="pause":_open("pause");return
 	if state.phase=="reward" and action.begins_with("pick:"):
 		var i:=int(action.trim_prefix("pick:"))
 		if online and i>=0 and i<state.offers.size():

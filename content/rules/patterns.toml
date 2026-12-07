@@ -1,0 +1,23 @@
+#:schema ../schemas/rules.schema.json
+[patterns.crossgrain]
+tiles = ["cut","fold"]
+
+[patterns.bud]
+tiles = ["fold","bloom"]
+
+[patterns.thorn]
+tiles = ["bloom","cut"]
+
+[patterns.razor]
+tiles = ["cut","cut"]
+
+[patterns.crease]
+tiles = ["fold","fold"]
+
+[patterns.blossom]
+tiles = ["bloom","bloom"]
+
+[patterns.wing]
+tiles = ["gale","bloom"]
+shape = "row"
+power = 1

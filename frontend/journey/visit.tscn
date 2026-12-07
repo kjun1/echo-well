@@ -1,69 +1,13 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://journey/visit.gd" id="script"]
-[ext_resource type="Script" path="res://ui/chips.gd" id="chip"]
+[ext_resource type="Script" path="res://journey/visit.gd" id="router"]
+[ext_resource type="PackedScene" path="res://journey/shop.tscn" id="shop"]
+[ext_resource type="PackedScene" path="res://journey/event.tscn" id="event"]
+[ext_resource type="PackedScene" path="res://journey/rest.tscn" id="rest"]
 
 [node name="Visit" type="Control"]
 layout_mode = 1
-anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("script")
-
-[node name="Paper" type="PanelContainer" parent="."]
-theme_type_variation = &"PaperPanel"
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Margin" type="MarginContainer" parent="Paper"]
-theme_override_constants/margin_left = 32
-theme_override_constants/margin_right = 32
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_bottom = 16
-
-[node name="Content" type="VBoxContainer" parent="Paper/Margin"]
-theme_override_constants/separation = 9
-
-[node name="Heading" type="HBoxContainer" parent="Paper/Margin/Content"]
-theme_override_constants/separation = 14
-
-[node name="Icon" type="TextureRect" parent="Paper/Margin/Content/Heading"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(64,64)
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Text" type="VBoxContainer" parent="Paper/Margin/Content/Heading"]
-theme_override_constants/separation = 0
-size_flags_horizontal = 3
-
-[node name="Kind" type="Label" parent="Paper/Margin/Content/Heading/Text"]
-unique_name_in_owner = true
-theme_type_variation = &"Kicker"
-text = "REST"
-
-[node name="Place" type="Label" parent="Paper/Margin/Content/Heading/Text"]
-unique_name_in_owner = true
-theme_type_variation = &"Title"
-text = "Rest stop"
-
-[node name="Wallet" type="Label" parent="Paper/Margin/Content/Heading"]
-unique_name_in_owner = true
-theme_type_variation = &"Numbers"
-text = ""
-
-[node name="Story" type="Label" parent="Paper/Margin/Content"]
-unique_name_in_owner = true
-theme_type_variation = &"Dim"
-text = ""
-autowrap_mode = 3
-
-[node name="Choices" type="VBoxContainer" parent="Paper/Margin/Content"]
-unique_name_in_owner = true
-theme_override_constants/separation = 7
+script = ExtResource("router")
+scenes = Dictionary[String, PackedScene]({"shop": ExtResource("shop"), "event": ExtResource("event"), "rest": ExtResource("rest")})

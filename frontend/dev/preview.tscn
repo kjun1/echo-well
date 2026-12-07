@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://dev/preview.gd" id="script"]
 [ext_resource type="PackedScene" path="res://actors/performer.tscn" id="actor"]
 [ext_resource type="Theme" path="res://ui/game_theme.tres" id="theme"]
-[ext_resource type="AudioStream" path="res://assets/audio/battle.ogg" id="score"]
 
 [node name="Preview" type="Control"]
 layout_mode = 1
@@ -81,5 +80,4 @@ text = "Pause"
 
 [node name="Score" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
-stream = ExtResource("score")
 bus = &"Music"

@@ -1,0 +1,4 @@
+#:schema ../schemas/presentation.schema.json
+[relics]
+seam_ripper = "edge"
+dew_spindle = "dew"

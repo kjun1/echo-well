@@ -155,7 +155,8 @@ mouse_filter = 2
 theme_override_constants/separation = 5
 unique_name_in_owner = true
 
-[node name="Hint" type="Label" parent="Shell/Body/PatternLoom/Margin/Loom"]
+[node name="MatchHint" type="Label" parent="Shell/Body/PatternLoom/Margin/Loom"]
+unique_name_in_owner = true
 theme_type_variation = &"Note"
 text = "Join 3+ matching sigils edge to edge."
 
@@ -450,7 +451,13 @@ theme_type_variation = &"Dim"
 text = "Choose one edit for future draws."
 autowrap_mode = 3
 
-[node name="Offers" type="VBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/RestStop/Margin/Cards"]
+[node name="OfferScroll" type="ScrollContainer" parent="Shell/Body/BattleColumn/BattleShell/RestStop/Margin/Cards"]
+unique_name_in_owner = true
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Offers" type="VBoxContainer" parent="Shell/Body/BattleColumn/BattleShell/RestStop/Margin/Cards/OfferScroll"]
+size_flags_horizontal = 3
 unique_name_in_owner = true
 theme_override_constants/separation = 4
 size_flags_vertical = 0

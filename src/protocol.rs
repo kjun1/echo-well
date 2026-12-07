@@ -10,8 +10,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-pub const VERSION: &str = "pleatwake/2";
-const CHECKPOINT_VERSION: &str = "pleatwake-checkpoint/1";
+pub const VERSION: &str = "pleatwake/3";
+const CHECKPOINT_VERSION: &str = "pleatwake-checkpoint/3";
 const MAX_BYTES: usize = 2 * 1024 * 1024;
 const MAX_COMMANDS: usize = 200_000;
 const MAX_GROUPS: usize = 16_384;
@@ -22,6 +22,7 @@ enum Request {
     New {
         seed: Option<u64>,
         loadout: Option<String>,
+        run: Option<String>,
     },
     Snapshot,
     Step {
@@ -92,6 +93,7 @@ struct Journal {
     content_revision: String,
     seed: u64,
     loadout: String,
+    run: String,
     preview: Option<PreviewOrigin>,
     groups: Vec<Group>,
 }
@@ -100,6 +102,7 @@ pub struct Session {
     launch: Launch,
     seed: u64,
     loadout: String,
+    run: String,
     game: Game,
     groups: Vec<Group>,
     commands: usize,
@@ -112,14 +115,21 @@ impl Session {
     }
     pub fn start(seed: u64, launch: Launch) -> Self {
         let loadout = launch.content.rules.run.default_loadout.clone();
-        Self::from_loadout(seed, launch, loadout).expect("validated default loadout")
+        let run = launch.plan_for(seed).to_owned();
+        Self::from_loadout(seed, launch, loadout, run).expect("validated default loadout")
     }
-    fn from_loadout(seed: u64, launch: Launch, loadout: String) -> Result<Self, String> {
-        let game = Game::start_with_loadout(seed, &launch, &loadout)?;
+    fn from_loadout(
+        seed: u64,
+        launch: Launch,
+        loadout: String,
+        run: String,
+    ) -> Result<Self, String> {
+        let game = Game::start_with_loadout(seed, &launch, &loadout, &run)?;
         Ok(Self {
             launch,
             seed,
             loadout,
+            run,
             game,
             groups: Vec::new(),
             commands: 0,
@@ -161,6 +171,7 @@ impl Session {
             content_revision: self.launch.content.revision.clone(),
             seed: self.seed,
             loadout: self.loadout.clone(),
+            run: self.run.clone(),
             preview: PreviewOrigin::of(&self.launch),
             groups: self.groups.clone(),
         };
@@ -192,7 +203,7 @@ impl Session {
             }
             total += group.count as usize;
         }
-        let mut candidate = Self::from_loadout(j.seed, self.launch.clone(), j.loadout)?;
+        let mut candidate = Self::from_loadout(j.seed, self.launch.clone(), j.loadout, j.run)?;
         for (index, group) in j.groups.iter().enumerate() {
             for _ in 0..group.count {
                 group
@@ -208,7 +219,7 @@ impl Session {
     }
     fn execute(&mut self, request: Request) -> Result<Value, String> {
         let events = match request {
-            Request::New { seed, loadout } => {
+            Request::New { seed, loadout, run } => {
                 let seed = seed.unwrap_or_else(|| {
                     SystemTime::now()
                         .duration_since(UNIX_EPOCH)
@@ -218,7 +229,8 @@ impl Session {
                 });
                 let id = loadout
                     .unwrap_or_else(|| self.launch.content.rules.run.default_loadout.clone());
-                *self = Self::from_loadout(seed, self.launch.clone(), id)?;
+                let run = run.unwrap_or_else(|| self.launch.plan_for(seed).to_owned());
+                *self = Self::from_loadout(seed, self.launch.clone(), id, run)?;
                 vec![]
             }
             Request::Snapshot => vec![],

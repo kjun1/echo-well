@@ -26,5 +26,6 @@ func bind(entries:Array, tiles:Array) -> void:
 			names.append(str(defs[int(code)].name))
 		var pair:=Label.new()
 		pair.theme_type_variation=&"Note"
-		pair.text=" / ".join(names)
+		pair.text=" / ".join(names) + ("  ·  row" if entry.shape == "row" else "")
+		if entry.power > 0: pair.text += "  ·  +%d strike on clear" % entry.power
 		row.add_child(pair)

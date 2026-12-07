@@ -16,7 +16,8 @@ const HELP: &str = "Pleatwake — guide the flock across the front.
   pleatwake serve [PORT]   Local WebSocket (8765 by default, 0 for a free port)
   pleatwake stdio          Play through JSON Lines on standard input/output
   pleatwake validate-content [DIRECTORY]   Check definitions and references
-  pleatwake schema          Print the JSON Schemas for the four TOML files
+  pleatwake presentation   List Godot rig and sound references for asset verification
+  pleatwake schema          Print the JSON Schemas for the four TOML content domains
   pleatwake preview STAGE DECK [PORT] [--reward]    Start a local development server";
 
 fn main() -> ExitCode {
@@ -44,6 +45,17 @@ fn run() -> Result<(), String> {
             "{}",
             serde_json::to_string_pretty(&content::schemas()).map_err(|e| e.to_string())?
         ),
+        ["presentation"] => {
+            let content = selected_content()?;
+            let art = &content.presentation;
+            println!(
+                "{}",
+                serde_json::json!({
+                    "rigs": art.actors.values().map(|actor| &actor.rig).collect::<Vec<_>>(),
+                    "cues": art.cues,
+                })
+            );
+        }
         ["validate-content"] => {
             selected_content()?;
             println!("Content valid.");

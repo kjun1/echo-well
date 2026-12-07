@@ -93,6 +93,10 @@ unique_name_in_owner = true
 text = "Continue  ·  C"
 custom_minimum_size = Vector2(0,47)
 
+[node name="Records" type="Button" parent="Margin/Left"]
+unique_name_in_owner = true
+text = "Voyage log & checkpoint"
+
 [node name="Actions" type="HBoxContainer" parent="Margin/Left"]
 theme_override_constants/separation = 7
 

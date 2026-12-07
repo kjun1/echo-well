@@ -50,6 +50,15 @@ for ((try=0; try<50; try++)); do
     sleep .12
 done
 test -s "$save"
+# The lee chart opens at an outfitter; the windward chart opens at a fight.
+run_id=$(jq -c '{op:"load",checkpoint}' "$save" |
+    "$pkg/bin/pleatwake" stdio | jq -er '.snapshot.run_id')
+if [[ $run_id == lee_passage ]]; then
+    xdotool key 1 Return
+    sleep .4
+    xdotool key 4
+    sleep .4
+fi
 xdotool key 1
 sleep .15
 xdotool key Return
@@ -62,7 +71,7 @@ xdotool key p
 sleep .2
 xdotool key s
 for ((try=0; try<40; try++)); do
-    if [[ -s "$save" ]] && jq -cn --rawfile checkpoint "$save" '{op:"load",$checkpoint}' |
+    if [[ -s "$save" ]] && jq -c '{op:"load",checkpoint}' "$save" |
         "$pkg/bin/pleatwake" stdio | jq -e '.ok and .snapshot.phase=="playing" and .snapshot.placed>=1' >/dev/null; then
         break
     fi
@@ -95,7 +104,7 @@ xdotool key s
 sleep .6
 xdotool key q
 wait "$launcher"
-jq -cn --rawfile checkpoint "$save" '{op:"load",$checkpoint}' |
+jq -c '{op:"load",checkpoint}' "$save" |
     "$pkg/bin/pleatwake" stdio | jq -e '.ok and .snapshot.phase=="playing" and .snapshot.placed>=2' >/dev/null
 if grep -Ei 'SCRIPT ERROR|Failed (to load|loading) resource|Could not load|Error loading:|Parse Error|Missing rig' "$log"; then
     echo "The exported game reported a runtime resource or script failure." >&2

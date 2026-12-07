@@ -15,7 +15,7 @@ Each enemy rig has a dedicated `knockout` timeline and an editable **Loose selve
 
 ## Export for the game
 
-Save the native document, then run [the export script](../../tools/art-export.sh) from the repository root:
+For each new rig, add its native document basename and stable rig ID to [rigs.tsv](rigs.tsv), separated by a tab. The shell export and frame import read the same list. Point the actor’s presentation entry at the rig ID. Save the native document, then run [the export script](../../tools/art-export.sh) from the repository root:
 
 ```sh
 ./tools/art-export.sh

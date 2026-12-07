@@ -3,24 +3,57 @@ extends Node
 
 const BUSES := ["Music","Puzzle SFX","Combat SFX","Warning UI","Victory Jingle"]
 ## Assign the same stream to keep its place across screens, or leave a slot silent.
-@export var music_slots: Dictionary[String, AudioStream] = {}
-@onready var score: AudioStreamPlayer = $Score
+@export var playlist: Resource
+@onready var voices: Array[AudioStreamPlayer] = [$Score, $Crossfade]
+var transition: Tween
+var context := ""
+var music_active := false
+@onready var dynamics_bus := AudioServer.get_bus_index("Score Dynamics")
 var cue_map := {}
 var muted := false
 var mixer_initialized := false
 var resting_db := 0.0
 var duck: Tween
 var fade_jingle: Tween
+var jingle: AudioStreamPlayer
 var duck_db := 0.0:
 	set(value):
 		duck_db=value
-		score.volume_db=resting_db+duck_db
+		AudioServer.set_bus_volume_db(dynamics_bus, resting_db + duck_db)
 
 func set_context(id: String) -> void:
-	var stream: AudioStream = music_slots.get(id)
-	if score.stream != stream:
-		score.stop()
-		score.stream = stream
+	if context == id:
+		return
+	context = id
+	if music_active:
+		_transition_score()
+
+func _transition_score() -> void:
+	var stream: AudioStream = playlist.slots.get(context)
+	var incoming: AudioStreamPlayer
+	for voice in voices:
+		if stream and voice.stream == stream and voice.playing:
+			incoming = voice
+			break
+	if stream and not incoming:
+		incoming = voices[0]
+		if incoming.playing and (not voices[1].playing or voices[1].volume_linear < incoming.volume_linear):
+			incoming = voices[1]
+		incoming.stop()
+		incoming.stream = stream
+		incoming.volume_linear = 0
+		incoming.play()
+	if transition:
+		transition.kill()
+	transition = create_tween().set_parallel()
+	for voice in voices:
+		if voice == incoming:
+			transition.tween_property(voice, "volume_linear", 1.0, playlist.fade_seconds)
+		elif voice.playing:
+			transition.tween_property(voice, "volume_linear", 0.0, playlist.fade_seconds)
+			transition.tween_callback(voice.stop).set_delay(playlist.fade_seconds)
+	if not incoming and not voices.any(func(v): return v.playing):
+		transition.kill()
 
 func set_levels(music_db: float, effects_db: float) -> void:
 	# User gain sits after the authored bus mix; changing it cannot erase a warning duck.
@@ -40,18 +73,23 @@ func mix(silent: bool, resting: bool, started: bool) -> void:
 			AudioServer.set_bus_mute(AudioServer.get_bus_index(bus),muted)
 		if muted: cancel_cues()
 	resting_db=-3.0 if resting else 0.0
-	score.volume_db=resting_db+duck_db
-	if started and score.stream and not score.playing:
-		score.play()
+	AudioServer.set_bus_volume_db(dynamics_bus, resting_db + duck_db)
+	if music_active != started:
+		music_active = started
+		if started: _transition_score()
+		else: stop_all()
 
 func cue(key: String) -> void:
 	if muted: return
 	var clip := str(cue_map.get(key,key))
 	var player := get_node_or_null(NodePath("Effects/"+clip)) as AudioStreamPlayer
 	if not player or not player.stream: return
-	if key=="victory":
+	if player == jingle or key == "victory":
 		if fade_jingle: fade_jingle.kill()
-		player.volume_db=0.0
+		if jingle: jingle.volume_db=0.0
+		jingle=null
+	if key=="victory":
+		jingle=player
 	if key=="victory" or key=="warning":
 		if duck: duck.kill()
 		duck=create_tween()
@@ -64,12 +102,12 @@ func cue(key: String) -> void:
 func leave_camp() -> void:
 	# An early deck choice can fade the last notes without delaying the next well.
 	for player in $Effects.get_children():
-		if player!=$Effects/victory: player.stop()
-	if $Effects/victory.playing:
+		if player!=jingle: player.stop()
+	if jingle and jingle.playing:
 		if fade_jingle: fade_jingle.kill()
 		fade_jingle=create_tween()
-		fade_jingle.tween_property($Effects/victory,"volume_db",-40.0,.13)
-		fade_jingle.tween_callback($Effects/victory.stop)
+		fade_jingle.tween_property(jingle,"volume_db",-40.0,.13)
+		fade_jingle.tween_callback(jingle.stop)
 	if duck: duck.kill()
 	duck=create_tween()
 	duck.tween_property(self,"duck_db",0.0,.20)
@@ -83,4 +121,6 @@ func cancel_cues() -> void:
 
 func stop_all() -> void:
 	cancel_cues()
-	score.stop()
+	music_active = false
+	if transition: transition.kill()
+	for voice in voices: voice.stop()

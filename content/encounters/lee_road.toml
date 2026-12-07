@@ -1,0 +1,30 @@
+#:schema ../schemas/encounters.schema.json
+[maps.lee_road]
+starts = ["lee_outfitters"]
+[maps.lee_road.nodes.lee_outfitters]
+kind = "shop"
+visit = "lee_outfitters"
+next = ["flock_watch"]
+
+[maps.lee_road.nodes.flock_watch]
+kind = "battle"
+pool = "lee_patrol"
+coins = 3
+next = ["second_watch", "ferry_crossing"]
+
+[maps.lee_road.nodes.second_watch]
+kind = "elite"
+pool = "lee_patrol"
+coins = 4
+next = ["ferry_crossing"]
+
+[maps.lee_road.nodes.ferry_crossing]
+kind = "event"
+visit = "crossing"
+next = ["mantle_front"]
+
+[maps.lee_road.nodes.mantle_front]
+kind = "boss"
+pool = "mantle_front"
+coins = 0
+next = []

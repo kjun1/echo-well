@@ -33,7 +33,8 @@ theme_override_constants/separation = 7
 [node name="Heading" type="HBoxContainer" parent="Paper/Margin/Content"]
 theme_override_constants/separation = 8
 
-[node name="Heading" type="Label" parent="Paper/Margin/Content/Heading"]
+[node name="ChartTitle" type="Label" parent="Paper/Margin/Content/Heading"]
+unique_name_in_owner = true
 theme_type_variation = &"Title"
 text = "Flight chart"
 size_flags_horizontal = 3

@@ -73,9 +73,20 @@ func observe(s: Dictionary, events: Array, reset_view: bool, reconnecting:=false
 		if caption_tween: caption_tween.kill()
 		if popup_tween: popup_tween.kill()
 		if battle_end.won:
-			if RELIC_ART.is_core(final_hit.get("source","")):
-				_relic_effect(final_hit)
-			%Finish.start(final_hit,s.enemy,ability_names.has(final_hit.get("source")))
+			var source:=str(final_hit.get("source",""))
+			var relic:=RELIC_ART.source(s.relics,source)
+			var pose:="attack"
+			var caption_name:=source.capitalize()
+			for tile in s.tiles:
+				if tile.id==source: caption_name=tile.name
+			if not relic.is_empty():
+				_relic_effect(final_hit,relic)
+				pose=RELIC_ART.pose(relic.style,false)
+				caption_name=relic.name
+			elif ability_names.has(source):
+				pose="technique"
+				caption_name=ability_names[source]
+			%Finish.start(final_hit,s.enemy,pose,caption_name)
 			return
 	# Opening a terminal snapshot (e.g. a reward preview) must not reconstruct a kill or replay music.
 	if s.phase!="playing" and battle_end.is_empty():
@@ -95,7 +106,7 @@ func observe(s: Dictionary, events: Array, reset_view: bool, reconnecting:=false
 		match event.type:
 			"locked":
 				cue.emit("lock")
-				pending = pending.filter(func(c): return c.type=="cascade" or c.get("kind") in ["prime","parry","interrupt","charge"] or RELIC_ART.is_core(c.get("source","")))
+				pending = pending.filter(func(c): return c.type=="cascade" or c.get("kind") in ["prime","parry","interrupt","charge"] or not RELIC_ART.source(s.relics,c.get("source","")).is_empty())
 				if not accent_playing: %Cadence.stop()
 			"clear":
 				if int(event.wave)>1:
@@ -146,18 +157,16 @@ func _ready() -> void:
 	%Finish.caption.connect(_caption)
 	%Finish.reveal.connect(finish_revealed.emit)
 
-func _relic_effect(e: Dictionary) -> void:
-	var edge:bool=e.source=="seam_ripper"
+func _relic_effect(e: Dictionary, relic: Dictionary) -> void:
 	var filling:bool=e.kind=="charge"
-	var tag: String=("bank" if filling else "technique") if edge else ("heal" if filling else "parry")
-	%Hero.act(tag)
+	%Hero.act(RELIC_ART.pose(relic.style,filling))
 	if not filling: %Enemy.act("hit")
 	var hand:Vector2=%HeroMark.position+Vector2(56,-140)
 	var foe:Vector2=%EnemyMark.position+Vector2(-46,-131)
-	%RelicStroke.play(e.source,filling,hand,foe)
-	var resource_name:=tr("Edge") if edge else tr("Dew")
+	%RelicStroke.play(relic.style,filling,hand,foe)
+	var resource_name:String=relic.bank
 	_caption(tr("%s banked") % resource_name if filling else tr("%s spent  /  %d extra damage") % [resource_name,e.amount])
-	cue.emit(("edge" if edge else "dew")+("_bank" if filling else "_spend"))
+	cue.emit(RELIC_ART.cue(relic.style,filling))
 
 func _present() -> void:
 	accent_playing=false
@@ -179,8 +188,9 @@ func _present() -> void:
 		%Hero.act("win" if e.won else "lose",true)
 		%Enemy.act("lose" if e.won else "win",true)
 		return
-	if RELIC_ART.is_core(e.get("source","")) and e.kind in ["charge","damage"]:
-		_relic_effect(e)
+	var relic:=RELIC_ART.source(state.relics,e.get("source",""))
+	if not relic.is_empty() and e.kind in ["charge","damage"]:
+		_relic_effect(e,relic)
 		accent_playing=true
 		%Cadence.start(.44)
 		return

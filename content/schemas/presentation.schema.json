@@ -48,6 +48,13 @@
       },
       "type": "object"
     },
+    "relics": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {},
+      "type": "object"
+    },
     "rewards": {
       "additionalProperties": {
         "type": "string"
@@ -61,12 +68,6 @@
       "type": "object"
     }
   },
-  "required": [
-    "actors",
-    "tiles",
-    "rewards",
-    "cues"
-  ],
   "title": "Presentation",
   "type": "object"
 }

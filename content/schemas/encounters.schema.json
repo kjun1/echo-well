@@ -45,6 +45,47 @@
       ],
       "type": "object"
     },
+    "Expedition": {
+      "additionalProperties": false,
+      "properties": {
+        "difficulty": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "map": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "map",
+        "difficulty"
+      ],
+      "type": "object"
+    },
+    "Map": {
+      "additionalProperties": false,
+      "properties": {
+        "nodes": {
+          "additionalProperties": {
+            "$ref": "#/$defs/MapNode"
+          },
+          "type": "object"
+        },
+        "starts": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "starts",
+        "nodes"
+      ],
+      "type": "object"
+    },
     "MapNode": {
       "oneOf": [
         {
@@ -58,13 +99,13 @@
               "const": "battle",
               "type": "string"
             },
-            "stage": {
+            "pool": {
               "type": "string"
             }
           },
           "required": [
             "kind",
-            "stage",
+            "pool",
             "coins"
           ],
           "type": "object"
@@ -80,13 +121,13 @@
               "const": "elite",
               "type": "string"
             },
-            "stage": {
+            "pool": {
               "type": "string"
             }
           },
           "required": [
             "kind",
-            "stage",
+            "pool",
             "coins"
           ],
           "type": "object"
@@ -102,71 +143,62 @@
               "const": "boss",
               "type": "string"
             },
-            "stage": {
+            "pool": {
               "type": "string"
             }
           },
           "required": [
             "kind",
-            "stage",
+            "pool",
             "coins"
           ],
           "type": "object"
         },
         {
           "properties": {
-            "choices": {
-              "items": {
-                "$ref": "#/$defs/VisitChoice"
-              },
-              "type": "array"
-            },
             "kind": {
               "const": "shop",
               "type": "string"
+            },
+            "visit": {
+              "type": "string"
             }
           },
           "required": [
             "kind",
-            "choices"
+            "visit"
           ],
           "type": "object"
         },
         {
           "properties": {
-            "choices": {
-              "items": {
-                "$ref": "#/$defs/VisitChoice"
-              },
-              "type": "array"
-            },
             "kind": {
               "const": "rest",
               "type": "string"
-            }
-          },
-          "required": [
-            "kind",
-            "choices"
-          ],
-          "type": "object"
-        },
-        {
-          "properties": {
-            "choices": {
-              "items": {
-                "$ref": "#/$defs/VisitChoice"
-              },
-              "type": "array"
             },
-            "kind": {
-              "const": "event",
+            "visit": {
               "type": "string"
             }
           },
           "required": [
             "kind",
-            "choices"
+            "visit"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "event",
+              "type": "string"
+            },
+            "visit": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "visit"
           ],
           "type": "object"
         }
@@ -196,17 +228,42 @@
           "minimum": 0,
           "type": "integer"
         },
-        "rewards": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
+        "reward_pool": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
         "enemy",
-        "gravity",
-        "rewards"
+        "gravity"
+      ],
+      "type": "object"
+    },
+    "StageCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "min_battle": {
+          "default": 1,
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "min_difficulty": {
+          "default": 0,
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "stage": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "stage"
       ],
       "type": "object"
     },
@@ -224,6 +281,10 @@
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
+        },
+        "exit": {
+          "default": false,
+          "type": "boolean"
         },
         "heal": {
           "default": 0,
@@ -268,9 +329,33 @@
       },
       "type": "object"
     },
-    "nodes": {
+    "maps": {
       "additionalProperties": {
-        "$ref": "#/$defs/MapNode"
+        "$ref": "#/$defs/Map"
+      },
+      "type": "object"
+    },
+    "plans": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Expedition"
+      },
+      "type": "object"
+    },
+    "reward_pools": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "type": "object"
+    },
+    "stage_pools": {
+      "additionalProperties": {
+        "items": {
+          "$ref": "#/$defs/StageCandidate"
+        },
+        "type": "array"
       },
       "type": "object"
     },
@@ -279,14 +364,17 @@
         "$ref": "#/$defs/Stage"
       },
       "type": "object"
+    },
+    "visits": {
+      "additionalProperties": {
+        "items": {
+          "$ref": "#/$defs/VisitChoice"
+        },
+        "type": "array"
+      },
+      "type": "object"
     }
   },
-  "required": [
-    "nodes",
-    "stages",
-    "enemies",
-    "intents"
-  ],
   "title": "Encounters",
   "type": "object"
 }

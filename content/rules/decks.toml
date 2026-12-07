@@ -1,0 +1,6 @@
+#:schema ../schemas/rules.schema.json
+[decks.migration]
+patterns = ["crossgrain", "bud", "thorn", "razor", "crease", "blossom"]
+
+[decks.cutting]
+patterns = ["razor", "crossgrain", "thorn", "crease", "wing"]

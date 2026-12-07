@@ -19,11 +19,9 @@ func cancel() -> void:
 	%EnemyMotion.modulate.a=1
 	%FinishStamp.hide()
 
-func start(final_hit:Dictionary, foe_name:String, is_technique:bool) -> void:
+func start(final_hit:Dictionary, foe_name:String, pose:String, source_name:String) -> void:
 	cancel()
 	running=true
-	var source:=str(final_hit.get("source","cut"))
-	var pose:="parry" if source=="dew_spindle" else ("technique" if is_technique or source=="seam_ripper" else "attack")
 	_impact_frame(%Hero,pose)
 	_impact_frame(%Enemy,"hit")
 	%EnemyMotion.position=Vector2(6,-2)
@@ -36,7 +34,7 @@ func start(final_hit:Dictionary, foe_name:String, is_technique:bool) -> void:
 	%Popup.visible=not final_hit.is_empty()
 	%FinishText.text=tr("FOE_DEFEATED") % foe_name
 	%FinishStamp.show()
-	caption.emit(tr("FINAL_HIT") % str(final_hit.get("source","cut")).capitalize())
+	caption.emit(tr("FINAL_HIT") % source_name)
 	cue.emit("defeat")
 
 	var clip_time:=_knockout_length()

@@ -47,7 +47,7 @@ jobs:
             flags+=(--prerelease --latest=false)
           fi
           cat > "$RUNNER_TEMP/notes.md" <<EOF_NOTES
-          **Complete Run:** Take Neri or Lio from the title to the Long Mantle. Chart a route, solve the loom fights, collect a camp reward, mend at the loft, salvage the signal kite or trade at the market. Inspect your pack, save a crossing, and come back to it before the final front.
+          **Product Structure:** Pick a crew and a chart, or let the seed choose. Try different matching rules and patterns, combine relics, and spend coins on individual upgrades. Run history, kit unlocks, display, sound and control settings persist between crossings. The two charts, their encounters and service inventories are authored separately.
 
           **Linux x86_64:** Download the archive and its checksum. Run \`sha256sum -c $archive.sha256\`, extract the archive and run \`./play.sh\`. The standalone Godot Linux player, resource pack and Rust battle runtime are included; no editor or authoring applications are needed. See the [player guide](https://github.com/$GH_REPO/blob/$RELEASE_TAG/docs/PLAY.md) for controls and system requirements.
           The provisional battle score is unchanged. Wurlitzer EP200 v1.1 recordings by Greg Sullivan, SFZ mapping and corrections by kinwie, selected and adapted to SF2 for Pleatwake, CC BY 3.0 Unported. [Full sample credits, changes and licenses](https://github.com/$GH_REPO/blob/$RELEASE_TAG/authoring/music/samples/CREDITS.txt). Windows and macOS are not packaged.

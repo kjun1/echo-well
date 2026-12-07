@@ -17,24 +17,32 @@ Unpack the Linux x86_64 archive and run `./play.sh` inside it. The package inclu
 | B | Inspect your build from the chart or pause menu |
 | 1–4 or click | Take the corresponding reward between fights |
 
+On a controller, use the D-pad to navigate menus, **A** to select and **B** to go back. On the chart the D-pad cycles between open destinations, **Y** inspects the build and **A** travels. In combat, steer with left/right, lower with down, flip with **X** and lock with **A**. Press **Start** to pause.
+
 ## Choose a crew and plot a route
 
 - **Neri · Seam-runner** starts with 28 HP, room for 8 guard, the six-pair Migration Pack, Thread Catch and Bias Cut. Fold corners give her a way to prepare for a later attack.
-- **Lio · Sail-cutter** starts with 24 HP, room for 6 guard and the five-pair Cutter’s Pack. First Shear adds 1 damage when Cut clears in the first wave of a lock. Lio does not start with Neri’s parry.
+- **Lio · Sail-cutter** starts with 24 HP, room for 6 guard and the five-piece Cutter’s Pack, including a horizontal wing, and a Dew Spindle. First Shear adds 1 damage when an attack tile clears in the first wave of a lock. Lio does not start with Neri’s parry.
 
-Each starts with 2 coins. On the crew picker or chart, press a numbered choice then **Enter** to confirm, or use the mouse. Select an available destination on the chart and travel to it. The first fight at **Selvedge Shoal** pays 2 coins and a camp reward. Next, the **Mending Loft** lets you rest, while **Crossgrain Reach** offers a fight and a purse. At the **Stranded Signal Kite**, you can give up HP for coins, pay to alter a deck entry, or pass. **Breakwater Reef** is an optional elite fight with a larger purse. At **Thread Market**, make one purchase or leave for free. The market leads to the boss; not every crossing visits every node.
+Neri and Lio start with 2 coins. Choose a chart on the crew picker, or leave **Chart by seed** selected. On the windward chart, the opening fight at Selvedge Shoal leads to the Mending Loft or Crossgrain Reach. The lee passage starts with an outfitter, then a patrol whose opponent can vary. On either chart, select a connected destination and travel to it. Your route determines which enemies, rewards and services you see.
 
-An enemy defeat pays once. A stop resolves one choice, then closes; you cannot revisit it to farm coins. Look at the build and your current health before committing. Winning the final encounter or losing a fight brings you to results. Retry to begin fresh, or return to title.
+An enemy defeat pays once. A rest or event resolves once. In a shop, each purchase marks that item sold; choose Leave when you are ready to travel. Look at the build and your current health before committing. Winning the final encounter or losing a fight brings you to results. Retry to begin fresh, or return to title.
 
 ## Suspend and change settings
 
-Use the pause menu to **save and return to the title**. Continue reopens an unfinished crossing. On Linux the active slot is `journey.save` under Godot’s user data directory for Pleatwake (normally `~/.local/share/godot/app_userdata/Pleatwake/`). The last finished voyage and sound preferences are separate from this slot. A new journey starts with its selected kit rather than the previous wallet or equipment. Settings are separate: muting the game or adjusting the music and effects levels persists independently of the chosen crew. Incompatible saves are reported rather than converted into a different expedition. After a finished crossing, the title shows the last result instead of offering to continue that finished game.
+Use **Save & return to title** or **Save & quit** in the pause menu to suspend a crossing. **Continue** reopens that checkpoint; a mid-battle save resumes paused. Choosing **Set out** with a checkpoint already present asks before replacing it. Incompatible checkpoints stay on disk until you discard or replace them.
+
+Under **Voyage log & checkpoint** on the title screen, you can review wins and losses, see available crew and kits, or discard an unfinished crossing without erasing history. If the profile cannot be read, this screen offers a separate **Back up & reset unreadable profile** action. It keeps the original in the same directory and starts fresh voyage records without touching your checkpoint or settings. Finish one voyage, win or lose, to unlock Lio’s Outrider kit. **Retry** starts a fresh crossing with the same chart and kit, not the previous build.
+
+Open **Settings** from the title or pause menu. Change the master, music and effects levels; the bottom of each slider switches that channel off. Choose a window size or turn fullscreen on. To rebind a combat action, select its key, then press the replacement; Esc cancels. Restoring the default keys also restores the alternate keyboard bindings.
+
+On Linux, `journey.save` (the active run), `profile.json` (completed voyages and unlocks) and `preferences.cfg` are in Godot’s Pleatwake user directory, normally `~/.local/share/godot/app_userdata/Pleatwake/`.
 
 ## Read the loom and the opponent
 
-Link **three or more tiles of the same kind** by their sides. An L shape counts; a diagonal alone does not. All groups in a wave clear together. Tiles fall into the gaps and may clear again. The next wave multiplies the effect of each tile by its wave number.
+Link tiles of the same kind by their sides: **three** with Neri’s Threadwork rule, **two** with Lio’s Quick Stitch. An L shape counts; a diagonal alone does not. All groups in a wave clear together. Tiles fall into the gaps and may clear again. The next wave multiplies the effect of each tile by its wave number.
 
-- **Cut** strikes the enemy. A Cut clear on the due lock interrupts a forecast marked interruptible, including the Hem Heron’s **Long Lunge** and the Reef Mite’s **Surf Shear**.
+- **Cut** and **Gale** strike the enemy. Each matches only its own kind. Clearing either on the due lock interrupts a forecast marked interruptible, including the Hem Heron’s **Long Lunge** and the Reef Mite’s **Surf Shear**.
 - **Fold** adds guard, up to the leader’s limit. Neri's **Bias Cut** also strikes for twice the wave number if Fold clears on the pair when the enemy is about to attack.
 - **Bloom** mends the leader, up to their starting maximum HP. Health carries forward, so a heal before a finishing blow can help in the next fight.
 
@@ -56,7 +64,7 @@ Only Neri starts with Thread Catch. She can hold one Catch. A Catch first earned
 
 ## Tailor your pattern deck
 
-Each crew has its own starting deck. Each entry is drawn once per shuffled bag, including entries with identical tile patterns; when a bag runs out it is refilled from the deck. The preview is a real draw, not a promise of a particular random color.
+Each crew has its own starting deck. Each entry is drawn once per shuffled bag, including entries with identical tile patterns; when a bag runs out it is refilled from the deck. The preview shows the committed next draw and its shape. Most patterns fall in a column. Lio’s Wing carries Gale and Bloom side by side: flip swaps left and right, and each tile settles onto its own column at lock. Wing also strikes for 1 bonus damage if its landing starts a clear.
 
 ## Choose a build
 
@@ -71,6 +79,6 @@ Each relic holds one charge. A lock that spends it cannot recharge it, even duri
 
 At later camps you can take an offered deck edit rather than an upgrade: **Razor Pleat** adds Cut/Cut; **Dawn Patch** adds Bloom/Bloom; **Cross Stitch** changes an entry to Fold/Fold. Read the before/after pair on the offer. Adding a pair means you see it in each bag, but it takes longer to cycle through the other entries. An upgrade alone leaves the bag unchanged.
 
-Defeat **The Long Mantle** to finish the crossing. A new run starts with the original deck and neither relic.
+Defeat **The Long Mantle** to finish the crossing. A new run starts with the selected kit’s original deck and relics. Two base relics can be held together; each banks and spends its own charge. At the lee outfitter, honing one owned pattern adds 2 damage on its first-wave clear without changing other copies. The outfitter also offers First Shear to crews that have not learned it. At the ferry crossing, you can trade away Dew Spindle and its attached upgrade for coins.
 
 Music sample attributions and applicable terms are included under `licenses/music/` in the Linux package.

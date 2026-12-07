@@ -23,6 +23,7 @@ struct Campaign {
     deck_id: String,
     next_entry_id: u32,
     loadout: String,
+    run_id: String,
     dev_preview: bool,
     stage_id: Option<String>,
     node: Option<String>,
@@ -45,8 +46,11 @@ struct Campaign {
 }
 
 impl Campaign {
-    fn new(seed: u64, launch: &Launch, loadout: &str) -> Result<Self, String> {
+    fn new(seed: u64, launch: &Launch, loadout: &str, run_id: &str) -> Result<Self, String> {
         let content = launch.content.clone();
+        if !content.encounters.plans.contains_key(run_id) {
+            return Err(format!("unknown expedition '{run_id}'"));
+        }
         let kit = content
             .rules
             .loadouts
@@ -67,10 +71,13 @@ impl Campaign {
             placed: 0,
             draw_id: 0,
             gravity_in: 0,
-            build: Build::default(),
+            build: Build {
+                abilities: content.hero(&kit.hero).abilities.clone(),
+                relics: kit.relics.clone(),
+            },
             health: Health {
                 hero_id: kit.hero.clone(),
-                relic_ready: false,
+                charged: BTreeSet::new(),
                 catch_ready: false,
                 hp: max_hp,
                 max_hp,
@@ -85,6 +92,7 @@ impl Campaign {
             route: launch.route.clone(),
             deck_id,
             loadout: loadout.into(),
+            run_id: run_id.into(),
             coins: kit.start_coins,
             dev_preview: launch.is_preview,
             stage_id: None,
@@ -118,7 +126,7 @@ impl Campaign {
         self.placed = 0;
         self.health.guard = 0;
         self.health.catch_ready = false;
-        self.health.relic_ready = false;
+        self.health.charged.clear();
         self.health.enemy_hp = self.foe().hp;
         self.supply = Supply::new(self.supply.entries.clone(), self.seed, index);
         self.preview = None;
@@ -131,16 +139,36 @@ impl Campaign {
         self.preview = None;
         self.health.guard = 0;
         self.health.catch_ready = false;
-        self.health.relic_ready = false;
+        self.health.charged.clear();
         self.health.enemy_hp = 0;
     }
+    fn map(&self) -> &crate::content::Map {
+        &self.content.encounters.maps[&self.content.encounters.plans[&self.run_id].map]
+    }
+
+    fn select_stage(&self, pool: &str, node: &str) -> String {
+        let difficulty = self.content.encounters.plans[&self.run_id].difficulty;
+        let battle = self.battle + 1;
+        let eligible: Vec<_> = self.content.encounters.stage_pools[pool]
+            .iter()
+            .filter(|entry| entry.min_difficulty <= difficulty && entry.min_battle <= battle)
+            .collect();
+        // Salt each stop independently: visiting a shop never consumes a combat draw.
+        let ticket = node.bytes().fold(self.seed, |value, byte| {
+            (value ^ u64::from(byte)).wrapping_mul(0x100000001b3)
+        });
+        eligible[(crate::battle::mix(ticket) % eligible.len() as u64) as usize]
+            .stage
+            .clone()
+    }
+
     fn destinations(&self) -> &[String] {
         if self.dev_preview || self.phase != Phase::Map {
             return &[];
         }
         match &self.node {
-            None => &self.content.rules.run.starts,
-            Some(id) => &self.content.encounters.nodes[id].next,
+            None => &self.map().starts,
+            Some(id) => &self.map().nodes[id].next,
         }
     }
     fn reachable_stops(&self) -> BTreeSet<&str> {
@@ -149,18 +177,13 @@ impl Campaign {
             return reachable;
         }
         let exits = match &self.node {
-            Some(id) => &self.content.encounters.nodes[id].next,
-            None => &self.content.rules.run.starts,
+            Some(id) => &self.map().nodes[id].next,
+            None => &self.map().starts,
         };
         let mut pending: Vec<_> = exits.iter().map(String::as_str).collect();
         while let Some(id) = pending.pop() {
             if reachable.insert(id) {
-                pending.extend(
-                    self.content.encounters.nodes[id]
-                        .next
-                        .iter()
-                        .map(String::as_str),
-                );
+                pending.extend(self.map().nodes[id].next.iter().map(String::as_str));
             }
         }
         reachable
@@ -173,11 +196,11 @@ impl Campaign {
         }
         self.node = Some(id.to_owned());
         self.visited.push(id.to_owned());
-        match &self.content.encounters.nodes[id].kind {
-            NodeKind::Battle { stage, .. }
-            | NodeKind::Elite { stage, .. }
-            | NodeKind::Boss { stage, .. } => {
-                let stage = stage.clone();
+        match &self.map().nodes[id].kind {
+            NodeKind::Battle { pool, .. }
+            | NodeKind::Elite { pool, .. }
+            | NodeKind::Boss { pool, .. } => {
+                let stage = self.select_stage(pool, id);
                 self.begin_fight(&stage, self.battle + 1);
                 Ok(Some(self.spawn()))
             }
@@ -199,13 +222,13 @@ impl Campaign {
         if !matches!(self.phase, Phase::Shop | Phase::Rest | Phase::Event) {
             return Vec::new();
         }
-        let choices = match &self.content.encounters.nodes[self.node.as_ref().unwrap()].kind {
-            NodeKind::Shop { choices }
-            | NodeKind::Rest { choices }
-            | NodeKind::Event { choices } => choices,
+        let visit = match &self.map().nodes[self.node.as_ref().unwrap()].kind {
+            NodeKind::Shop { visit } | NodeKind::Rest { visit } | NodeKind::Event { visit } => {
+                visit
+            }
             _ => return Vec::new(),
         };
-        choices
+        self.content.encounters.visits[visit]
             .iter()
             .map(|choice| {
                 let offer = choice.reward.as_ref().and_then(|id| {
@@ -221,14 +244,21 @@ impl Campaign {
                 let heal = choice
                     .heal
                     .min(self.health.max_hp - self.health.hp.saturating_sub(choice.hp_cost));
+                let purchased = self.phase == Phase::Shop
+                    && self.visit_log.iter().any(|purchase| {
+                        self.node.as_ref() == Some(&purchase.node) && purchase.choice == choice.id
+                    });
                 VisitView {
+                    purchased,
+                    exit: choice.exit,
                     id: choice.id.clone(),
                     name: self.content.text("choice", &choice.id).into(),
                     description: self
                         .content
                         .text("choice", &format!("{}.description", choice.id))
                         .into(),
-                    enabled: payable
+                    enabled: !purchased
+                        && payable
                         && (choice.reward.is_none() || offer.is_some())
                         && (choice.cost == 0
                             || choice.heal == 0
@@ -261,6 +291,10 @@ impl Campaign {
         if let Some(offer) = choice.offer {
             self.accept_offer(offer);
         }
+        if self.phase == Phase::Shop && choice.exit {
+            self.return_to_map();
+            return Ok(());
+        }
         self.visit_log.push(VisitResult {
             node: node.into(),
             choice: id.into(),
@@ -269,7 +303,9 @@ impl Campaign {
             hp_delta,
             coin_delta,
         });
-        self.return_to_map();
+        if self.phase != Phase::Shop {
+            self.return_to_map();
+        }
         Ok(())
     }
     fn accept_offer(&mut self, offer: Offer) {
@@ -277,6 +313,15 @@ impl Campaign {
             self.next_entry_id += 1;
         }
         self.supply.entries = offer.deck_after;
+        match self.content.rules.rewards.get(&offer.id) {
+            Some(crate::content::Edit::Learn { ability }) => {
+                self.build.abilities.push(ability.clone())
+            }
+            Some(crate::content::Edit::Dismantle { relic }) => {
+                self.build.dismantle(relic, &self.content)
+            }
+            _ => {}
+        }
         if let Some(grant) = offer.grant {
             self.build.acquire(&grant.id, &self.content);
         }
@@ -289,6 +334,8 @@ impl Campaign {
         Piece {
             id: self.draw_id,
             entry_id: entry.id,
+            shape: entry.shape,
+            power: entry.power,
             x: SPAWN_X,
             y: 0,
             tiles: entry.tiles,
@@ -307,14 +354,14 @@ impl Campaign {
             usize::from(self.battle) == self.route.len()
         } else {
             matches!(
-                self.content.encounters.nodes[self.node.as_ref().unwrap()].kind,
+                self.map().nodes[self.node.as_ref().unwrap()].kind,
                 NodeKind::Boss { .. }
             )
         };
         if won && let Some(node) = &self.node {
             self.coins = self
                 .coins
-                .saturating_add(node_kind(&self.content.encounters.nodes[node].kind).1);
+                .saturating_add(node_kind(&self.map().nodes[node].kind).1);
         }
         self.phase = if !won {
             Phase::Lost
@@ -365,12 +412,14 @@ fn node_kind(kind: &NodeKind) -> (&'static str, u32) {
     }
 }
 
-fn ability_views(content: &Content, hero: &str) -> Vec<AbilityView> {
-    content
-        .hero(hero)
-        .abilities
+fn ability_views(content: &Content, abilities: &[String]) -> Vec<AbilityView> {
+    abilities
         .iter()
         .map(|id| AbilityView {
+            banks_catch: matches!(
+                content.rules.abilities[id],
+                crate::content::Ability::FoldCornerCatch {}
+            ),
             id: id.clone(),
             name: content.text("ability", id).into(),
             description: content.rules.abilities[id]
@@ -398,13 +447,23 @@ impl Game {
     }
 
     pub fn start(seed: u64, launch: &Launch) -> Self {
-        Self::start_with_loadout(seed, launch, &launch.content.rules.run.default_loadout)
-            .expect("validated default loadout")
+        Self::start_with_loadout(
+            seed,
+            launch,
+            &launch.content.rules.run.default_loadout,
+            launch.plan_for(seed),
+        )
+        .expect("validated default loadout")
     }
 
-    pub fn start_with_loadout(seed: u64, launch: &Launch, loadout: &str) -> Result<Self, String> {
+    pub fn start_with_loadout(
+        seed: u64,
+        launch: &Launch,
+        loadout: &str,
+        run: &str,
+    ) -> Result<Self, String> {
         let mut world = World::new();
-        let mut run = Campaign::new(seed, launch, loadout)?;
+        let mut run = Campaign::new(seed, launch, loadout, run)?;
         let piece = if launch.reward {
             run.health.enemy_hp = 0;
             run.finish(true);
@@ -454,6 +513,7 @@ impl Game {
             .map(|(id, t)| {
                 let view = &cdata.presentation.tiles[id];
                 TileView {
+                    effect: t.effect,
                     id: id.clone(),
                     code: t.code,
                     name: cdata.text("tile", id).into(),
@@ -464,16 +524,18 @@ impl Game {
             })
             .collect();
         tiles.sort_by_key(|t| t.code);
-        let (edge_ready, dew_ready) = c.build.flags(c.health.relic_ready, cdata);
+        let puzzle_id = &cdata.hero(hero_id).puzzle;
         let reachable = c.reachable_stops();
         Snapshot {
+            puzzle_name: cdata.text("puzzle", puzzle_id).into(),
+            match_size: cdata.rules.puzzles[puzzle_id].match_size,
             loadout_id: c.loadout.clone(),
             coins: c.coins,
             node_id: c.node.clone(),
             visit_choices: c.visit_choices(),
             visit_log: c.visit_log.clone(),
-            map_nodes: cdata
-                .encounters
+            map_nodes: c
+                .map()
                 .nodes
                 .iter()
                 .map(|(id, node)| {
@@ -509,24 +571,41 @@ impl Game {
                     guard_cap: cdata.hero(&kit.hero).guard_cap,
                     start_coins: kit.start_coins,
                     deck: cdata.entries(&kit.deck),
-                    abilities: ability_views(cdata, &kit.hero),
+                    abilities: ability_views(cdata, &cdata.hero(&kit.hero).abilities),
+                    puzzle_name: cdata.text("puzzle", &cdata.hero(&kit.hero).puzzle).into(),
+                    match_size: cdata.rules.puzzles[&cdata.hero(&kit.hero).puzzle].match_size,
+                    hero_unlock_after_runs: cdata.hero(&kit.hero).unlock_after_runs,
+                    unlock_after_runs: kit.unlock_after_runs,
+                    relics: kit.relics.iter().map(|id| cdata.relic_view(id)).collect(),
                 })
                 .collect(),
-            edge_ready,
-            dew_ready,
+            charged_relics: c.health.charged.iter().cloned().collect(),
             relics: c
                 .build
-                .base
+                .relics
                 .iter()
-                .chain(&c.build.upgrade)
                 .map(|id| cdata.relic_view(id))
                 .collect(),
-            run_id: cdata.rules.run.id.clone(),
-            run_name: cdata.text("run", &cdata.rules.run.id).into(),
+            runs: cdata
+                .rules
+                .run
+                .plans
+                .iter()
+                .map(|id| crate::model::RunView {
+                    id: id.clone(),
+                    name: cdata.text("run", id).into(),
+                })
+                .collect(),
+            run_id: c.run_id.clone(),
+            run_name: cdata.text("run", &c.run_id).into(),
             deck_name: cdata.text("deck", &c.deck_id).into(),
             hero_tint: cdata.presentation.actors[hero_id].tint.clone(),
             deck_id: c.deck_id.clone(),
-            front_count: c.route.len() as u8,
+            front_count: if c.dev_preview {
+                c.route.len() as u8
+            } else {
+                cdata.front_count(&cdata.encounters.plans[&c.run_id].map)
+            },
             stage_id: stage_id.into(),
             stage_name: if stage_id.is_empty() {
                 String::new()
@@ -550,11 +629,11 @@ impl Game {
                 .map(|a| a.tint.clone())
                 .unwrap_or_else(|| "#ffffff".into()),
             tiles,
-            abilities: ability_views(cdata, hero_id),
+            abilities: ability_views(cdata, &c.build.abilities),
             cues: cdata.presentation.cues.clone(),
             board: board.rows(),
             active,
-            next: c.preview,
+            next: c.preview.clone(),
             landing_y: active.map(|p| board.landing(p)),
             tick: c.tick,
             placed: c.placed,
@@ -670,7 +749,7 @@ fn advance(
                 }
                 c.gravity_in = c.interval();
             }
-            if loom.0.fits(p.x, p.y + 1) {
+            if loom.0.fits(p.x, p.y + 1, p.shape) {
                 p.y += 1;
             } else {
                 turn.lock = true;
@@ -705,7 +784,11 @@ fn settle(
         Some("foe_defeated")
     } else if c.health.hp == 0 {
         Some("hero_down")
-    } else if !loom.0.fits(SPAWN_X, 0) {
+    } else if !loom.0.fits(
+        SPAWN_X,
+        0,
+        c.preview.as_ref().expect("playing has a preview").shape,
+    ) {
         Some("entrance_blocked")
     } else {
         None

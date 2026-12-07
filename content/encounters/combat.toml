@@ -1,0 +1,30 @@
+#:schema ../schemas/encounters.schema.json
+[stages.shoal]
+enemy = "kite_mite"
+gravity = 12
+reward_pool = "shoal"
+[stages.reach]
+enemy = "hem_heron"
+gravity = 10
+reward_pool = "reach"
+[stages.reef]
+enemy = "reef_mite"
+gravity = 10
+reward_pool = "reef"
+[stages.mantle_front]
+enemy = "long_mantle"
+gravity = 8
+
+
+
+[stage_pools]
+shoal = [{ stage = "shoal" }]
+reach = [{ stage = "reach" }]
+reef = [{ stage = "reef" }]
+mantle_front = [{ stage = "mantle_front" }]
+lee_patrol = [{stage = "shoal"}, {stage = "reach", min_difficulty = 1}, {stage = "reef", min_battle = 2}]
+
+[reward_pools]
+shoal = ["seam_ripper","dew_spindle","remove_entry"]
+reach = ["add_cut","remove_entry","seam_ripper","dew_spindle","crosscut","rainstitch"]
+reef = ["sun_patch","rebind_fold","seam_ripper","dew_spindle","crosscut","rainstitch"]

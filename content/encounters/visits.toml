@@ -1,0 +1,29 @@
+#:schema ../schemas/encounters.schema.json
+[visits]
+mending_loft = [
+  { id = "patch_cloak", heal = 5 },
+  { id = "deep_mend", cost = 3, heal = 12 },
+  { id = "leave_loft" },
+]
+signal_kite = [
+  { id = "salvage_spool", hp_cost = 3, coins = 4 },
+  { id = "lash_rigging", cost = 2, reward = "rebind_fold" },
+  { id = "let_it_pass" },
+]
+thread_market = [
+  { id = "buy_razor", cost = 7, reward = "add_cut" },
+  { id = "buy_bloom", cost = 6, reward = "sun_patch" },
+  { id = "buy_mend", cost = 4, heal = 9 },
+  { id = "leave_market", exit = true },
+]
+lee_outfitters = [
+  { id = "hone_at_loom", cost = 1, reward = "hone_pattern" },
+  { id = "shear_lesson", cost = 1, reward = "learn_shear" },
+  { id = "buy_mend", cost = 2, heal = 5 },
+  { id = "leave_market", exit = true },
+]
+crossing = [
+  { id = "trade_spindle", reward = "unthread_spindle", coins = 5 },
+  { id = "salvage_spool", hp_cost = 2, coins = 3 },
+  { id = "let_it_pass" },
+]

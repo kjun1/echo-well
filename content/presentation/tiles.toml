@@ -1,0 +1,6 @@
+#:schema ../schemas/presentation.schema.json
+[tiles]
+gale = { icon = "diamond", color = "#86d8f0" }
+cut = { icon = "slash", color = "#fd886c" }
+fold = { icon = "chevron", color = "#cced75" }
+bloom = { icon = "rosette", color = "#c8b7ea" }

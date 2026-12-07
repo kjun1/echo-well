@@ -40,7 +40,7 @@ From the repository root: `devcontainer up --workspace-folder .` then `devcontai
 | [TOML content and English text](../content/README.md) | `just check`; preview the affected front | Rust types and generated JSON Schemas validate shape. Semantic checks catch broken IDs, missing translations and impossible edits. The shipping runtime embeds its catalog. |
 | [Godot project](../frontend/) | `just editor` | Edit the real battle scene, HUD, theme, audio buses, actors and animations; keep HP, intents, eligible rewards and rule resolution in Rust. |
 
-For a composer handoff, the player loads `res://assets/audio/battle.ogg`. On a score change, preserve that path, check the loop seam, set the OGG import's BPM/beat count/beats per bar to the new arrangement, and update [sample credits](../authoring/music/samples/CREDITS.txt) for the recordings actually used. Preview at play level under an incoming warning and a build strike, then mute the sound: neither BGM playback nor a cue ending changes the simulation.
+Assign the composer’s imported AudioStream to a slot in the [score playlist](../frontend/audio/playlist.tres). Set looping in the stream import and update [sample credits](../authoring/music/samples/CREDITS.txt) for the recordings actually used. Preview at play level under an incoming warning and a build strike, then mute the sound: neither BGM playback nor a cue ending changes the simulation.
 
 `just asset-export` runs both creative exports. `just play` and previews import the runtime resources before opening the player. GDScript and Rust are not drawing/DAW source formats. For an additional tool such as Krita, Inkscape or Ardour, introduce a real source and its export path when there is a concrete production need.
 
@@ -61,8 +61,10 @@ Use `just build` for the headless runtime, `just check` for rules/content, and `
 
 ## Editing the expedition player
 
-The application shell switches among the Godot scenes in [journey/](../frontend/journey/). The chart reads the runtime's nodes, exits and availability; edit the authored route and service transactions in [content/](../content/README.md), not in the chart's drawing or input code. Check a new crew in the picker and in a real battle. Actor keys select [SpriteFrames rigs](../frontend/actors/rigs.tres); the stage sky gradient comes from the [arena scene](../frontend/arena/arena.tscn), independently of the opponent's tint. Screens share the [game theme](../frontend/ui/game_theme.tres).
+The application shell switches among the Godot scenes in [journey/](../frontend/journey/). The chart reads the runtime's nodes, exits and availability; edit the authored route and service transactions in [content/](../content/README.md), not in the chart's drawing or input code. Check a new crew in the picker and in a real battle. Actor keys select [SpriteFrames rigs](../frontend/actors/rigs.tres); the stage sky gradient comes from the [sky scene](../frontend/arena/sky.tscn), independently of the opponent's tint. Screens share the [game theme](../frontend/ui/game_theme.tres).
 
-Assign an AudioStream per screen context on [Soundscape](../frontend/audio/soundscape.tscn). Empty slots are silent. Battle and camp currently share the provisional loop without restarting it. Music and effects preference trims act after the authored bus levels; mute and warning ducking remain separate.
+Shop, event and rest have individual inherited scenes based on the shared service view. Replace a scene in the [waypoint router](../frontend/journey/visit.tscn) to change just that experience. Set the font in the shared theme.
+
+Battle, boss and camp initially share the provisional stream without restarting it. Different assignments crossfade; empty slots fade to silence. Preview a slot with `just preview music boss`. Gain on the master, music and effects buses stays independent of the score transition and warning duck.
 
 Use `xvfb-run -a just scene-check` on a headless host. It uses a disposable profile because it exercises Continue and invalid saves. The Linux package smoke launches the player twice: it enters a fight through title, crew and chart; saves, quits, continues in a fresh process and verifies another lock reached the checkpoint.

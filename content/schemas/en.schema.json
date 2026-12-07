@@ -9,9 +9,6 @@
       "type": "object"
     }
   },
-  "required": [
-    "text"
-  ],
   "title": "English",
   "type": "object"
 }
