@@ -238,6 +238,89 @@
           <note pos="97" key="50" len="23" vol="39" pan="0" pitch="0" />
         </pattern>
       </track>
+      <track type="0" name="Edge ready / wire drawn taut" muted="0" solo="0">
+        <instrumenttrack vol="51" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="1" vol0="48" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="2" vol1="26" coarse1="12" finel1="0" finer1="0" pan1="0" wavetype2="0" vol2="26" coarse2="19" finel2="0" finer2="0" pan2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="0" fcut="5570" fres="0.77">
+            <elvol amt="1" pdel="0" att="0.004" hold="0" dec="0.102" sustain="0.26" rel="0.066" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Edge ready / wire drawn taut" pos="2304" len="192" steps="16" muted="0">
+          <note pos="0" key="64" len="5" vol="87" pan="0" pitch="0" />
+          <note pos="7" key="69" len="11" vol="95" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="Edge strike / shear and release" muted="0" solo="0">
+        <instrumenttrack vol="46" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="2" vol0="55" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="1" vol1="32" coarse1="7" finel1="0" finer1="0" pan1="0" wavetype2="6" vol2="13" coarse2="12" finel2="0" finer2="0" pan2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="0" fcut="5800" fres="0.77">
+            <elvol amt="1" pdel="0" att="0.001" hold="0" dec="0.075" sustain="0.1" rel="0.052" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Edge strike / shear and release" pos="2496" len="192" steps="16" muted="0">
+          <note pos="0" key="82" len="3" vol="88" pan="0" pitch="0" />
+          <note pos="3" key="74" len="3" vol="94" pan="0" pitch="0" />
+          <note pos="6" key="62" len="5" vol="97" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="Edge strike / foot plant" muted="0" solo="0">
+        <instrumenttrack vol="37" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="1" vol0="66" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="0" vol1="31" coarse1="12" finel1="0" finer1="0" pan1="0" wavetype2="4" vol2="3" coarse2="24" finel2="0" finer2="0" pan2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="0" fcut="2100" fres="0.77">
+            <elvol amt="1" pdel="0" att="0.001" hold="0" dec="0.1" sustain="0.12" rel="0.077" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Edge strike / foot plant" pos="2496" len="192" steps="16" muted="0">
+          <note pos="5" key="42" len="8" vol="97" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="Dew ready / gathered bead" muted="0" solo="0">
+        <instrumenttrack vol="43" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="0" vol0="74" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="1" vol1="20" coarse1="12" finel1="0" finer1="0" pan1="0" wavetype2="0" vol2="6" coarse2="24" finel2="0" finer2="0" pan2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="0" fcut="2950" fres="0.77">
+            <elvol amt="1" pdel="0" att="0.013" hold="0" dec="0.18" sustain="0.3" rel="0.105" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Dew ready / gathered bead" pos="2688" len="192" steps="16" muted="0">
+          <note pos="0" key="62" len="8" vol="87" pan="0" pitch="0" />
+          <note pos="12" key="57" len="13" vol="84" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="Dew strike / hollow twin drops" muted="0" solo="0">
+        <instrumenttrack vol="47" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="0" vol0="58" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="1" vol1="32" coarse1="12" finel1="0" finer1="0" pan1="0" wavetype2="0" vol2="10" coarse2="19" finel2="0" finer2="0" pan2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="0" fcut="2970" fres="0.77">
+            <elvol amt="1" pdel="0" att="0.004" hold="0" dec="0.14" sustain="0.27" rel="0.1" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Dew strike / hollow twin drops" pos="2880" len="192" steps="16" muted="0">
+          <note pos="0" key="50" len="9" vol="94" pan="0" pitch="0" />
+          <note pos="15" key="55" len="12" vol="98" pan="0" pitch="0" />
+        </pattern>
+      </track>
+      <track type="0" name="Dew strike / crown glint" muted="0" solo="0">
+        <instrumenttrack vol="28" pan="0" fxch="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator modalgo1="2" modalgo2="2" wavetype0="0" vol0="77" coarse0="0" finel0="0" finer0="0" pan0="0" wavetype1="1" vol1="23" coarse1="12" finel1="0" finer1="0" pan1="0" wavetype2="0" vol2="0" coarse2="24" finel2="0" finer2="0" pan2="0" />
+          </instrument>
+          <eldata fwet="1" ftype="0" fcut="4620" fres="0.77">
+            <elvol amt="1" pdel="0" att="0.003" hold="0" dec="0.14" sustain="0.18" rel="0.1" lamt="0" />
+          </eldata>
+        </instrumenttrack>
+        <pattern type="1" name="Dew strike / crown glint" pos="2880" len="192" steps="16" muted="0">
+          <note pos="16" key="74" len="8" vol="75" pan="0" pitch="0" />
+        </pattern>
+      </track>
     </trackcontainer>
     <fxmixer visible="0">
       <fxchannel num="0" name="Master" volume="0.84" muted="0" soloed="0">

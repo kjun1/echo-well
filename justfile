@@ -49,6 +49,11 @@ edit-sfx:
 music-export:
     tools/music-export.sh
 
+# Render only the named cues; preserve the backing and every unselected one-shot.
+[positional-arguments]
+sfx-export +ids:
+    tools/music-export.sh --sfx "$@"
+
 asset-export: art-export music-export
 
 editor:
