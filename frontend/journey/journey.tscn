@@ -1,0 +1,186 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://journey/journey.gd" id="script"]
+[ext_resource type="Theme" path="res://ui/game_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/pleatwake.svg" id="logo"]
+[ext_resource type="PackedScene" path="res://journey/title.tscn" id="Title"]
+[ext_resource type="PackedScene" path="res://journey/loadout.tscn" id="Loadouts"]
+[ext_resource type="PackedScene" path="res://journey/route.tscn" id="Map"]
+[ext_resource type="PackedScene" path="res://journey/visit.tscn" id="Visit"]
+[ext_resource type="PackedScene" path="res://journey/inspect.tscn" id="Inspect"]
+[ext_resource type="PackedScene" path="res://journey/pause.tscn" id="Pause"]
+[ext_resource type="PackedScene" path="res://journey/results.tscn" id="Results"]
+[ext_resource type="PackedScene" path="res://journey/settings_panel.tscn" id="Settings"]
+
+[node name="Journey" type="Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("script")
+theme = ExtResource("theme")
+
+[node name="Background" type="PanelContainer" parent="."]
+theme_type_variation = &"PaperPanel"
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Shell" type="VBoxContainer" parent="Background"]
+theme_override_constants/separation = 0
+
+[node name="Header" type="PanelContainer" parent="Background/Shell"]
+theme_type_variation = &"InkPanel"
+custom_minimum_size = Vector2(0,58)
+
+[node name="Margin" type="MarginContainer" parent="Background/Shell/Header"]
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="Bar" type="HBoxContainer" parent="Background/Shell/Header/Margin"]
+theme_override_constants/separation = 12
+
+[node name="Mark" type="TextureRect" parent="Background/Shell/Header/Margin/Bar"]
+custom_minimum_size = Vector2(37,32)
+texture = ExtResource("logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Brand" type="Label" parent="Background/Shell/Header/Margin/Bar"]
+theme_type_variation = &"Masthead"
+text = "PLEATWAKE"
+size_flags_horizontal = 3
+
+[node name="Section" type="Label" parent="Background/Shell/Header/Margin/Bar"]
+unique_name_in_owner = true
+theme_type_variation = &"KickerLight"
+text = ""
+
+[node name="ViewBuild" type="Button" parent="Background/Shell/Header/Margin/Bar"]
+unique_name_in_owner = true
+text = "Build  ·  B"
+focus_mode = 0
+
+[node name="Menu" type="Button" parent="Background/Shell/Header/Margin/Bar"]
+unique_name_in_owner = true
+text = "Menu  ·  Esc"
+focus_mode = 0
+
+[node name="Pages" type="Control" parent="Background/Shell"]
+size_flags_vertical = 3
+
+[node name="Title" parent="Background/Shell/Pages" instance=ExtResource("Title")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+
+[node name="Loadouts" parent="Background/Shell/Pages" instance=ExtResource("Loadouts")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+
+[node name="Map" parent="Background/Shell/Pages" instance=ExtResource("Map")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+
+[node name="Visit" parent="Background/Shell/Pages" instance=ExtResource("Visit")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+
+[node name="Inspect" parent="Background/Shell/Pages" instance=ExtResource("Inspect")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+
+[node name="Pause" parent="Background/Shell/Pages" instance=ExtResource("Pause")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+
+[node name="Results" parent="Background/Shell/Pages" instance=ExtResource("Results")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+
+[node name="Settings" parent="Background/Shell/Pages" instance=ExtResource("Settings")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+
+[node name="Notice" type="PanelContainer" parent="Background/Shell"]
+theme_type_variation = &"LimePanel"
+visible = false
+unique_name_in_owner = true
+
+[node name="Margin" type="MarginContainer" parent="Background/Shell/Notice"]
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_bottom = 6
+
+[node name="Message" type="HBoxContainer" parent="Background/Shell/Notice/Margin"]
+theme_override_constants/separation = 9
+
+[node name="NoticeText" type="Label" parent="Background/Shell/Notice/Margin/Message"]
+unique_name_in_owner = true
+theme_type_variation = &"Note"
+text = ""
+autowrap_mode = 3
+size_flags_horizontal = 3
+
+[node name="Reconnect" type="Button" parent="Background/Shell/Notice/Margin/Message"]
+unique_name_in_owner = true
+text = "Reconnect"
+
+[node name="ReplaceSave" type="ConfirmationDialog" parent="."]
+title = "Start a new journey?"
+ok_button_text = "Start new journey"

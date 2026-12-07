@@ -134,6 +134,7 @@ pub struct NodeView {
     pub description: String,
     pub next: Vec<String>,
     pub visited: bool,
+    pub reachable: bool,
     pub available: bool,
     pub coins: u32,
 }
@@ -153,6 +154,8 @@ pub struct VisitView {
 pub struct VisitResult {
     pub node: String,
     pub choice: String,
+    pub name: String,
+    pub deck_edit: Option<String>,
     pub hp_delta: i64,
     pub coin_delta: i64,
 }

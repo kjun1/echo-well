@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://journey/route.gd" id="script"]
+[ext_resource type="Script" path="res://journey/route_graph.gd" id="graph"]
+
+[node name="Route" type="Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("script")
+
+[node name="Paper" type="PanelContainer" parent="."]
+theme_type_variation = &"PaperPanel"
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Paper"]
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_top = 13
+theme_override_constants/margin_bottom = 13
+
+[node name="Content" type="VBoxContainer" parent="Paper/Margin"]
+theme_override_constants/separation = 7
+
+[node name="Heading" type="HBoxContainer" parent="Paper/Margin/Content"]
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="Paper/Margin/Content/Heading"]
+theme_type_variation = &"Title"
+text = "Flight chart"
+size_flags_horizontal = 3
+
+[node name="Stats" type="Label" parent="Paper/Margin/Content/Heading"]
+unique_name_in_owner = true
+theme_type_variation = &"Numbers"
+text = ""
+
+[node name="Last" type="Label" parent="Paper/Margin/Content"]
+unique_name_in_owner = true
+theme_type_variation = &"Dim"
+text = "Choose one connected stop."
+
+[node name="Ink" type="PanelContainer" parent="Paper/Margin/Content"]
+theme_type_variation = &"MistPanel"
+size_flags_vertical = 3
+custom_minimum_size = Vector2(0,205)
+
+[node name="Graph" type="Control" parent="Paper/Margin/Content/Ink"]
+unique_name_in_owner = true
+mouse_filter = 2
+script = ExtResource("graph")
+
+[node name="Navigation" type="PanelContainer" parent="Paper/Margin/Content"]
+theme_type_variation = &"PaperPanel"
+
+[node name="Margin" type="MarginContainer" parent="Paper/Margin/Content/Navigation"]
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_top = 3
+theme_override_constants/margin_bottom = 3
+
+[node name="Choice" type="HBoxContainer" parent="Paper/Margin/Content/Navigation/Margin"]
+theme_override_constants/separation = 16
+
+[node name="Details" type="VBoxContainer" parent="Paper/Margin/Content/Navigation/Margin/Choice"]
+theme_override_constants/separation = 3
+size_flags_horizontal = 3
+
+[node name="Destination" type="Label" parent="Paper/Margin/Content/Navigation/Margin/Choice/Details"]
+unique_name_in_owner = true
+theme_type_variation = &"Subtitle"
+text = "Destination"
+
+[node name="Detail" type="Label" parent="Paper/Margin/Content/Navigation/Margin/Choice/Details"]
+unique_name_in_owner = true
+theme_type_variation = &"Note"
+text = ""
+autowrap_mode = 3
+
+[node name="Travel" type="Button" parent="Paper/Margin/Content/Navigation/Margin/Choice"]
+unique_name_in_owner = true
+text = "Travel  ·  Enter"
+custom_minimum_size = Vector2(180,50)
+size_flags_vertical = 4

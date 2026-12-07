@@ -8,7 +8,7 @@ use crate::model::{
     Action, Board, Entry, Event, FightResult, Offer, Phase, Piece, SPAWN_X, Snapshot,
 };
 use bevy_ecs::{prelude::*, schedule::ExecutorKind};
-use std::sync::Arc;
+use std::{collections::BTreeSet, sync::Arc};
 
 #[derive(Component)]
 struct Chute(Option<Piece>);
@@ -143,6 +143,28 @@ impl Campaign {
             Some(id) => &self.content.encounters.nodes[id].next,
         }
     }
+    fn reachable_stops(&self) -> BTreeSet<&str> {
+        let mut reachable = BTreeSet::new();
+        if self.dev_preview || matches!(self.phase, Phase::Won | Phase::Lost) {
+            return reachable;
+        }
+        let exits = match &self.node {
+            Some(id) => &self.content.encounters.nodes[id].next,
+            None => &self.content.rules.run.starts,
+        };
+        let mut pending: Vec<_> = exits.iter().map(String::as_str).collect();
+        while let Some(id) = pending.pop() {
+            if reachable.insert(id) {
+                pending.extend(
+                    self.content.encounters.nodes[id]
+                        .next
+                        .iter()
+                        .map(String::as_str),
+                );
+            }
+        }
+        reachable
+    }
     fn choose_node(&mut self, id: &str) -> Result<Option<Piece>, String> {
         if !self.destinations().iter().any(|next| next == id)
             || self.visited.iter().any(|v| v == id)
@@ -235,12 +257,15 @@ impl Campaign {
         let coin_delta = i64::from(choice.coins) - i64::from(choice.cost);
         self.health.hp = self.health.hp - choice.hp_cost + choice.heal;
         self.coins = self.coins - choice.cost + choice.coins;
+        let deck_edit = choice.offer.as_ref().map(|offer| offer.description.clone());
         if let Some(offer) = choice.offer {
             self.accept_offer(offer);
         }
         self.visit_log.push(VisitResult {
             node: node.into(),
             choice: id.into(),
+            name: choice.name,
+            deck_edit,
             hp_delta,
             coin_delta,
         });
@@ -440,6 +465,7 @@ impl Game {
             .collect();
         tiles.sort_by_key(|t| t.code);
         let (edge_ready, dew_ready) = c.build.flags(c.health.relic_ready, cdata);
+        let reachable = c.reachable_stops();
         Snapshot {
             loadout_id: c.loadout.clone(),
             coins: c.coins,
@@ -460,6 +486,7 @@ impl Game {
                         coins,
                         next: node.next.clone(),
                         visited: c.visited.contains(id),
+                        reachable: reachable.contains(id.as_str()),
                         available: c.destinations().contains(id) && !c.visited.contains(id),
                     }
                 })

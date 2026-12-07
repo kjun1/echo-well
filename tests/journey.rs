@@ -193,6 +193,10 @@ fn map_rewards_services_and_paid_inventory_survive_until_boss_victory() {
     assert_eq!(bought["deck"], purchase["offer"]["deck_after"]);
     assert_eq!(bought["relics"].as_array().unwrap().len(), 2);
     assert_eq!(bought["coins"], 6);
+    assert!(bought["visit_log"][2]["deck_edit"].is_string());
+    for node in bought["map_nodes"].as_array().unwrap() {
+        assert_eq!(node["reachable"], node["id"] == "mantle_front");
+    }
     let ids: std::collections::BTreeSet<_> = bought["deck"]
         .as_array()
         .unwrap()

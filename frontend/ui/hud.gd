@@ -19,7 +19,7 @@ var buttons := {}
 
 func _ready() -> void:
 	arena.finish_revealed.connect(refresh_menu)
-	buttons={"left":%Left,"right":%Right,"flip":%Flip,"soft_drop":%Lower,"hard_drop":%Lock,"pause":%Pause,"new":%New,"mute":%Mute}
+	buttons={"left":%Left,"right":%Right,"flip":%Flip,"soft_drop":%Lower,"hard_drop":%Lock,"pause":%Pause,"inspect":%New,"mute":%Mute}
 	for action in buttons:
 		if action in ["left","right","soft_drop"]:
 			buttons[action].button_down.connect(hold_changed.emit.bind(action,true))
@@ -27,8 +27,6 @@ func _ready() -> void:
 		else:
 			buttons[action].action_mode=BaseButton.ACTION_MODE_BUTTON_PRESS
 			buttons[action].pressed.connect(command_requested.emit.bind(action))
-	%Primary.pressed.connect(command_requested.emit.bind("primary"))
-	%Again.pressed.connect(command_requested.emit.bind("primary"))
 	refresh_menu()
 
 func phase() -> String:
@@ -80,19 +78,13 @@ func _deck(entries:Array) -> void:
 		row.add_child(stitch)
 
 func _route(s:Dictionary) -> void:
-	_remove_children(%RouteDots)
-	for n in int(s.front_count):
-		var dot:=ColorRect.new()
-		dot.custom_minimum_size=Vector2(26,5)
-		dot.color=Color("#ed7957") if n+1==s.battle else (Color("#cdeb85") if n+1<s.battle else Color("#577069"))
-		%RouteDots.add_child(dot)
-	%RouteCounter.text="%02d / %02d" % [s.battle,s.front_count]
 	%Location.text=s.stage_name
 	%CorridorNo.text=tr("WIND CORRIDOR  /  %02d") % s.battle
 	%HeroName.text=s.hero_name
 	%EnemyName.text=s.enemy
 
 func _vitals(s:Dictionary) -> void:
+	%RouteCounter.text = tr("Front %02d  ·  %d coins") % [s.battle, s.coins]
 	%HeroBar.max_value=s.max_hp
 	%HeroBar.value=s.hp
 	%EnemyBar.max_value=s.enemy_max_hp
@@ -153,13 +145,20 @@ func observe(s: Dictionary, moves: Array, events: Array, reset_view: bool, recon
 		_deck(s.deck)
 	if first or s.stage_id!=state.stage_id or s.front_count!=state.front_count:
 		_route(s)
-		var descriptions:=PackedStringArray()
+		var has_catch := false
+		var descriptions := PackedStringArray()
 		for ability in s.abilities:
-			if ability.id=="thread_catch":
-				%CatchTitle.text=str(ability.name).to_upper()
+			if ability.id == "thread_catch":
+				has_catch = true
+				%CatchTitle.text = str(ability.name).to_upper()
 			else:
-				descriptions.append("%s: %s" % [ability.name,ability.description])
-		%AbilityText.text="\n".join(descriptions)
+				descriptions.append("%s: %s" % [ability.name, ability.description])
+		%Corner.visible = has_catch
+		%CatchState.visible = has_catch
+		%CatchHint.visible = has_catch
+		if not has_catch:
+			%CatchTitle.text = str(s.hero_name).to_upper()
+		%AbilityText.text = "\n".join(descriptions)
 	if first or s.phase!=state.phase or s.offers!=state.offers:
 		_update_offers(s)
 	if first:
@@ -182,46 +181,22 @@ func observe(s: Dictionary, moves: Array, events: Array, reset_view: bool, recon
 	refresh_menu()
 
 func refresh_menu() -> void:
-	var rest:bool=offline.is_empty() and not arena.ending() and phase() in ["reward","won","lost"]
+	var rest:bool=offline.is_empty() and not arena.ending() and phase()=="reward"
 	%RestStop.visible=rest
 	%Build.visible=not rest
 	%Forecast.visible=not rest
 	%RelicRack.visible=not rest and not state.get("relics",[]).is_empty()
 	%Arena.custom_minimum_size.y=(101 if state.get("offers",[]).size()>3 else 140) if rest else 226
-	%MenuHolder.visible=not offline.is_empty() or state.is_empty() or (phase()=="playing" and (fresh or paused))
-	var retry:=not offline.is_empty()
-	%Primary.visible=retry or not state.is_empty()
-	if retry:
-		%MenuTitle.text=tr("MENU_OFFLINE")
-		%MenuCopy.text=offline+" "+tr("MENU_RECONNECT_HINT")
-		%Primary.text=tr("MENU_RECONNECT")
-	elif state.is_empty():
-		%MenuTitle.text=tr("MENU_CONNECTING")
-		%MenuCopy.text=tr("MENU_OPENING")
-	else:
-		%MenuTitle.text=tr("MENU_SET_OUT_TITLE") if fresh else tr("MENU_PAUSED_TITLE")
-		%MenuCopy.text=tr("MENU_SET_OUT_HINT") if fresh else tr("MENU_PAUSED_HINT")
-		%Primary.text=tr("MENU_SET_OUT") if fresh else tr("MENU_RESUME")
 	for action in buttons:
 		var enabled:bool=not state.is_empty() and offline.is_empty()
 		if action=="mute": enabled=true
-		elif action=="pause": enabled=enabled and phase()=="playing" and not fresh
-		elif action!="new": enabled=enabled and phase()=="playing" and not paused and action in legal
+		elif action=="pause": enabled=enabled and phase() in ["playing","reward"] and not arena.ending()
+		elif action!="inspect": enabled=enabled and phase()=="playing" and not paused and action in legal
 		buttons[action].disabled=not enabled
 	%Mute.text=tr("M  ·  Muted") if muted else tr("M  ·  Sound")
 	if not rest: return
-	var edit:=phase()=="reward"
-	%CampTag.text=tr("CORRIDOR %02d   /   %s") % [state.battle,tr("CLEAR") if phase()!="lost" else tr("LOST")]
-	%CampTitle.text=tr("CAMP_DECK") if edit else (tr("CAMP_COMPLETE") if phase()=="won" else tr("CAMP_LOST"))
-	%CampNote.text=tr("CAMP_CHOICE_HINT") if edit else (tr("The drop field filled before the passage opened.") if end_reason=="entrance_blocked" else tr("The crossing has ended."))
-	%Again.visible=not edit
-	%Results.visible=not edit
-	%Offers.visible=edit
-	if not edit:
-		var lines:=PackedStringArray()
-		for result in state.summary:
-			lines.append("%02d    %s    ·    %d locks    ·    %d HP    ·    %s" % [result.battle,result.enemy,result.placed,result.hp,tr("Passed") if result.won else tr("Lost")])
-		%Results.text="\n\n".join(lines)
+	%CampTitle.text=tr("CAMP_DECK")
+	%CampNote.text=tr("CAMP_CHOICE_HINT")
 
 func offer_button(index:int) -> Button:
 	return %Offers.get_child(index)
