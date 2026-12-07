@@ -36,9 +36,11 @@ From the repository root: `devcontainer up --workspace-folder .` then `devcontai
 | Editable source (authoritative) | Task | Runtime input |
 |---|---|---|
 | [Layered character projects](../authoring/art/) | `just edit-art neri`; `just art-export` | [PNG and tag metadata](../frontend/assets/art/) → [Godot SpriteFrames](../frontend/actors/frames/). The adapter preserves frame rectangles, durations and tag order; don't repaint exported sheets. |
-| [Original LMMS score](../authoring/music/) and [cue session](../authoring/sfx/) | `just edit-music` or `just edit-sfx`; `just music-export` | [Loop and one-shots](../frontend/assets/audio/); preview the mix with the scene's Music and Effects buses. LMMS's noise instruments need not produce byte-identical WAVs. |
+| [Battle score](../authoring/music/) and [battle cues](../authoring/sfx/README.md) | `just edit-music` or `just edit-sfx`; `just sfx-export edge_bank edge_spend` renders only the named cues | Keep the [battle loop](../frontend/assets/audio/battle.ogg) and other one-shots untouched during cue edits. Use `just music-export` when deliberately rebuilding **both** sessions. |
 | [TOML content and English text](../content/README.md) | `just check`; preview the affected front | Rust types and generated JSON Schemas validate shape. Semantic checks catch broken IDs, missing translations and impossible edits. The shipping runtime embeds its catalog. |
 | [Godot project](../frontend/) | `just editor` | Edit the real battle scene, HUD, theme, audio buses, actors and animations; keep HP, intents, eligible rewards and rule resolution in Rust. |
+
+For a composer handoff, the player loads `res://assets/audio/battle.ogg`. On a score change, preserve that path, check the loop seam, set the OGG import's BPM/beat count/beats per bar to the new arrangement, and update [sample credits](../authoring/music/samples/CREDITS.txt) for the recordings actually used. Preview at play level under an incoming warning and a build strike, then mute the sound: neither BGM playback nor a cue ending changes the simulation.
 
 `just asset-export` runs both creative exports. `just play` and previews import the runtime resources before opening the player. GDScript and Rust are not drawing/DAW source formats. For an additional tool such as Krita, Inkscape or Ardour, introduce a real source and its export path when there is a concrete production need.
 

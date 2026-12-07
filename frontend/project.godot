@@ -87,6 +87,11 @@ pick_3={
 "events": [Object(InputEventKey,"keycode":51)]
 }
 
+pick_4={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":52)]
+}
+
 [internationalization]
 locale/fallback="en"
 locale/translations=PackedStringArray("res://locale/en.po")

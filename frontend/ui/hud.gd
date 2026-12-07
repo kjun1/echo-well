@@ -4,6 +4,7 @@ signal command_requested(action: String)
 signal hold_changed(action: String, pressed: bool)
 
 const OFFER = preload("res://ui/offer.tscn")
+const RELIC_ART = preload("res://ui/relic_art.gd")
 const CHIPS = preload("res://ui/chips.gd")
 var state := {}
 var legal := []
@@ -119,6 +120,22 @@ func _vitals(s:Dictionary) -> void:
 	if banked:
 		%CatchHint.text=tr("CATCH_FREE_HINT") if s.intent.cut_interrupt else (tr("CATCH_DUE_HINT") if count==1 else tr("CATCH_NEXT_HINT"))
 
+func _relic_panel(s: Dictionary) -> void:
+	if s.relics.is_empty(): return
+	var core: Dictionary=s.relics[0]
+	var upgraded: Dictionary={}
+	for owned in s.relics:
+		if RELIC_ART.is_core(owned.id): core=owned
+		else: upgraded=owned
+	var banked: bool=s.edge_ready if core.id=="seam_ripper" else s.dew_ready
+	%RelicIcon.texture=RELIC_ART.emblem(core.id)
+	%RelicName.text=str(core.name).to_upper()
+	%RelicCharge.text=tr("RELIC_BANKED" if banked else "RELIC_EMPTY") % core.bank
+	%RelicHint.text=core.description
+	%RelicUpgrade.visible=not upgraded.is_empty()
+	if not upgraded.is_empty(): %RelicUpgrade.text="%s: %s" % [upgraded.name,upgraded.description]
+	%RelicRack.theme_type_variation=&"LimePanel" if banked else &"MistPanel"
+
 func _update_offers(s:Dictionary) -> void:
 	_remove_children(%Offers)
 	for i in s.offers.size():
@@ -154,6 +171,7 @@ func observe(s: Dictionary, moves: Array, events: Array, reset_view: bool, recon
 	%Board.observe(s,tile_defs,events,reset_view)
 	arena.observe(s,events,reset_view,reconnecting)
 	_vitals(s)
+	_relic_panel(s)
 	%Locks.text=tr("LOCKS %02d") % s.placed
 	%DeckStats.text=tr("%d entries · %d undrawn") % [s.deck.size(),s.remaining]
 	var tiles: Array=[] if s.next==null else s.next.tiles
@@ -168,7 +186,8 @@ func refresh_menu() -> void:
 	%RestStop.visible=rest
 	%Build.visible=not rest
 	%Forecast.visible=not rest
-	%Arena.custom_minimum_size.y=140 if rest else 265
+	%RelicRack.visible=not rest and not state.get("relics",[]).is_empty()
+	%Arena.custom_minimum_size.y=(101 if state.get("offers",[]).size()>3 else 140) if rest else 226
 	%MenuHolder.visible=not offline.is_empty() or state.is_empty() or (phase()=="playing" and (fresh or paused))
 	var retry:=not offline.is_empty()
 	%Primary.visible=retry or not state.is_empty()

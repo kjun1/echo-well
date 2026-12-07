@@ -61,6 +61,13 @@
         {
           "additionalProperties": false,
           "properties": {
+            "grant": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "operation": {
               "const": "add",
               "type": "string"
@@ -77,6 +84,23 @@
           "required": [
             "operation",
             "pair"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "grant": {
+              "type": "string"
+            },
+            "operation": {
+              "const": "upgrade",
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation",
+            "grant"
           ],
           "type": "object"
         },
@@ -151,6 +175,65 @@
         "abilities"
       ],
       "type": "object"
+    },
+    "Relic": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "damage": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "kind": {
+              "const": "edge",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "damage"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "damage": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "kind": {
+              "const": "dew",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "damage"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "upgrade",
+              "type": "string"
+            },
+            "requires": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "requires"
+          ],
+          "type": "object"
+        }
+      ]
     },
     "Run": {
       "additionalProperties": false,
@@ -228,6 +311,12 @@
       },
       "type": "object"
     },
+    "relics": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Relic"
+      },
+      "type": "object"
+    },
     "rewards": {
       "additionalProperties": {
         "$ref": "#/$defs/Edit"
@@ -250,7 +339,8 @@
     "abilities",
     "decks",
     "tiles",
-    "rewards"
+    "rewards",
+    "relics"
   ],
   "title": "Rules",
   "type": "object"

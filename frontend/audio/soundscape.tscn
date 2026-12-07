@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://audio/soundscape.gd" id="script"]
 [ext_resource type="AudioStream" path="res://assets/audio/battle.ogg" id="music"]
@@ -14,6 +14,11 @@
 [ext_resource type="AudioStream" path="res://assets/audio/warning.wav" id="warning"]
 [ext_resource type="AudioStream" path="res://assets/audio/defeat.wav" id="defeat"]
 [ext_resource type="AudioStream" path="res://assets/audio/victory.wav" id="victory"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/edge_bank.wav" id="edge_bank"]
+[ext_resource type="AudioStream" path="res://assets/audio/edge_spend.wav" id="edge_spend"]
+[ext_resource type="AudioStream" path="res://assets/audio/dew_bank.wav" id="dew_bank"]
+[ext_resource type="AudioStream" path="res://assets/audio/dew_spend.wav" id="dew_spend"]
 
 [node name="Soundscape" type="Node"]
 script = ExtResource("script")
@@ -80,3 +85,19 @@ bus = &"Combat SFX"
 [node name="victory" type="AudioStreamPlayer" parent="Effects"]
 stream = ExtResource("victory")
 bus = &"Victory Jingle"
+
+[node name="edge_bank" type="AudioStreamPlayer" parent="Effects"]
+stream = ExtResource("edge_bank")
+bus = &"Combat SFX"
+
+[node name="edge_spend" type="AudioStreamPlayer" parent="Effects"]
+stream = ExtResource("edge_spend")
+bus = &"Combat SFX"
+
+[node name="dew_bank" type="AudioStreamPlayer" parent="Effects"]
+stream = ExtResource("dew_bank")
+bus = &"Combat SFX"
+
+[node name="dew_spend" type="AudioStreamPlayer" parent="Effects"]
+stream = ExtResource("dew_spend")
+bus = &"Combat SFX"

@@ -21,6 +21,7 @@ pub struct Rules {
     pub decks: Table<Deck>,
     pub tiles: Table<Tile>,
     pub rewards: Table<Edit>,
+    pub relics: Table<Relic>,
 }
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -70,11 +71,31 @@ pub enum TileEffect {
     Heal,
 }
 #[derive(Deserialize, JsonSchema)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Relic {
+    Edge { damage: u32 },
+    Dew { damage: u32 },
+    Upgrade { requires: String },
+}
+
+#[derive(Deserialize, JsonSchema)]
 #[serde(tag = "operation", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Edit {
-    Add { pair: [String; 2] },
-    Remove { prefer: String },
-    Rebind { prefer: String, pair: [String; 2] },
+    Add {
+        pair: [String; 2],
+        #[serde(default)]
+        grant: Option<String>,
+    },
+    Upgrade {
+        grant: String,
+    },
+    Remove {
+        prefer: String,
+    },
+    Rebind {
+        prefer: String,
+        pair: [String; 2],
+    },
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -207,6 +228,25 @@ impl Content {
             })
             .collect()
     }
+    pub fn relic_view(&self, id: &str) -> crate::model::RelicView {
+        let base = match &self.rules.relics[id] {
+            Relic::Upgrade { requires } => requires.as_str(),
+            _ => id,
+        };
+        let damage = match &self.rules.relics[base] {
+            Relic::Dew { damage } | Relic::Edge { damage } => *damage,
+            Relic::Upgrade { .. } => unreachable!("validated relic family"),
+        };
+        crate::model::RelicView {
+            id: id.into(),
+            name: self.text("relic", id).into(),
+            description: self
+                .text("relic", &format!("{id}.description"))
+                .replace("{damage}", &damage.to_string()),
+            bank: self.text("relic", &format!("{base}.bank")).into(),
+        }
+    }
+
     fn validate(&self) -> Result<(), String> {
         let r = &self.rules;
         let e = &self.encounters;
@@ -239,6 +279,7 @@ impl Content {
             ("tile", r.tiles.keys().collect()),
             ("ability", r.abilities.keys().collect()),
             ("reward", r.rewards.keys().collect()),
+            ("relic", r.relics.keys().collect()),
             ("run", vec![&r.run.id]),
         ] {
             for id in ids {
@@ -253,6 +294,11 @@ impl Content {
                 translated(kind, id)?;
             }
         }
+        translated("camp", "keep_pattern")?;
+        translated("camp", "keep_pattern.description")?;
+        if r.rewards.contains_key("keep_pattern") {
+            return Err("reward.keep_pattern is reserved for an unavailable camp selection".into());
+        }
         reference(&r.heroes, "run.hero", &r.run.hero)?;
         reference(&r.decks, "run.deck", &r.run.deck)?;
         if !(1..=255).contains(&r.run.stages.len()) {
@@ -266,13 +312,9 @@ impl Content {
                 if !stage.rewards.is_empty() {
                     return Err(format!("stage.{id}: final front cannot offer camp edits"));
                 }
-            } else if !stage
-                .rewards
-                .iter()
-                .any(|k| matches!(r.rewards.get(k), Some(Edit::Add { .. })))
-            {
+            } else if stage.rewards.is_empty() {
                 return Err(format!(
-                    "stage.{id}: non-final camp needs an add edit that is legal for every deck"
+                    "stage.{id}: a non-final camp needs authored reward choices"
                 ));
             }
         }
@@ -350,11 +392,47 @@ impl Content {
                 lookup_tile(&format!("deck.{id}"), k)?;
             }
         }
+        for (id, def) in &r.relics {
+            translated("relic", &format!("{id}.description"))?;
+            match def {
+                Relic::Edge { damage } | Relic::Dew { damage } => {
+                    if *damage == 0 {
+                        return Err(format!("relic.{id}: damage must be positive"));
+                    }
+                    translated("relic", &format!("{id}.bank"))?;
+                }
+                Relic::Upgrade { requires } => {
+                    reference(&r.relics, &format!("relic.{id}.requires"), requires)?;
+                    if matches!(r.relics[requires], Relic::Upgrade { .. }) {
+                        return Err(format!("relic.{id} requires a base relic"));
+                    }
+                }
+            }
+            if self
+                .text("relic", &format!("{id}.description"))
+                .replace("{damage}", "")
+                .contains(['{', '}'])
+            {
+                return Err(format!("relic.{id}: invalid localization placeholder"));
+            }
+        }
         for (id, edit) in &r.rewards {
             translated("reward", &format!("{id}.description"))?;
             let owner = format!("reward.{id}");
             match edit {
-                Edit::Add { pair } => {
+                Edit::Upgrade { grant } => {
+                    reference(&r.relics, &owner, grant)?;
+                    if !matches!(r.relics[grant], Relic::Upgrade { .. }) {
+                        return Err(format!("{owner}: expected an upgrade relic"));
+                    }
+                }
+                Edit::Add { pair, grant } => {
+                    if let Some(id) = grant {
+                        reference(&r.relics, &owner, id)?;
+                        if matches!(r.relics[id], Relic::Upgrade { .. }) {
+                            return Err(format!("{owner}: kit needs a base relic"));
+                        }
+                    }
                     for k in pair {
                         lookup_tile(&owner, k)?
                     }
@@ -368,11 +446,12 @@ impl Content {
                 }
             }
             let template = self.text("reward", &format!("{id}.description"));
-            let rest = template.replace("{entry}", "");
-            let rest = if matches!(edit, Edit::Remove { .. }) {
-                rest
-            } else {
-                rest.replace("{pair}", "")
+            let rest = match edit {
+                Edit::Upgrade { .. } => template.to_owned(),
+                Edit::Remove { .. } => template.replace("{entry}", ""),
+                Edit::Add { .. } | Edit::Rebind { .. } => {
+                    template.replace("{entry}", "").replace("{pair}", "")
+                }
             };
             if rest.contains(['{', '}']) {
                 return Err(format!("{owner}: invalid localization placeholder"));
@@ -409,13 +488,27 @@ impl Content {
         }
         for (id, icon) in &p.rewards {
             reference(&r.rewards, "presentation.rewards", id)?;
-            if !["add", "remove", "rebind"].contains(&icon.as_str()) {
+            if !["add", "remove", "rebind", "upgrade"].contains(&icon.as_str()) {
                 return Err(format!("presentation.rewards.{id}: invalid icon '{icon}'"));
             }
         }
         let sound_ids = [
-            "cut", "fold", "bloom", "hit", "lock", "reward", "flip", "bank", "parry", "warning",
-            "defeat", "victory",
+            "cut",
+            "fold",
+            "bloom",
+            "hit",
+            "lock",
+            "reward",
+            "flip",
+            "bank",
+            "parry",
+            "warning",
+            "defeat",
+            "victory",
+            "edge_bank",
+            "edge_spend",
+            "dew_bank",
+            "dew_spend",
         ];
         for cue in sound_ids.into_iter().chain(["technique", "interrupt"]) {
             reference(&p.cues, "presentation.cues", cue)?;

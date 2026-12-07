@@ -185,3 +185,66 @@ fn preview_can_play_unlisted_content_without_changing_the_normal_route() {
     let regular = Session::start(1, Launch::normal(content)).handle(r#"{"op":"snapshot"}"#);
     assert_eq!(regular["snapshot"]["front_count"], 3);
 }
+
+#[test]
+fn rejects_unknown_and_mismatched_relic_grants_and_invalid_upgrades() {
+    for (from, to, diagnostic) in [
+        (
+            "grant = \"seam_ripper\"",
+            "grant = \"missing\"",
+            "unknown reference",
+        ),
+        (
+            "grant = \"seam_ripper\"",
+            "grant = \"crosscut\"",
+            "kit needs a base",
+        ),
+        (
+            "grant = \"crosscut\"",
+            "grant = \"seam_ripper\"",
+            "expected an upgrade",
+        ),
+        (
+            "requires = \"dew_spindle\"",
+            "requires = \"crosscut\"",
+            "requires a base",
+        ),
+        ("damage = 5", "damage = 0", "damage must be positive"),
+    ] {
+        assert!(RULES.contains(from));
+        let reason = Content::parse(&RULES.replace(from, to), FRONTS, EN, ART)
+            .err()
+            .unwrap();
+        assert!(reason.contains(diagnostic), "{reason}");
+    }
+    let en = EN.replace(
+        "Upgrade Dew Spindle without changing the deck.",
+        "Upgrade {pair}.",
+    );
+    assert!(
+        Content::parse(RULES, FRONTS, &en, ART)
+            .err()
+            .unwrap()
+            .contains("placeholder")
+    );
+}
+
+#[test]
+fn camp_with_only_ineligible_upgrades_can_continue_without_changing_the_build() {
+    let fronts = FRONTS.replace(
+        "[\"seam_ripper\",\"dew_spindle\",\"remove_entry\"]",
+        "[\"rainstitch\"]",
+    );
+    let content = std::sync::Arc::new(Content::parse(RULES, &fronts, EN, ART).unwrap());
+    let mut game = Session::start(
+        3,
+        Launch::preview(content, "shoal", "migration", true).unwrap(),
+    );
+    let before = game.handle(r#"{"op":"snapshot"}"#)["snapshot"].take();
+    assert_eq!(before["offers"].as_array().unwrap().len(), 1);
+    assert_eq!(before["offers"][0]["id"], "keep_pattern");
+    let after = game.handle(r#"{"op":"choose_reward","battle":1,"reward":"keep_pattern"}"#);
+    assert_eq!(after["snapshot"]["deck"], before["deck"]);
+    assert_eq!(after["snapshot"]["relics"], before["relics"]);
+    assert_eq!(after["snapshot"]["battle"], 2);
+}

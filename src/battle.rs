@@ -1,6 +1,6 @@
 //! The caravan's route, combat resolution, and finite supply deck.
 
-use crate::content::{Ability, Content, Edit, Enemy, TileEffect};
+use crate::content::{Ability, Content, Edit, Enemy, Relic, TileEffect};
 use crate::model::{Board, Entry, Event, Intent, Offer, Piece};
 
 impl Enemy {
@@ -29,11 +29,45 @@ impl Enemy {
     }
 }
 
+/// The camp can grant one base relic and one matching upgrade. Ownership is
+/// campaign state; its one stored charge belongs to the current encounter.
+#[derive(Default)]
+pub(crate) struct Build {
+    pub base: Option<String>,
+    pub upgrade: Option<String>,
+}
+impl Build {
+    pub fn permits(&self, id: &str, content: &Content) -> bool {
+        match &content.rules.relics[id] {
+            Relic::Upgrade { requires } => {
+                self.base.as_ref() == Some(requires) && self.upgrade.is_none()
+            }
+            Relic::Edge { .. } | Relic::Dew { .. } => self.base.is_none(),
+        }
+    }
+    pub fn acquire(&mut self, id: &str, content: &Content) {
+        debug_assert!(self.permits(id, content));
+        match &content.rules.relics[id] {
+            Relic::Upgrade { .. } => self.upgrade = Some(id.into()),
+            _ => self.base = Some(id.into()),
+        }
+    }
+
+    pub fn flags(&self, charged: bool, content: &Content) -> (bool, bool) {
+        match self.base.as_ref().map(|id| &content.rules.relics[id]) {
+            Some(Relic::Edge { .. }) => (charged, false),
+            Some(Relic::Dew { .. }) => (false, charged),
+            _ => (false, false),
+        }
+    }
+}
+
 pub(crate) struct Health {
     pub hp: u32,
     pub max_hp: u32,
     pub guard: u32,
     pub catch_ready: bool,
+    pub relic_ready: bool,
     pub enemy_hp: u32,
 }
 
@@ -64,6 +98,7 @@ impl Health {
         piece: Piece,
         intent: &Intent,
         content: &Content,
+        build: &Build,
         events: &mut Vec<Event>,
     ) {
         board.lock(piece);
@@ -90,10 +125,17 @@ impl Health {
             .abilities
             .iter()
             .find(|id| matches!(content.rules.abilities[*id], Ability::FoldCornerCatch {}));
+        let relic = build
+            .base
+            .as_deref()
+            .map(|id| (id, &content.rules.relics[id]));
+        let extended = build.upgrade.is_some();
+        let started_charged = self.relic_ready;
+        let mut earn_wave = None;
         let mut corner_wave = None;
         let mut cut_wave = None;
         for wave in 1.. {
-            let Some(clear) = board.clear_wave(fold.code) else {
+            let Some(clear) = board.clear_wave(fold.code, cut.code) else {
                 break;
             };
             let mut totals = [0u32; 4];
@@ -102,6 +144,23 @@ impl Health {
             }
             for &tile in &clear.tiles {
                 totals[usize::from(tile)] += wave;
+            }
+            let matched_cut = totals[cut.code as usize] > 0;
+            let matched_fold = totals[fold.code as usize] > 0;
+            let matched_bloom = totals[bloom.code as usize] > 0;
+            let (earns, bonus) = match relic {
+                Some((_, Relic::Edge { damage })) => (
+                    clear.vertical_cut || extended && clear.horizontal_cut,
+                    matched_cut.then_some(*damage),
+                ),
+                Some((_, Relic::Dew { damage })) => (
+                    matched_bloom,
+                    (matched_fold || extended && matched_cut).then_some(*damage),
+                ),
+                _ => (false, None),
+            };
+            if earns && earn_wave.is_none() {
+                earn_wave = Some(wave);
             }
             events.push(Event::Clear {
                 wave,
@@ -125,6 +184,15 @@ impl Health {
                         self.strike(events, id, wave, power * wave);
                     }
                 }
+            }
+            // Never spend a charge first earned on this lock. If normal combat
+            // already killed the enemy there is no bonus hit to apply.
+            if self.relic_ready
+                && self.enemy_hp > 0
+                && let (Some((id, _)), Some(damage)) = (relic, bonus)
+            {
+                self.relic_ready = false;
+                self.strike(events, id, wave, damage);
             }
         }
         if self.enemy_hp == 0 {
@@ -155,6 +223,15 @@ impl Health {
         {
             self.catch_ready = true;
             effect(events, id, "hero", "prime", wave, 1);
+        }
+        // Neither a later cascade nor a matching shape on the spending wave
+        // refills the bank until another lock. Full HP does not suppress Bloom.
+        if self.hp > 0
+            && !started_charged
+            && let (Some((id, _)), Some(wave)) = (relic, earn_wave)
+        {
+            self.relic_ready = true;
+            effect(events, id, "hero", "charge", wave, 1);
         }
     }
 }
@@ -204,20 +281,31 @@ impl Supply {
         first_new_id: u32,
         stage: &crate::content::Stage,
         content: &Content,
+        build: &Build,
     ) -> Vec<Offer> {
-        stage
+        let mut offers: Vec<Offer> = stage
             .rewards
             .iter()
             .filter_map(|id| {
+                let edit = &content.rules.rewards[id];
+                let grant = match edit {
+                    Edit::Add { grant, .. } => grant.as_deref(),
+                    Edit::Upgrade { grant } => Some(grant.as_str()),
+                    _ => None,
+                };
+                if grant.is_some_and(|id| !build.permits(id, content)) {
+                    return None;
+                }
                 let mut after = self.entries.clone();
-                let (entry_id, pair) = match &content.rules.rewards[id] {
-                    Edit::Add { pair } => {
+                let (entry_id, pair) = match edit {
+                    Edit::Upgrade { .. } => (None, None),
+                    Edit::Add { pair, .. } => {
                         let entry_id = first_new_id + u32::from(battle) - 1;
                         after.push(Entry {
                             id: entry_id,
                             tiles: content.pair(pair),
                         });
-                        (entry_id, Some(pair))
+                        (Some(entry_id), Some(pair))
                     }
                     Edit::Remove { prefer } => {
                         if after.len() < 2 {
@@ -228,7 +316,7 @@ impl Supply {
                             .iter()
                             .position(|e| e.tiles == [code; 2])
                             .or_else(|| after.iter().position(|e| e.tiles.contains(&code)))?;
-                        (after.remove(i).id, None)
+                        (Some(after.remove(i).id), None)
                     }
                     Edit::Rebind { prefer, pair } => {
                         let code = content.rules.tiles[prefer].code;
@@ -237,12 +325,15 @@ impl Supply {
                             .iter_mut()
                             .find(|e| e.tiles.contains(&code) && e.tiles != replacement)?;
                         entry.tiles = replacement;
-                        (entry.id, Some(pair))
+                        (Some(entry.id), Some(pair))
                     }
                 };
                 let mut description = content
                     .text("reward", &format!("{id}.description"))
-                    .replace("{entry}", &entry_id.to_string());
+                    .to_owned();
+                if let Some(n) = entry_id {
+                    description = description.replace("{entry}", &n.to_string());
+                }
                 if let Some(ids) = pair {
                     description = description.replace(
                         "{pair}",
@@ -254,6 +345,7 @@ impl Supply {
                     );
                 }
                 Some(Offer {
+                    grant: grant.map(|id| content.relic_view(id)),
                     id: id.clone(),
                     name: content.text("reward", id).into(),
                     icon: content.presentation.rewards[id].clone(),
@@ -261,7 +353,20 @@ impl Supply {
                     deck_after: after,
                 })
             })
-            .collect()
+            .collect();
+        if offers.is_empty() {
+            // Custom stages may offer only inapplicable edits or another family's
+            // upgrades. Keep the *actual* deck intact instead of stranding a run.
+            offers.push(Offer {
+                id: "keep_pattern".into(),
+                name: content.text("camp", "keep_pattern").into(),
+                description: content.text("camp", "keep_pattern.description").into(),
+                grant: None,
+                icon: "keep".into(),
+                deck_after: self.entries.clone(),
+            });
+        }
+        offers
     }
 }
 
@@ -275,7 +380,13 @@ mod tests {
     #[test]
     fn each_bag_contains_each_owned_id_once_and_edits_persist() {
         let supply = Supply::new(BUNDLED.entries("migration"), 4, 1);
-        for offer in supply.offers(1, 7, &BUNDLED.encounters.stages["shoal"], &BUNDLED) {
+        for offer in supply.offers(
+            1,
+            7,
+            &BUNDLED.encounters.stages["shoal"],
+            &BUNDLED,
+            &Build::default(),
+        ) {
             let entries = offer.deck_after;
             let mut bag = Supply::new(entries.clone(), 4, 2);
             let mut target: Vec<_> = entries.iter().map(|e| e.id).collect();
@@ -301,6 +412,7 @@ mod tests {
         board.0[11][1] = FOLD;
         let mut hp = Health {
             catch_ready: false,
+            relic_ready: false,
             hp: 1,
             max_hp: 24,
             guard: 7,
@@ -324,6 +436,7 @@ mod tests {
                 in_pairs: 1,
             },
             &BUNDLED,
+            &Build::default(),
             &mut events,
         );
         assert_eq!((hp.hp, hp.guard, hp.enemy_hp), (0, 0, 18));
@@ -361,6 +474,7 @@ mod tests {
         board.0[11][..5].copy_from_slice(&[BLOOM, BLOOM, 0, CUT, CUT]);
         let mut hp = Health {
             catch_ready: false,
+            relic_ready: false,
             hp: 23,
             max_hp: 24,
             guard: 2,
@@ -388,6 +502,7 @@ mod tests {
             },
             &intent,
             &BUNDLED,
+            &Build::default(),
             &mut events,
         );
         assert_eq!((hp.hp, hp.guard, hp.enemy_hp), (24, 2, 18));
@@ -430,6 +545,7 @@ mod tests {
                 max_hp: 24,
                 guard: 0,
                 catch_ready: ready,
+                relic_ready: false,
                 enemy_hp: 24,
             };
             let mut events = Vec::new();
@@ -450,6 +566,7 @@ mod tests {
                     in_pairs: 1,
                 },
                 &BUNDLED,
+                &Build::default(),
                 &mut events,
             );
             let modes: Vec<_> = events
@@ -502,9 +619,160 @@ mod tests {
         for row in &mut board.0[9..] {
             row[5] = FOLD;
         }
-        let clear = board.clear_wave(FOLD).unwrap();
+        let clear = board.clear_wave(FOLD, CUT).unwrap();
         assert_eq!(clear.tiles, vec![FOLD; 6]);
         assert!(!clear.fold_corner);
+    }
+
+    fn resolve_relic_fixture(
+        board: Board,
+        pair: [u8; 2],
+        grants: &[&str],
+        charged: bool,
+        enemy_hp: u32,
+        due: bool,
+    ) -> (Health, Vec<Event>) {
+        let mut build = Build::default();
+        for id in grants {
+            build.acquire(id, &BUNDLED);
+        }
+        let mut health = Health {
+            hp: 28,
+            max_hp: 28,
+            enemy_hp,
+            guard: 0,
+            catch_ready: false,
+            relic_ready: charged,
+        };
+        let mut board = board;
+        let mut piece = Piece {
+            id: 6,
+            entry_id: 1,
+            x: 2,
+            y: 0,
+            tiles: pair,
+        };
+        piece.y = board.landing(piece);
+        let intent = Intent {
+            id: "test".into(),
+            name: "test".into(),
+            damage: 6,
+            in_pairs: if due { 1 } else { 2 },
+            cut_interrupt: false,
+        };
+        let mut events = Vec::new();
+        health.resolve(&mut board, piece, &intent, &BUNDLED, &build, &mut events);
+        (health, events)
+    }
+
+    fn relic_effects<'a>(events: &'a [Event], id: &str) -> Vec<(&'a str, u32, u32)> {
+        events
+            .iter()
+            .filter_map(|e| match e {
+                Event::Effect {
+                    source,
+                    kind,
+                    wave,
+                    amount,
+                    ..
+                } if source == id => Some((kind.as_str(), *wave, *amount)),
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn seam_ripper_needs_a_straight_triple_and_crosscut_extends_its_axis() {
+        let mut vertical = Board::default();
+        vertical.0[11][2] = CUT;
+        let (new, events) =
+            resolve_relic_fixture(vertical, [CUT, CUT], &["seam_ripper"], false, 24, false);
+        assert!(new.relic_ready);
+        assert_eq!(new.enemy_hp, 21);
+        assert_eq!(relic_effects(&events, "seam_ripper"), [("charge", 1, 1)]);
+
+        for (family, ready, expected) in [
+            (vec!["seam_ripper"], false, vec![]),
+            (
+                vec!["seam_ripper", "crosscut"],
+                false,
+                vec![("charge", 1, 1)],
+            ),
+            (
+                vec!["seam_ripper", "crosscut"],
+                true,
+                vec![("damage", 1, 5)],
+            ),
+        ] {
+            let mut horizontal = Board::default();
+            horizontal.0[11][..2].fill(CUT);
+            let (end, events) =
+                resolve_relic_fixture(horizontal, [BLOOM, CUT], &family, ready, 24, false);
+            assert_eq!(relic_effects(&events, "seam_ripper"), expected);
+            assert_eq!(end.relic_ready, expected == [("charge", 1, 1)]);
+        }
+        let mut elbow = Board::default();
+        elbow.0[11][1] = CUT;
+        let (end, _) = resolve_relic_fixture(
+            elbow,
+            [CUT, CUT],
+            &["seam_ripper", "crosscut"],
+            false,
+            24,
+            false,
+        );
+        assert!(
+            !end.relic_ready,
+            "a connected Cut elbow alone is not a straight run"
+        );
+    }
+
+    #[test]
+    fn dew_charges_at_full_health_but_never_spends_from_an_earlier_wave_of_the_same_lock() {
+        for charged in [false, true] {
+            // Bloom from the lower half clears on wave one; Fold above it drops
+            // into a second-wave clear on the announced attack lock.
+            let mut b = Board::default();
+            b.0[11][..5].copy_from_slice(&[BLOOM, BLOOM, 0, FOLD, FOLD]);
+            let (end, events) =
+                resolve_relic_fixture(b, [FOLD, BLOOM], &["dew_spindle"], charged, 24, true);
+            assert_eq!(end.hp, 28);
+            assert!(
+                !events
+                    .iter()
+                    .any(|e| matches!(e,Event::Effect{kind,..}if kind=="heal"))
+            );
+            assert_eq!(end.relic_ready, !charged);
+            assert_eq!(
+                relic_effects(&events, "dew_spindle"),
+                if charged {
+                    vec![("damage", 2, 4)]
+                } else {
+                    vec![("charge", 1, 1)]
+                }
+            );
+        }
+        for (family, damage) in [
+            (vec!["dew_spindle"], 0),
+            (vec!["dew_spindle", "rainstitch"], 2),
+        ] {
+            let mut b = Board::default();
+            b.0[11][..2].fill(CUT);
+            let (end, events) = resolve_relic_fixture(b, [BLOOM, CUT], &family, true, 5, true);
+            // Normal Cut hits for three. Advanced Dew can spend on Cut and is
+            // capped at the remaining two HP, before the enemy can retaliate.
+            assert_eq!(end.enemy_hp, 2 - damage);
+            assert_eq!(end.relic_ready, damage == 0);
+            assert_eq!(end.hp, if damage == 0 { 22 } else { 28 });
+            assert_eq!(
+                relic_effects(&events, "dew_spindle"),
+                if damage == 0 {
+                    vec![]
+                } else {
+                    vec![("damage", 1, 2)]
+                }
+            );
+        }
     }
 
     #[test]
@@ -513,6 +781,7 @@ mod tests {
         board.0[11][..2].fill(CUT);
         let mut hp = Health {
             catch_ready: true,
+            relic_ready: false,
             hp: 1,
             max_hp: 24,
             guard: 0,
@@ -536,6 +805,7 @@ mod tests {
                 in_pairs: 1,
             },
             &BUNDLED,
+            &Build::default(),
             &mut events,
         );
         assert_eq!((hp.hp, hp.enemy_hp, hp.catch_ready), (1, 0, true));

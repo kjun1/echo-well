@@ -1,6 +1,6 @@
 //! The sole owner of a campaign: one deterministic Bevy World with no renderer or wall clock.
 
-use crate::battle::{Health, Supply};
+use crate::battle::{Build, Health, Supply};
 use crate::content::{BUNDLED, Content, Enemy, Launch};
 use crate::model::{AbilityView, TileView};
 use crate::model::{
@@ -29,6 +29,7 @@ struct Campaign {
     draw_id: u64,
     gravity_in: u32,
     health: Health,
+    build: Build,
     supply: Supply,
     preview: Option<Entry>,
     offers: Vec<Offer>,
@@ -51,7 +52,9 @@ impl Campaign {
             placed: 0,
             draw_id: 0,
             gravity_in: front.gravity,
+            build: Build::default(),
             health: Health {
+                relic_ready: false,
                 catch_ready: false,
                 hp,
                 max_hp: hp,
@@ -115,9 +118,13 @@ impl Campaign {
         self.preview = None;
         self.gravity_in = 0;
         if self.phase == Phase::Reward {
-            self.offers =
-                self.supply
-                    .offers(self.battle, self.first_new_id, self.stage(), &self.content);
+            self.offers = self.supply.offers(
+                self.battle,
+                self.first_new_id,
+                self.stage(),
+                &self.content,
+                &self.build,
+            );
         }
     }
 
@@ -125,18 +132,21 @@ impl Campaign {
         if self.phase != Phase::Reward || self.battle != battle {
             return Err("no reward pending for that battle".into());
         }
-        let deck = self
+        let offer = self
             .offers
             .iter()
             .find(|o| o.id == id)
-            .ok_or("unknown deck edit")?
-            .deck_after
-            .clone();
+            .ok_or("unknown camp offer")?;
+        let deck = offer.deck_after.clone();
+        if let Some(grant) = &offer.grant {
+            self.build.acquire(&grant.id, &self.content);
+        }
         self.battle += 1;
         self.phase = Phase::Playing;
         self.placed = 0;
         self.health.guard = 0;
         self.health.catch_ready = false;
+        self.health.relic_ready = false;
         self.health.enemy_hp = self.foe().hp;
         self.supply = Supply::new(deck, self.seed, self.battle);
         self.offers.clear();
@@ -221,7 +231,17 @@ impl Game {
             })
             .collect();
         tiles.sort_by_key(|t| t.code);
+        let (edge_ready, dew_ready) = c.build.flags(c.health.relic_ready, cdata);
         Snapshot {
+            edge_ready,
+            dew_ready,
+            relics: c
+                .build
+                .base
+                .iter()
+                .chain(&c.build.upgrade)
+                .map(|id| cdata.relic_view(id))
+                .collect(),
             run_id: cdata.rules.run.id.clone(),
             run_name: cdata.text("run", &cdata.rules.run.id).into(),
             deck_name: cdata.text("deck", &c.deck_id).into(),
@@ -360,8 +380,14 @@ fn settle(
     let intent = c.foe().intent(c.placed, &c.content);
     c.placed += 1;
     let c = &mut *c;
-    c.health
-        .resolve(&mut loom.0, p, &intent, &c.content, &mut turn.events);
+    c.health.resolve(
+        &mut loom.0,
+        p,
+        &intent,
+        &c.content,
+        &c.build,
+        &mut turn.events,
+    );
     let reason = if c.health.enemy_hp == 0 {
         Some("foe_defeated")
     } else if c.health.hp == 0 {
@@ -413,7 +439,7 @@ mod tests {
 
     #[test]
     fn victory_precedes_a_blocked_entrance_and_edits_are_applied_only_once() {
-        for edit in ["add_cut", "remove_entry", "rebind_fold"] {
+        for edit in ["seam_ripper", "remove_entry", "dew_spindle"] {
             let mut game = Game::new(80);
             // A solid alternating column reaches the lip without any connected triple.
             for y in 2..crate::model::HEIGHT {
@@ -519,7 +545,7 @@ mod tests {
                             ("hero", "heal") => hp += amount,
                             ("hero", "guard") => guard += amount,
                             ("hero", "block") => guard -= amount,
-                            ("enemy", "interrupt" | "parry") | ("hero", "prime") => {}
+                            ("enemy", "interrupt" | "parry") | ("hero", "prime" | "charge") => {}
                             event => panic!("unknown combat effect: {event:?}"),
                         }
                     }
