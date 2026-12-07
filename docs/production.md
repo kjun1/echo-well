@@ -58,3 +58,11 @@ The encounter and reward previews start an isolated real Rust session on a free 
 ## Build and release
 
 Use `just build` for the headless runtime, `just check` for rules/content, and `just scene-check` for real input over WebSocket. Use `just package` for the Linux distribution. Verify the resulting archive in dist/, launch its **ordinary** play.sh, and check a placement, actor motion, audio mute and clean shutdown. For the release-window check, install xdotool and ImageMagick on the test host, then run `xvfb-run -a -s '-screen 0 1440x900x24' tools/smoke-export.sh /absolute/path/to/unpacked-folder`. This sends ordinary window inputs without loading a development script into the released game. CI uses these same tasks. After main passes, push a new version tag matching the crate version. The release job publishes the verified archive and checksum; it does not rebuild a different game or replace existing assets. See [the production decision](https://github.com/kjun1/pleatwake/discussions/39).
+
+## Editing the expedition player
+
+The application shell switches among the Godot scenes in [journey/](../frontend/journey/). The chart reads the runtime's nodes, exits and availability; edit the authored route and service transactions in [content/](../content/README.md), not in the chart's drawing or input code. Check a new crew in the picker and in a real battle. Actor keys select [SpriteFrames rigs](../frontend/actors/rigs.tres); the stage sky gradient comes from the [arena scene](../frontend/arena/arena.tscn), independently of the opponent's tint. Screens share the [game theme](../frontend/ui/game_theme.tres).
+
+Assign an AudioStream per screen context on [Soundscape](../frontend/audio/soundscape.tscn). Empty slots are silent. Battle and camp currently share the provisional loop without restarting it. Music and effects preference trims act after the authored bus levels; mute and warning ducking remain separate.
+
+Use `xvfb-run -a just scene-check` on a headless host. It uses a disposable profile because it exercises Continue and invalid saves. The Linux package smoke launches the player twice: it enters a fight through title, crew and chart; saves, quits, continues in a fresh process and verifies another lock reached the checkpoint.

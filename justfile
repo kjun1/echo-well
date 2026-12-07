@@ -70,6 +70,11 @@ capture kind id *args:
 
 # Exercise the real editor scene using inputs, not a product debug mode.
 scene-check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    profile=$(mktemp -d)
+    trap 'rm -rf -- "$profile"' EXIT
+    export XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" PLEATWAKE_TEST_PROFILE=1
     ./play.sh --display-driver x11 --audio-driver Dummy --script res://dev/ui_smoke.gd
 
 package:

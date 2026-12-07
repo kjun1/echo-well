@@ -47,11 +47,10 @@ jobs:
             flags+=(--prerelease --latest=false)
           fi
           cat > "$RUNNER_TEMP/notes.md" <<EOF_NOTES
-          Guide Neri and the migrating cloth flock through four fronts, including the Breakwater Reef encounter. Build connected groups of Cut, Fold and Bloom tiles to strike, guard and heal, then tailor the pattern deck between fights.
+          **Complete Run:** Take Neri or Lio from the title to the Long Mantle. Chart a route, solve the loom fights, collect a camp reward, mend at the loft, salvage the signal kite or trade at the market. Inspect your pack, save a crossing, and come back to it before the final front.
 
           **Linux x86_64:** Download the archive and its checksum. Run \`sha256sum -c $archive.sha256\`, extract the archive and run \`./play.sh\`. The standalone Godot Linux player, resource pack and Rust battle runtime are included; no editor or authoring applications are needed. See the [player guide](https://github.com/$GH_REPO/blob/$RELEASE_TAG/docs/PLAY.md) for controls and system requirements.
-          **Build Diversity:** Choose Seam Ripper for a vertical Cut setup and a second strike, or Dew Spindle to turn Bloom into an attack on a later Fold. At later camps, widen the rule with Crosscut or Rainstitch, or reshape the bag. Each charge and spend has a distinct visual and sound; the original starter fight and provisional backing track remain.
-          [Relic and deck guide](https://github.com/$GH_REPO/blob/$RELEASE_TAG/docs/PLAY.md#choose-neris-build). Wurlitzer EP200 v1.1 recordings by Greg Sullivan, SFZ mapping and corrections by kinwie, selected and adapted to SF2 for Pleatwake, CC BY 3.0 Unported. [Full sample credits, changes and licenses](https://github.com/$GH_REPO/blob/$RELEASE_TAG/authoring/music/samples/CREDITS.txt). Windows and macOS are not packaged.
+          The provisional battle score is unchanged. Wurlitzer EP200 v1.1 recordings by Greg Sullivan, SFZ mapping and corrections by kinwie, selected and adapted to SF2 for Pleatwake, CC BY 3.0 Unported. [Full sample credits, changes and licenses](https://github.com/$GH_REPO/blob/$RELEASE_TAG/authoring/music/samples/CREDITS.txt). Windows and macOS are not packaged.
           EOF_NOTES
           gh release create "$RELEASE_TAG" "$archive" "$archive.sha256" \
             --repo "$GH_REPO" --verify-tag --title "Pleatwake $RELEASE_TAG" \

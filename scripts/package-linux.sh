@@ -16,7 +16,10 @@ remaps=(
 )
 printf -v CARGO_ENCODED_RUSTFLAGS '%s\x1f' "${remaps[@]}"
 export CARGO_ENCODED_RUSTFLAGS="${CARGO_ENCODED_RUSTFLAGS%$'\x1f'}"
-cargo build --release --locked --target-dir target
+# A simultaneous editor launch builds without path remapping. It must not replace
+# the candidate runtime between the Cargo build and the Godot export.
+package_target="$project/target/package"
+cargo build --release --locked --target-dir "$package_target"
 mkdir -p dist
 stage="$(mktemp -d)"
 trap 'rm -rf -- "$stage"' EXIT
@@ -29,7 +32,7 @@ tools/godot --headless --path frontend --import
 tools/godot --headless --path frontend --export-release Linux "$pkg/bin/pleatwake-player"
 test -x "$pkg/bin/pleatwake-player"
 test -s "$pkg/bin/pleatwake-player.pck"
-cp target/release/pleatwake "$pkg/bin/"
+cp "$package_target/release/pleatwake" "$pkg/bin/"
 cp LICENSE play.sh "$pkg/"
 cp tools/session.sh "$pkg/tools/"
 cp docs/PLAY.md "$pkg/README.md"
