@@ -14,8 +14,13 @@ const ART: &str = include_str!("../content/presentation.toml");
 #[test]
 fn catalog_rejects_broken_references_and_unusable_definitions() {
     for (file, find, replace, diagnostic) in [
-        (0, "hero = \"neri\"", "hero = \"unknown\"", "run.hero"),
-        (0, "deck = \"migration\"", "deck = \"missing\"", "run.deck"),
+        (0, "hero = \"neri\"", "hero = \"unknown\"", "loadout.neri"),
+        (
+            0,
+            "deck = \"migration\"",
+            "deck = \"missing\"",
+            "loadout.neri",
+        ),
         (0, "code = 3", "code = 1", "unique codes"),
         (0, "power = 2", "poewr = 2", "unknown field"),
         (
@@ -143,7 +148,8 @@ fn mechanics_and_visible_metadata_change_together_when_authored_values_change() 
     let en = EN.replace("counter for {power}", "riposte for {power}");
     let content = Content::parse(&rules, FRONTS, &en, ART).unwrap();
     let mut session = Session::start(13, Launch::normal(std::sync::Arc::new(content)));
-    let start = session.handle(r#"{"op":"snapshot"}"#);
+    let start = session.handle(r#"{"op":"choose_node","node":"shoal"}"#);
+    assert_eq!(start["ok"], true);
     let mut reply = Value::Null;
     for _ in 0..4 {
         reply = session.handle(r#"{"op":"step","action":"hard_drop"}"#);
@@ -172,9 +178,13 @@ fn mechanics_and_visible_metadata_change_together_when_authored_values_change() 
 fn preview_can_play_unlisted_content_without_changing_the_normal_route() {
     // This candidate exists in the encounters library but is not part of the
     // authored run yet. Its normal reward can still be exercised before inclusion.
-    let fronts = FRONTS;
-    let rules = RULES.replace(", \"reef\"", "");
-    let content = std::sync::Arc::new(Content::parse(&rules, fronts, EN, ART).unwrap());
+    let (before, reef_and_after) = FRONTS.split_once("[nodes.reef]").unwrap();
+    let (_, after) = reef_and_after.split_once("[nodes.thread_market]").unwrap();
+    let fronts = format!("{before}[nodes.thread_market]{after}").replace(
+        "next = [\"reef\", \"thread_market\"]",
+        "next = [\"thread_market\"]",
+    );
+    let content = std::sync::Arc::new(Content::parse(RULES, &fronts, EN, ART).unwrap());
     let launch = Launch::preview(content.clone(), "reef_mite", "cutting", true).unwrap();
     let mut preview = Session::start(1, launch);
     let reef = preview.handle(r#"{"op":"snapshot"}"#);
@@ -247,4 +257,126 @@ fn camp_with_only_ineligible_upgrades_can_continue_without_changing_the_build() 
     assert_eq!(after["snapshot"]["deck"], before["deck"]);
     assert_eq!(after["snapshot"]["relics"], before["relics"]);
     assert_eq!(after["snapshot"]["battle"], 2);
+}
+
+#[test]
+fn catalog_requires_reachable_terminating_routes_and_affordable_exits() {
+    for (from, to, message) in [
+        (
+            "next = [\"mending_loft\", \"reach\"]",
+            "next = [\"lost_moor\", \"reach\"]",
+            "unknown reference 'lost_moor'",
+        ),
+        (
+            "next = [\"mending_loft\", \"reach\"]",
+            "next = [\"reach\", \"reach\"]",
+            "duplicate exit",
+        ),
+        (
+            "next = [\"mending_loft\", \"reach\"]",
+            "next = [\"reach\"]",
+            "unreachable",
+        ),
+        (
+            "next = [\"signal_kite\"]",
+            "next = [\"shoal\", \"signal_kite\"]",
+            "cycle",
+        ),
+        ("next = [\"signal_kite\"]", "next = []", "only a boss"),
+        (
+            "coins = 0\nnext = []",
+            "coins = 0\nnext = [\"shoal\"]",
+            "boss has no exits",
+        ),
+        (
+            "stage = \"reach\"",
+            "stage = \"nowhere\"",
+            "unknown reference 'nowhere'",
+        ),
+        (
+            "{ id = \"leave_market\" }",
+            "{ id = \"leave_market\", cost = 1 }",
+            "unconditional exit",
+        ),
+        (
+            "{ id = \"let_it_pass\" }",
+            "{ id = \"salvage_spool\" }",
+            "duplicate choice",
+        ),
+        (
+            "{ id = \"leave_market\" }",
+            "{ id = \"bad id\" }",
+            "invalid or duplicate choice",
+        ),
+        (
+            "{ id = \"buy_bloom\", cost = 6, reward = \"sun_patch\" }",
+            "{ id = \"buy_bloom\", reward = \"missing_edit\" }",
+            "unknown reference 'missing_edit'",
+        ),
+        (
+            "kind = \"battle\"\nstage = \"shoal\"",
+            "kind = \"battle\"\ncoinns = 99\nstage = \"shoal\"",
+            "unknown field",
+        ),
+    ] {
+        assert!(FRONTS.contains(from));
+        let reason = Content::parse(RULES, &FRONTS.replacen(from, to, 1), EN, ART)
+            .err()
+            .unwrap();
+        assert!(reason.contains(message), "{message}: {reason}");
+    }
+    let wrong = RULES.replace(
+        "default_loadout = \"neri\"",
+        "default_loadout = \"missing\"",
+    );
+    assert!(
+        Content::parse(&wrong, FRONTS, EN, ART)
+            .err()
+            .unwrap()
+            .contains("run.default_loadout")
+    );
+}
+
+#[test]
+fn checkpoint_content_stamp_tracks_rules_and_encounters_but_not_display_text() {
+    let content = Content::parse(RULES, FRONTS, EN, ART).unwrap();
+    let cosmetic = Content::parse(
+        RULES,
+        FRONTS,
+        &EN.replace("First Shear", "First Cut"),
+        &ART.replace("#a7d8ff", "#bad8ff"),
+    )
+    .unwrap();
+    assert_eq!(content.revision, cosmetic.revision);
+    for edit in [
+        Content::parse(&RULES.replace("hp = 24", "hp = 25"), FRONTS, EN, ART).unwrap(),
+        Content::parse(RULES, &FRONTS.replace("coins = 5", "coins = 6"), EN, ART).unwrap(),
+    ] {
+        assert_ne!(content.revision, edit.revision);
+    }
+}
+
+#[test]
+fn selected_loadout_uses_its_own_stats_deck_and_ability() {
+    let mut game = Session::new(10);
+    for (id, deck, hp, count, power) in [
+        ("neri", "migration", 28, 6, "thread_catch"),
+        ("lio", "cutting", 24, 5, "first_shear"),
+    ] {
+        let reply = game.handle(&json!({"op":"new","seed":10,"loadout":id}).to_string());
+        assert_eq!(reply["ok"], true);
+        let view = &reply["snapshot"];
+        assert_eq!(view["phase"], "map");
+        assert_eq!(view["hero_id"], id);
+        assert_eq!(view["deck_id"], deck);
+        assert_eq!(view["hp"], hp);
+        assert_eq!(view["deck"].as_array().unwrap().len(), count);
+        assert!(
+            view["abilities"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|a| a["id"] == power)
+        );
+    }
 }

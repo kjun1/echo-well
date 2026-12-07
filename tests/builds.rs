@@ -9,6 +9,19 @@ fn send(game: &mut Session, input: Value) -> Value {
     response
 }
 
+fn travel(game: &mut Session, id: &str) -> Value {
+    send(game, json!({"op":"choose_node","node":id}))["snapshot"].take()
+}
+
+fn reach_reef(game: &mut Session) -> Value {
+    travel(game, "signal_kite");
+    send(
+        game,
+        json!({"op":"choose_visit","node":"signal_kite","choice":"let_it_pass"}),
+    );
+    travel(game, "reef")
+}
+
 fn steer(game: &mut Session, route: &[&str]) -> Value {
     let mut last = Value::Null;
     for controls in route {
@@ -74,6 +87,7 @@ fn both_kit_edits_and_their_own_upgrades_apply_once_on_the_normal_route() {
         ),
     ] {
         let mut game = Session::new(4);
+        travel(&mut game, "shoal");
         let camp = steer(&mut game, SHOAL);
         assert_eq!(camp["phase"], "reward");
         let offer = camp["offers"]
@@ -92,6 +106,7 @@ fn both_kit_edits_and_their_own_upgrades_apply_once_on_the_normal_route() {
         assert_eq!(start["relics"], json!([offer["grant"]]));
         assert_eq!(start["deck"], offer["deck_after"]);
         reject(&mut game, 1, base);
+        travel(&mut game, "reach");
         let camp = steer(&mut game, heron);
         assert_eq!(camp["phase"], "reward");
         assert!(contains_offer(&camp, upgrade));
@@ -99,7 +114,8 @@ fn both_kit_edits_and_their_own_upgrades_apply_once_on_the_normal_route() {
         assert!(!contains_offer(&camp, other_upgrade));
         reject(&mut game, 1, upgrade);
         reject(&mut game, 2, other_upgrade);
-        let next = choose(&mut game, 2, upgrade);
+        choose(&mut game, 2, upgrade);
+        let next = reach_reef(&mut game);
         assert_eq!(next["stage_id"], "reef");
         assert_eq!(next["relics"][0]["id"], base);
         assert_eq!(next["relics"][1]["id"], upgrade);
@@ -113,9 +129,11 @@ fn both_kit_edits_and_their_own_upgrades_apply_once_on_the_normal_route() {
 #[test]
 fn declining_a_kit_does_not_exclude_both_families_from_later_camps() {
     let mut game = Session::new(4);
+    travel(&mut game, "shoal");
     steer(&mut game, SHOAL);
     let neutral = choose(&mut game, 1, "remove_entry");
     assert_eq!(neutral["relics"], json!([]));
+    travel(&mut game, "reach");
     let camp = steer(
         &mut game,
         &[
@@ -126,7 +144,8 @@ fn declining_a_kit_does_not_exclude_both_families_from_later_camps() {
     assert_eq!(camp["phase"], "reward");
     assert!(contains_offer(&camp, "seam_ripper") && contains_offer(&camp, "dew_spindle"));
     assert!(!contains_offer(&camp, "crosscut") && !contains_offer(&camp, "rainstitch"));
-    let start = choose(&mut game, 2, "dew_spindle");
+    choose(&mut game, 2, "dew_spindle");
+    let start = reach_reef(&mut game);
     assert_eq!(start["battle"], 3);
     assert_eq!(start["relics"][0]["id"], "dew_spindle");
 }
@@ -137,11 +156,13 @@ fn identical_heron_board_and_preview_offer_different_charging_placements() {
     for kit in ["seam_ripper", "dew_spindle"] {
         for steering in ["LL", "F"] {
             let mut game = Session::new(18);
+            travel(&mut game, "shoal");
             steer(
                 &mut game,
                 &["LL", "L", "R", "L", "", "L", "L", "LL", "RR", "R", ""],
             );
             choose(&mut game, 1, kit);
+            travel(&mut game, "reach");
             let before = steer(&mut game, &["L", "LL", ""]);
             let context = json!([
                 before["board"],

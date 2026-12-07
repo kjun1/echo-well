@@ -33,6 +33,25 @@
             "trigger"
           ],
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "power": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "trigger": {
+              "const": "cut_on_first_wave",
+              "type": "string"
+            }
+          },
+          "required": [
+            "trigger",
+            "power"
+          ],
+          "type": "object"
         }
       ]
     },
@@ -176,6 +195,28 @@
       ],
       "type": "object"
     },
+    "Loadout": {
+      "additionalProperties": false,
+      "properties": {
+        "deck": {
+          "type": "string"
+        },
+        "hero": {
+          "type": "string"
+        },
+        "start_coins": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hero",
+        "deck",
+        "start_coins"
+      ],
+      "type": "object"
+    },
     "Relic": {
       "oneOf": [
         {
@@ -238,16 +279,13 @@
     "Run": {
       "additionalProperties": false,
       "properties": {
-        "deck": {
-          "type": "string"
-        },
-        "hero": {
+        "default_loadout": {
           "type": "string"
         },
         "id": {
           "type": "string"
         },
-        "stages": {
+        "starts": {
           "items": {
             "type": "string"
           },
@@ -256,9 +294,8 @@
       },
       "required": [
         "id",
-        "hero",
-        "deck",
-        "stages"
+        "default_loadout",
+        "starts"
       ],
       "type": "object"
     },
@@ -311,6 +348,12 @@
       },
       "type": "object"
     },
+    "loadouts": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Loadout"
+      },
+      "type": "object"
+    },
     "relics": {
       "additionalProperties": {
         "$ref": "#/$defs/Relic"
@@ -336,6 +379,7 @@
   "required": [
     "run",
     "heroes",
+    "loadouts",
     "abilities",
     "decks",
     "tiles",

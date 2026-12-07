@@ -16,7 +16,7 @@ impl Enemy {
             let attack = &intents[id];
             if beat < u64::from(attack.delay) {
                 return Intent {
-                    id: id.clone(),
+                    id: id.to_owned(),
                     name: content.text("intent", id).into(),
                     damage: attack.damage,
                     cut_interrupt: attack.cut_interrupt,
@@ -63,6 +63,7 @@ impl Build {
 }
 
 pub(crate) struct Health {
+    pub hero_id: String,
     pub hp: u32,
     pub max_hp: u32,
     pub guard: u32,
@@ -120,7 +121,7 @@ impl Health {
         let (cut_id, cut) = tile_source(TileEffect::Strike);
         let (fold_id, fold) = tile_source(TileEffect::Guard);
         let (bloom_id, bloom) = tile_source(TileEffect::Heal);
-        let hero = content.hero();
+        let hero = content.hero(&self.hero_id);
         let catch_id = hero
             .abilities
             .iter()
@@ -168,6 +169,13 @@ impl Health {
                 tiles: clear.tiles,
             });
             self.strike(events, cut_id, wave, totals[cut.code as usize]);
+            if wave == 1 && matched_cut {
+                for id in &hero.abilities {
+                    if let Ability::CutOnFirstWave { power } = content.rules.abilities[id] {
+                        self.strike(events, id, wave, power);
+                    }
+                }
+            }
             if totals[cut.code as usize] > 0 && cut_wave.is_none() {
                 cut_wave = Some(wave);
             }
@@ -275,85 +283,87 @@ impl Supply {
         self.bag.len() as u32
     }
 
+    pub fn offer(&self, id: &str, next_id: u32, content: &Content, build: &Build) -> Option<Offer> {
+        let edit = &content.rules.rewards[id];
+        let grant = match edit {
+            Edit::Add { grant, .. } => grant.as_deref(),
+            Edit::Upgrade { grant } => Some(grant.as_str()),
+            _ => None,
+        };
+        if grant.is_some_and(|id| !build.permits(id, content)) {
+            return None;
+        }
+        let mut after = self.entries.clone();
+        let (entry_id, pair) = match edit {
+            Edit::Upgrade { .. } => (None, None),
+            Edit::Add { pair, .. } => {
+                let entry_id = next_id;
+                after.push(Entry {
+                    id: entry_id,
+                    tiles: content.pair(pair),
+                });
+                (Some(entry_id), Some(pair))
+            }
+            Edit::Remove { prefer } => {
+                if after.len() < 2 {
+                    return None;
+                }
+                let code = content.rules.tiles[prefer].code;
+                let i = after
+                    .iter()
+                    .position(|e| e.tiles == [code; 2])
+                    .or_else(|| after.iter().position(|e| e.tiles.contains(&code)))?;
+                (Some(after.remove(i).id), None)
+            }
+            Edit::Rebind { prefer, pair } => {
+                let code = content.rules.tiles[prefer].code;
+                let replacement = content.pair(pair);
+                let entry = after
+                    .iter_mut()
+                    .find(|e| e.tiles.contains(&code) && e.tiles != replacement)?;
+                entry.tiles = replacement;
+                (Some(entry.id), Some(pair))
+            }
+        };
+        let mut description = content
+            .text("reward", &format!("{id}.description"))
+            .to_owned();
+        if let Some(n) = entry_id {
+            description = description.replace("{entry}", &n.to_string());
+        }
+        if let Some(ids) = pair {
+            description = description.replace(
+                "{pair}",
+                &format!(
+                    "{} / {}",
+                    content.text("tile", &ids[0]),
+                    content.text("tile", &ids[1])
+                ),
+            );
+        }
+        Some(Offer {
+            grant: grant.map(|id| content.relic_view(id)),
+            id: id.to_owned(),
+            name: content.text("reward", id).into(),
+            icon: content.presentation.rewards[id].clone(),
+            description,
+            deck_after: after,
+        })
+    }
+
     pub fn offers(
         &self,
-        battle: u8,
-        first_new_id: u32,
+        next_id: u32,
         stage: &crate::content::Stage,
         content: &Content,
         build: &Build,
     ) -> Vec<Offer> {
-        let mut offers: Vec<Offer> = stage
+        let mut offers: Vec<_> = stage
             .rewards
             .iter()
-            .filter_map(|id| {
-                let edit = &content.rules.rewards[id];
-                let grant = match edit {
-                    Edit::Add { grant, .. } => grant.as_deref(),
-                    Edit::Upgrade { grant } => Some(grant.as_str()),
-                    _ => None,
-                };
-                if grant.is_some_and(|id| !build.permits(id, content)) {
-                    return None;
-                }
-                let mut after = self.entries.clone();
-                let (entry_id, pair) = match edit {
-                    Edit::Upgrade { .. } => (None, None),
-                    Edit::Add { pair, .. } => {
-                        let entry_id = first_new_id + u32::from(battle) - 1;
-                        after.push(Entry {
-                            id: entry_id,
-                            tiles: content.pair(pair),
-                        });
-                        (Some(entry_id), Some(pair))
-                    }
-                    Edit::Remove { prefer } => {
-                        if after.len() < 2 {
-                            return None;
-                        }
-                        let code = content.rules.tiles[prefer].code;
-                        let i = after
-                            .iter()
-                            .position(|e| e.tiles == [code; 2])
-                            .or_else(|| after.iter().position(|e| e.tiles.contains(&code)))?;
-                        (Some(after.remove(i).id), None)
-                    }
-                    Edit::Rebind { prefer, pair } => {
-                        let code = content.rules.tiles[prefer].code;
-                        let replacement = content.pair(pair);
-                        let entry = after
-                            .iter_mut()
-                            .find(|e| e.tiles.contains(&code) && e.tiles != replacement)?;
-                        entry.tiles = replacement;
-                        (Some(entry.id), Some(pair))
-                    }
-                };
-                let mut description = content
-                    .text("reward", &format!("{id}.description"))
-                    .to_owned();
-                if let Some(n) = entry_id {
-                    description = description.replace("{entry}", &n.to_string());
-                }
-                if let Some(ids) = pair {
-                    description = description.replace(
-                        "{pair}",
-                        &format!(
-                            "{} / {}",
-                            content.text("tile", &ids[0]),
-                            content.text("tile", &ids[1])
-                        ),
-                    );
-                }
-                Some(Offer {
-                    grant: grant.map(|id| content.relic_view(id)),
-                    id: id.clone(),
-                    name: content.text("reward", id).into(),
-                    icon: content.presentation.rewards[id].clone(),
-                    description,
-                    deck_after: after,
-                })
-            })
+            .filter_map(|id| self.offer(id, next_id, content, build))
             .collect();
+
         if offers.is_empty() {
             // Custom stages may offer only inapplicable edits or another family's
             // upgrades. Keep the *actual* deck intact instead of stranding a run.
@@ -381,7 +391,6 @@ mod tests {
     fn each_bag_contains_each_owned_id_once_and_edits_persist() {
         let supply = Supply::new(BUNDLED.entries("migration"), 4, 1);
         for offer in supply.offers(
-            1,
             7,
             &BUNDLED.encounters.stages["shoal"],
             &BUNDLED,
@@ -411,6 +420,7 @@ mod tests {
         board.0[11][0] = FOLD;
         board.0[11][1] = FOLD;
         let mut hp = Health {
+            hero_id: "neri".into(),
             catch_ready: false,
             relic_ready: false,
             hp: 1,
@@ -473,6 +483,7 @@ mod tests {
         let mut board = Board::default();
         board.0[11][..5].copy_from_slice(&[BLOOM, BLOOM, 0, CUT, CUT]);
         let mut hp = Health {
+            hero_id: "neri".into(),
             catch_ready: false,
             relic_ready: false,
             hp: 23,
@@ -541,6 +552,7 @@ mod tests {
             let mut board = Board::default();
             board.0[11][1..5].copy_from_slice(&[FOLD, FOLD, CUT, CUT]);
             let mut hp = Health {
+                hero_id: "neri".into(),
                 hp: 24,
                 max_hp: 24,
                 guard: 0,
@@ -637,6 +649,7 @@ mod tests {
             build.acquire(id, &BUNDLED);
         }
         let mut health = Health {
+            hero_id: "neri".into(),
             hp: 28,
             max_hp: 28,
             enemy_hp,
@@ -780,6 +793,7 @@ mod tests {
         let mut board = Board::default();
         board.0[11][..2].fill(CUT);
         let mut hp = Health {
+            hero_id: "neri".into(),
             catch_ready: true,
             relic_ready: false,
             hp: 1,

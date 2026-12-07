@@ -1,14 +1,28 @@
 #:schema ./schemas/rules.schema.json
 [run]
 id = "migration"
+default_loadout = "neri"
+starts = ["shoal"]
+
+[loadouts.neri]
 hero = "neri"
 deck = "migration"
-stages = ["shoal", "reach", "reef", "mantle_front"]
+start_coins = 2
+
+[loadouts.lio]
+hero = "lio"
+deck = "cutting"
+start_coins = 2
 
 [heroes.neri]
 hp = 28
 guard_cap = 8
 abilities = ["thread_catch", "bias_cut"]
+
+[heroes.lio]
+hp = 24
+guard_cap = 6
+abilities = ["first_shear"]
 
 [tiles.cut]
 code = 1
@@ -25,6 +39,10 @@ trigger = "fold_on_due_intent"
 power = 2
 [abilities.thread_catch]
 trigger = "fold_corner_catch"
+
+[abilities.first_shear]
+trigger = "cut_on_first_wave"
+power = 1
 
 [decks.migration]
 pairs = [["cut","fold"], ["fold","bloom"], ["bloom","cut"], ["cut","cut"], ["fold","fold"], ["bloom","bloom"]]

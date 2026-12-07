@@ -10,6 +10,9 @@ use std::{
     sync::{Arc, LazyLock},
 };
 
+mod routes;
+pub use routes::{MapNode, NodeKind, VisitChoice};
+
 type Table<T> = BTreeMap<String, T>;
 
 #[derive(Deserialize, JsonSchema)]
@@ -17,6 +20,7 @@ type Table<T> = BTreeMap<String, T>;
 pub struct Rules {
     pub run: Run,
     pub heroes: Table<Hero>,
+    pub loadouts: Table<Loadout>,
     pub abilities: Table<Ability>,
     pub decks: Table<Deck>,
     pub tiles: Table<Tile>,
@@ -27,9 +31,15 @@ pub struct Rules {
 #[serde(deny_unknown_fields)]
 pub struct Run {
     pub id: String,
+    pub default_loadout: String,
+    pub starts: Vec<String>,
+}
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Loadout {
     pub hero: String,
     pub deck: String,
-    pub stages: Vec<String>,
+    pub start_coins: u32,
 }
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -43,11 +53,14 @@ pub struct Hero {
 pub enum Ability {
     FoldOnDueIntent { power: u32 },
     FoldCornerCatch {},
+    CutOnFirstWave { power: u32 },
 }
 impl Ability {
     pub fn description(self, template: &str) -> String {
         match self {
-            Self::FoldOnDueIntent { power } => template.replace("{power}", &power.to_string()),
+            Self::FoldOnDueIntent { power } | Self::CutOnFirstWave { power } => {
+                template.replace("{power}", &power.to_string())
+            }
             Self::FoldCornerCatch {} => template.to_owned(),
         }
     }
@@ -101,6 +114,7 @@ pub enum Edit {
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Encounters {
+    pub nodes: Table<MapNode>,
     pub stages: Table<Stage>,
     pub enemies: Table<Enemy>,
     pub intents: Table<Attack>,
@@ -154,6 +168,10 @@ pub struct Sigil {
 }
 
 pub struct Content {
+    /// Mechanics compatibility stamp for checkpoints; not an authenticity check.
+    pub revision: String,
+    /// A complete combat itinerary for stage-only developer rehearsals.
+    preview_stages: Vec<String>,
     pub rules: Rules,
     pub encounters: Encounters,
     pub english: English,
@@ -187,13 +205,26 @@ impl Content {
         en: &str,
         presentation: &str,
     ) -> Result<Self, String> {
-        let content = Self {
+        let mut hash = 0xcbf29ce484222325u64;
+        for document in [rules, encounters] {
+            for byte in (document.len() as u64)
+                .to_le_bytes()
+                .iter()
+                .chain(document.as_bytes())
+            {
+                hash = (hash ^ u64::from(*byte)).wrapping_mul(0x100000001b3);
+            }
+        }
+        let mut content = Self {
+            revision: format!("m3-{hash:016x}"),
+            preview_stages: Vec::new(),
             rules: decode("rules.toml", rules)?,
             encounters: decode("encounters.toml", encounters)?,
             english: decode("en.toml", en)?,
             presentation: decode("presentation.toml", presentation)?,
         };
         content.validate()?;
+        content.preview_stages = content.validate_routes()?;
         Ok(content)
     }
     pub fn from_dir(dir: &Path) -> Result<Self, String> {
@@ -211,8 +242,8 @@ impl Content {
     pub fn text(&self, kind: &str, id: &str) -> &str {
         &self.english.text[&format!("{kind}.{id}")]
     }
-    pub fn hero(&self) -> &Hero {
-        &self.rules.heroes[&self.rules.run.hero]
+    pub fn hero(&self, hero_id: &str) -> &Hero {
+        &self.rules.heroes[hero_id]
     }
     pub fn pair(&self, ids: &[String; 2]) -> [u8; 2] {
         ids.each_ref().map(|id| self.rules.tiles[id].code)
@@ -247,22 +278,23 @@ impl Content {
         }
     }
 
+    fn require_text(&self, kind: &str, id: &str) -> Result<(), String> {
+        let key = format!("{kind}.{id}");
+        if self
+            .english
+            .text
+            .get(&key)
+            .is_none_or(|text| text.trim().is_empty())
+        {
+            return Err(format!("en.toml: missing text '{key}'"));
+        }
+        Ok(())
+    }
+
     fn validate(&self) -> Result<(), String> {
         let r = &self.rules;
         let e = &self.encounters;
         let p = &self.presentation;
-        let translated = |kind: &str, id: &str| -> Result<(), String> {
-            let key = format!("{kind}.{id}");
-            if self
-                .english
-                .text
-                .get(&key)
-                .is_none_or(|v| v.trim().is_empty())
-            {
-                return Err(format!("en.toml: missing text '{key}'"));
-            }
-            Ok(())
-        };
         let lookup_tile = |owner: &str, id: &str| reference(&r.tiles, owner, id);
         let unique = |name: &str, values: &[String]| -> Result<(), String> {
             if values.iter().collect::<BTreeSet<_>>().len() != values.len() {
@@ -275,6 +307,8 @@ impl Content {
             ("enemy", e.enemies.keys().collect()),
             ("intent", e.intents.keys().collect()),
             ("hero", r.heroes.keys().collect()),
+            ("loadout", r.loadouts.keys().collect()),
+            ("node", e.nodes.keys().collect()),
             ("deck", r.decks.keys().collect()),
             ("tile", r.tiles.keys().collect()),
             ("ability", r.abilities.keys().collect()),
@@ -283,40 +317,23 @@ impl Content {
             ("run", vec![&r.run.id]),
         ] {
             for id in ids {
-                if id.is_empty()
-                    || !id.starts_with(|c: char| c.is_ascii_lowercase())
-                    || !id
-                        .bytes()
-                        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
-                {
+                if !valid_id(id) {
                     return Err(format!("{kind}: invalid ID '{id}'"));
                 }
-                translated(kind, id)?;
+                self.require_text(kind, id)?;
             }
         }
-        translated("camp", "keep_pattern")?;
-        translated("camp", "keep_pattern.description")?;
+        self.require_text("camp", "keep_pattern")?;
+        self.require_text("camp", "keep_pattern.description")?;
         if r.rewards.contains_key("keep_pattern") {
             return Err("reward.keep_pattern is reserved for an unavailable camp selection".into());
         }
-        reference(&r.heroes, "run.hero", &r.run.hero)?;
-        reference(&r.decks, "run.deck", &r.run.deck)?;
-        if !(1..=255).contains(&r.run.stages.len()) {
-            return Err("run.stages: expected 1 to 255 fronts".into());
-        }
-        unique("run.stages", &r.run.stages)?;
-        for (i, id) in r.run.stages.iter().enumerate() {
-            reference(&e.stages, "run.stages", id)?;
-            let stage = &e.stages[id];
-            if i + 1 == r.run.stages.len() {
-                if !stage.rewards.is_empty() {
-                    return Err(format!("stage.{id}: final front cannot offer camp edits"));
-                }
-            } else if stage.rewards.is_empty() {
-                return Err(format!(
-                    "stage.{id}: a non-final camp needs authored reward choices"
-                ));
-            }
+        reference(&r.loadouts, "run.default_loadout", &r.run.default_loadout)?;
+        for (id, loadout) in &r.loadouts {
+            let owner = format!("loadout.{id}");
+            reference(&r.heroes, &owner, &loadout.hero)?;
+            reference(&r.decks, &owner, &loadout.deck)?;
+            self.require_text("loadout", &format!("{id}.description"))?;
         }
         for (id, stage) in &e.stages {
             reference(&e.enemies, &format!("stage.{id}.enemy"), &stage.enemy)?;
@@ -353,13 +370,13 @@ impl Content {
             }
         }
         for (id, ability) in &r.abilities {
-            if let Ability::FoldOnDueIntent { power } = *ability
+            if let Ability::FoldOnDueIntent { power } | Ability::CutOnFirstWave { power } = *ability
                 && (power == 0 || power > u32::MAX / 72)
             {
                 return Err(format!("ability.{id}: power out of range"));
             }
             let label = format!("{id}.description");
-            translated("ability", &label)?;
+            self.require_text("ability", &label)?;
             if ability
                 .description(self.text("ability", &label))
                 .contains(['{', '}'])
@@ -382,7 +399,7 @@ impl Content {
             );
         }
         for id in r.tiles.keys() {
-            translated("tile", &format!("{id}.verb"))?;
+            self.require_text("tile", &format!("{id}.verb"))?;
         }
         for (id, deck) in &r.decks {
             if deck.pairs.is_empty() || deck.pairs.len() > u16::MAX.into() {
@@ -393,13 +410,13 @@ impl Content {
             }
         }
         for (id, def) in &r.relics {
-            translated("relic", &format!("{id}.description"))?;
+            self.require_text("relic", &format!("{id}.description"))?;
             match def {
                 Relic::Edge { damage } | Relic::Dew { damage } => {
                     if *damage == 0 {
                         return Err(format!("relic.{id}: damage must be positive"));
                     }
-                    translated("relic", &format!("{id}.bank"))?;
+                    self.require_text("relic", &format!("{id}.bank"))?;
                 }
                 Relic::Upgrade { requires } => {
                     reference(&r.relics, &format!("relic.{id}.requires"), requires)?;
@@ -417,7 +434,7 @@ impl Content {
             }
         }
         for (id, edit) in &r.rewards {
-            translated("reward", &format!("{id}.description"))?;
+            self.require_text("reward", &format!("{id}.description"))?;
             let owner = format!("reward.{id}");
             match edit {
                 Edit::Upgrade { grant } => {
@@ -522,6 +539,13 @@ impl Content {
     }
 }
 
+fn valid_id(id: &str) -> bool {
+    id.starts_with(|c: char| c.is_ascii_lowercase())
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+}
+
 fn reference<T>(table: &Table<T>, from: &str, id: &str) -> Result<(), String> {
     if table.contains_key(id) {
         Ok(())
@@ -539,13 +563,17 @@ pub struct Launch {
     pub(crate) battle: u8,
     pub(crate) deck: String,
     pub(crate) reward: bool,
+    pub(crate) is_preview: bool,
 }
 impl Launch {
     pub fn normal(content: Arc<Content>) -> Self {
         Self {
             battle: 1,
-            route: content.rules.run.stages.clone().into(),
-            deck: content.rules.run.deck.clone(),
+            route: content.preview_stages.clone().into(),
+            deck: content.rules.loadouts[&content.rules.run.default_loadout]
+                .deck
+                .clone(),
+            is_preview: false,
             reward: false,
             content,
         }
@@ -575,7 +603,7 @@ impl Launch {
             key.clone()
         };
         reference(&content.rules.decks, "preview deck", deck)?;
-        let normal = &content.rules.run.stages;
+        let normal = &content.preview_stages;
         let (route, index) = if let Some(index) = normal.iter().position(|id| id == &stage_id) {
             (normal.clone(), index)
         } else {
@@ -595,6 +623,7 @@ impl Launch {
             route: route.into(),
             deck: deck.into(),
             reward,
+            is_preview: true,
             content,
         })
     }

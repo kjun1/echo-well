@@ -31,6 +31,10 @@ impl Action {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Phase {
+    Map,
+    Shop,
+    Rest,
+    Event,
     Playing,
     Reward,
     Won,
@@ -106,7 +110,62 @@ pub struct TileView {
     pub color: String,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LoadoutView {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    pub hero_id: String,
+    pub hero_name: String,
+    pub hero_actor: String,
+    pub hero_tint: String,
+    pub deck_id: String,
+    pub deck_name: String,
+    pub max_hp: u32,
+    pub guard_cap: u32,
+    pub start_coins: u32,
+    pub deck: Vec<Entry>,
+    pub abilities: Vec<AbilityView>,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct NodeView {
+    pub id: String,
+    pub kind: String,
+    pub name: String,
+    pub description: String,
+    pub next: Vec<String>,
+    pub visited: bool,
+    pub available: bool,
+    pub coins: u32,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VisitView {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    pub cost: u32,
+    pub hp_cost: u32,
+    pub heal: u32,
+    pub coins: u32,
+    pub enabled: bool,
+    pub offer: Option<Offer>,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VisitResult {
+    pub node: String,
+    pub choice: String,
+    pub hp_delta: i64,
+    pub coin_delta: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Snapshot {
+    pub loadout_id: String,
+    pub loadouts: Vec<LoadoutView>,
+    pub coins: u32,
+    pub map_nodes: Vec<NodeView>,
+    pub node_id: Option<String>,
+    pub visit_choices: Vec<VisitView>,
+    pub visit_log: Vec<VisitResult>,
     pub run_id: String,
     pub run_name: String,
     pub deck_name: String,
