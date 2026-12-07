@@ -2,6 +2,8 @@ extends Node
 ## The score never decides a battle. Duck its level briefly to let a warning or cadence speak.
 
 const BUSES := ["Music","Puzzle SFX","Combat SFX","Warning UI","Victory Jingle"]
+## Assign the same stream to keep its place across screens, or leave a slot silent.
+@export var music_slots: Dictionary[String, AudioStream] = {}
 @onready var score: AudioStreamPlayer = $Score
 var cue_map := {}
 var muted := false
@@ -14,6 +16,22 @@ var duck_db := 0.0:
 		duck_db=value
 		score.volume_db=resting_db+duck_db
 
+func set_context(id: String) -> void:
+	var stream: AudioStream = music_slots.get(id)
+	if score.stream != stream:
+		score.stop()
+		score.stream = stream
+
+func set_levels(music_db: float, effects_db: float) -> void:
+	# User gain sits after the authored bus mix; changing it cannot erase a warning duck.
+	_set_gain("Music Level", music_db)
+	_set_gain("Effects Level", effects_db)
+
+func _set_gain(bus: StringName, value: float) -> void:
+	var index := AudioServer.get_bus_index(bus)
+	AudioServer.set_bus_volume_db(index, clampf(value, -40.0, 0.0))
+	AudioServer.set_bus_mute(index, value <= -40.0)
+
 func mix(silent: bool, resting: bool, started: bool) -> void:
 	if not mixer_initialized or silent!=muted:
 		mixer_initialized=true
@@ -23,7 +41,7 @@ func mix(silent: bool, resting: bool, started: bool) -> void:
 		if muted: cancel_cues()
 	resting_db=-3.0 if resting else 0.0
 	score.volume_db=resting_db+duck_db
-	if started and not score.playing:
+	if started and score.stream and not score.playing:
 		score.play()
 
 func cue(key: String) -> void:
